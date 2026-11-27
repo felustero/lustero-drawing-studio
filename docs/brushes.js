@@ -1,3 +1,7 @@
+import { maskPixels, sampleMask } from './masks.js';
+import { studioPresets } from './brush-collection.js';
+import { decorativeMaterials, makeMaterialPainter, noise } from './materials.js';
+
 const preset = (label, category, tip, size, opacity, parameters = {}) => ({
   label, category, tip, size, opacity, spacing: 16, flow: 72, hardness: 80, scatter: 0,
   grain: 0, tilt: 0, velocity: 0, smoothing: 34, aspect: 1, ...parameters
@@ -28,7 +32,8 @@ export const presets = {
   esfumar: preset('Esfumador', 'Acabamento', 'solid', 65, 82, { hardness: 20, flow: 57, spacing: 24, smudge: true }),
   textura: preset('Pincel de textura', 'Acabamento', 'spatter', 75, 90, { grain: 71, flow: 77, scatter: 37, spacing: 43, aspect: .82 }),
   dura: preset('Borracha dura', 'Acabamento', 'solid', 36, 100, { flow: 100, hardness: 100, erase: true }),
-  suave: preset('Borracha suave', 'Acabamento', 'solid', 70, 82, { flow: 34, hardness: 5, erase: true })
+  suave: preset('Borracha suave', 'Acabamento', 'solid', 70, 82, { flow: 34, hardness: 5, erase: true }),
+  ...studioPresets
 };
 
 export const paintTools = {
@@ -62,12 +67,6 @@ const resolution = 72;
 const cache = new Map();
 export const limit = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
-function noise(x, y) {
-  let number = Math.imul(x + 721, 73856093) ^ Math.imul(y + 953, 19349663);
-  number = Math.imul(number ^ (number >>> 13), 0x5bd1e995);
-  return ((number ^ (number >>> 15)) >>> 0) / 4294967296;
-}
-
 function tipAlpha(tip, x, y, px, py, hardness, grain) {
   const rough = noise(px, py);
   const cluster = noise(px >> 2, py >> 2);
@@ -88,7 +87,7 @@ function tipAlpha(tip, x, y, px, py, hardness, grain) {
 }
 
 export function stampFor(brush, color) {
-  const key = [brush.tip, brush.hardness, brush.grain, color].join(':');
+  const key = [brush.tip, brush.hardness, brush.grain, color, brush.customTip].join(':');
   if (cache.has(key)) return cache.get(key);
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = resolution;
@@ -97,6 +96,7 @@ export function stampFor(brush, color) {
   const rgb = [1, 3, 5].map((offset) => Number.parseInt(color.slice(offset, offset + 2), 16));
   const hardness = brush.hardness / 100;
   const grain = brush.grain / 100;
+  const mask = maskPixels(brush.customTip);
   for (let y = 0; y < resolution; y++) {
     for (let x = 0; x < resolution; x++) {
       const index = (y * resolution + x) * 4;
@@ -105,7 +105,8 @@ export function stampFor(brush, color) {
       image.data[index] = rgb[0];
       image.data[index + 1] = rgb[1];
       image.data[index + 2] = rgb[2];
-      image.data[index + 3] = 255 * tipAlpha(brush.tip, radiusX, radiusY, x, y, hardness, grain);
+      image.data[index + 3] = 255 * (mask ? sampleMask(mask, (x + .5) / resolution, (y + .5) / resolution)
+        : tipAlpha(brush.tip, radiusX, radiusY, x, y, hardness, grain));
     }
   }
   ctx.putImageData(image, 0, 0);
@@ -124,19 +125,29 @@ export class Dabs {
     this.previous = null;
     this.pickup = null;
     this.smudgeCanvas = brush.smudge ? document.createElement('canvas') : null;
-    this.stamp = stampFor(brush, settings.color);
+    this.painter = brush.material ? makeMaterialPainter(ctx, brush, settings.color) : null;
+    this.oriented = this.painter && (decorativeMaterials.has(brush.material) || brush.material.startsWith('metal-') || brush.follows);
+    this.stamp = this.painter ? null : stampFor(brush, settings.color);
+    this.alternateStamp = this.painter || !brush.altTip ? null : stampFor({ ...brush, customTip: brush.altTip }, settings.color);
+    this.paper = maskPixels(brush.paperTip);
+    this.traveled = 0;
   }
 
-  dab(point, size, angle) {
+  dab(point, size, angle, distance = 0, velocity = 0) {
     const { ctx, brush } = this;
     const index = this.index++;
     const shift = brush.scatter / 100 * size * .48;
     const x = point.x + shift * (2 * noise(index, 834) - 1);
     const y = point.y + shift * (2 * noise(236, index) - 1);
-    const width = size;
-    const height = size * brush.aspect;
+    const width = size * (1 + (noise(index, 456) - .5) * (brush.sizeJitter ?? 0) / 100);
+    const height = width * brush.aspect;
     if (x + size < 0 || y + size < 0 || x - size > ctx.canvas.width || y - size > ctx.canvas.height) return;
-    let stamp = this.stamp;
+    const contact = this.paper ? sampleMask(this.paper, ((x % 96) + 96) % 96 / 96, ((y % 96) + 96) % 96 / 96) : 1;
+    if (this.painter) {
+      this.painter.draw({ x, y }, size, angle, index, distance, velocity, contact);
+      return;
+    }
+    let stamp = this.alternateStamp && index % 2 ? this.alternateStamp : this.stamp;
     if (brush.smudge) {
       const radius = Math.max(2, Math.ceil(size / 2));
       const current = { x: Math.round(x), y: Math.round(y) };
@@ -156,16 +167,16 @@ export class Dabs {
       stamp = sample;
     }
     ctx.save();
-    ctx.globalAlpha = brush.flow / 100;
+    ctx.globalAlpha = brush.flow / 100 * (.28 + .72 * contact) * (brush.pigment === undefined ? 1 : .45 + brush.pigment * .0055);
     ctx.translate(x, y);
-    ctx.rotate(brush.tilt * Math.PI / 180 + (brush.follows ? angle : 0));
+    ctx.rotate((brush.tilt + (brush.rotation ?? 0) + (noise(index, 29) - .5) * (brush.jitter ?? 0)) * Math.PI / 180 + (brush.follows ? angle : 0));
     ctx.drawImage(stamp, -width / 2, -height / 2, width, height);
     ctx.restore();
   }
 
-  move(point, size) {
+  move(point, size, velocity = 0) {
     if (!this.previous) {
-      this.dab(point, size, 0);
+      if (!this.oriented) this.dab(point, size, 0);
       this.previous = { ...point, size };
       this.remaining = Math.max(.52, size * this.brush.spacing / 100);
       return;
@@ -175,14 +186,26 @@ export class Dabs {
     const distance = Math.hypot(dx, dy);
     if (distance < .001) return;
     const angle = Math.atan2(dy, dx);
+    if (this.oriented && this.index === 0) this.dab(this.previous, this.previous.size, angle, 0, velocity);
     let traveled = this.remaining;
     while (traveled <= distance) {
       const fraction = traveled / distance;
       const diameter = this.previous.size + (size - this.previous.size) * fraction;
-      this.dab({ x: this.previous.x + dx * fraction, y: this.previous.y + dy * fraction }, diameter, angle);
+      this.dab({ x: this.previous.x + dx * fraction, y: this.previous.y + dy * fraction }, diameter, angle, this.traveled + traveled, velocity);
       traveled += Math.max(.52, diameter * this.brush.spacing / 100);
     }
+    this.traveled += distance;
+    this.angle = angle;
     this.remaining = traveled - distance;
     this.previous = { ...point, size };
+  }
+
+  finish() {
+    if (!this.painter || !this.previous) return;
+    const isMetal = this.brush.material.startsWith('metal-');
+    if (this.index === 0 || isMetal && this.traveled > .02) {
+      this.dab(this.previous, this.previous.size, this.angle ?? 0, this.traveled);
+    }
+    this.painter.finish();
   }
 }

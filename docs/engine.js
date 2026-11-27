@@ -1,3 +1,6 @@
+import { hexColor, rgba } from './colors.js';
+import { canvasPattern } from './patterns.js';
+import { brushDamage } from './materials.js';
 import { Dabs } from './brushes.js';
 
 export const PAPER = '#fff9ef';
@@ -38,14 +41,24 @@ export class Trail {
   constructor(ctx, start, settings, brush) {
     this.ctx = ctx;
     this.settings = settings;
+    if (brush.mix && settings.secondary) {
+      const other = rgba(settings.secondary);
+      const color = hexColor(...rgba(settings.color).slice(0, 3).map((value, index) =>
+        value + (other[index] - value) * brush.mix / 100));
+      this.settings = { ...settings, color };
+    }
     this.brush = { tip: 'solid', hardness: 100, flow: 100, aspect: 1, scatter: 0, grain: 0, spacing: 12, tilt: 0, ...brush };
     const { tip, hardness, flow, aspect, scatter, grain, velocity, erase, spacing, smudge, taper } = this.brush;
-    this.continuous = tip === 'solid' && hardness === 100 && flow === 100 && aspect === 1 && !scatter && !grain && !velocity && !smudge && !taper && spacing <= 20;
-    if (!this.continuous) this.dabs = new Dabs(ctx, this.brush, { ...settings, color: erase ? '#000000' : settings.color });
+    this.damageScale = brushDamage(this.brush);
+    this.pattern = this.brush.pattern ? canvasPattern(ctx, {
+      type: this.brush.pattern, ...this.brush.patternSettings, color: settings.color
+    }, this.brush.patternImage) : null;
+    this.continuous = this.pattern || !this.brush.material && !brush.customTip && !brush.altTip && !brush.paperTip && !brush.jitter && !brush.pigment && !brush.startTaper && !brush.endTaper && tip === 'solid' && hardness === 100 && flow === 100 && aspect === 1 && !scatter && !grain && !velocity && !smudge && !taper && spacing <= 20;
+    if (!this.continuous) this.dabs = new Dabs(ctx, this.brush, { ...this.settings, color: erase ? '#000000' : this.settings.color });
     this.filtered = this.raw = start;
     this.weight = 1;
     this.length = 0;
-    this.position = { ...start, radius: settings.size * (1 - (taper ?? 0) * .57) / 2 };
+    this.position = { ...start, radius: settings.size * (1 - (brush.startTaper === undefined ? taper ?? 0 : brush.startTaper / 100) * .57) / 2 };
     this.bounds = null;
     this.damage = null;
     this.mark(this.position);
@@ -53,7 +66,7 @@ export class Trail {
 
   mark(start, end = start, control = start) {
     const { ctx } = this;
-    const radius = Math.max(start.radius, end.radius) * (1.47 + this.brush.scatter / 100);
+    const radius = Math.max(start.radius, end.radius) * (1.47 + this.brush.scatter / 100 + this.damageScale);
     const x = Math.floor(Math.min(start.x, end.x, control.x) - radius - 2);
     const y = Math.floor(Math.min(start.y, end.y, control.y) - radius - 2);
     const right = Math.ceil(Math.max(start.x, end.x, control.x) + radius + 2);
@@ -63,7 +76,7 @@ export class Trail {
     this.bounds = mergeBounds(this.bounds, bounds);
     this.damage = mergeBounds(this.damage, bounds);
     if (this.continuous) {
-      ctx.fillStyle = ctx.strokeStyle = this.settings.color;
+      ctx.fillStyle = ctx.strokeStyle = this.pattern ?? this.settings.color;
       ctx.beginPath();
       if (start === end) {
         ctx.arc(start.x, start.y, start.radius, 0, 2 * Math.PI);
@@ -89,7 +102,7 @@ export class Trail {
       this.dabs.move({
         x: inverse * inverse * start.x + 2 * inverse * t * control.x + t * t * end.x,
         y: inverse * inverse * start.y + 2 * inverse * t * control.y + t * t * end.y
-      }, (start.radius + (end.radius - start.radius) * t) * 2);
+      }, (start.radius + (end.radius - start.radius) * t) * 2, this.speed);
     }
   }
 
@@ -97,6 +110,7 @@ export class Trail {
     const distance = Math.hypot(point.x - this.raw.x, point.y - this.raw.y);
     const elapsed = clamp(point.time - this.raw.time, 4, 45);
     if (distance < .05 && !end) return;
+    this.speed = distance * (this.settings.scale ?? 1) / elapsed;
     const follow = end ? 1 : 1 - this.settings.smoothing * .0084;
     const next = {
       x: this.filtered.x + (point.x - this.filtered.x) * follow,
@@ -108,8 +122,10 @@ export class Trail {
     }
     this.length += distance;
     const taper = this.brush.taper ?? 0;
-    const entry = 1 - taper * .6 * Math.max(0, 1 - this.length / Math.max(2, this.settings.size * 3));
-    const exit = end ? 1 - taper * .51 : 1;
+    const startTaper = this.brush.startTaper === undefined ? taper : this.brush.startTaper / 100;
+    const endTaper = this.brush.endTaper === undefined ? taper : this.brush.endTaper / 100;
+    const entry = 1 - startTaper * .6 * Math.max(0, 1 - this.length / Math.max(2, this.settings.size * 3));
+    const exit = end ? 1 - endTaper * .51 : 1;
     const position = {
       x: end ? next.x : (next.x + this.filtered.x) / 2,
       y: end ? next.y : (next.y + this.filtered.y) / 2,
@@ -121,6 +137,7 @@ export class Trail {
     this.position = position;
     this.raw = point;
     this.filtered = next;
+    if (end) this.dabs?.finish();
   }
 
   takeDamage() {

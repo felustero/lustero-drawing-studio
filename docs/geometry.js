@@ -1,3 +1,5 @@
+import { decorateCanvas, decorateSvg, validDecoration } from './materials.js';
+
 export const shapeNames = {
   circle: 'Círculo', oval: 'Oval', ellipse: 'Elipse', line: 'Linha reta', arc: 'Arco',
   triangle: 'Triângulo', square: 'Quadrado', rect: 'Retângulo', polygon: 'Polígono',
@@ -274,7 +276,8 @@ export function asPath(shape) {
 }
 
 export function paintShape(ctx, shape) {
-  const path = new Path2D(pathData(shape));
+  const data = pathData(shape);
+  const path = new Path2D(data);
   ctx.save();
   ctx.lineCap = ctx.lineJoin = 'round';
   ctx.lineWidth = shape.width;
@@ -283,8 +286,17 @@ export function paintShape(ctx, shape) {
     ctx.fillStyle = shape.fill;
     ctx.fill(path);
   }
-  if (shape.width > 0) ctx.stroke(path);
+  if (shape.decoration) decorateCanvas(ctx, data, shape.stroke, shape.decoration, shape.closed);
+  else if (shape.width > 0) ctx.stroke(path);
   ctx.restore();
+}
+
+export function svgShape(shape) {
+  const data = pathData(shape);
+  const fill = shape.closed && shape.fill ? shape.fill : 'none';
+  const stroke = shape.decoration ? 'none' : shape.stroke;
+  const base = `<path d="${data}" fill="${fill}" stroke="${stroke}" stroke-width="${shape.width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return base + (shape.decoration ? decorateSvg(data, shape.stroke, shape.decoration, shape.closed) : '');
 }
 
 export function refreshVector(layer) {
@@ -326,6 +338,7 @@ export function validShape(shape) {
     && shape.rx > 0 && shape.ry > 0 && shape.width >= 0 && shape.width <= 200
     && typeof shape.closed === 'boolean' && /^#[\da-f]{6}([\da-f]{2})?$/i.test(shape.stroke)
     && (shape.fill === null || /^#[\da-f]{6}([\da-f]{2})?$/i.test(shape.fill))
+    && (shape.decoration === undefined || validDecoration(shape.decoration))
     && (shape.sides === undefined || Number.isInteger(shape.sides) && shape.sides >= 3 && shape.sides <= 20)
     && (shape.sweep === undefined || Number.isFinite(shape.sweep) && Math.abs(shape.sweep) <= TAU)
     && (shape.nodes === undefined || Array.isArray(shape.nodes) && shape.nodes.length <= 128 && shape.nodes.every((node) =>

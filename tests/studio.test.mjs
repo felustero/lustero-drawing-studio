@@ -14,7 +14,7 @@ const types = {
 let browser;
 let server;
 let url;
-let workerVersion = '0.2.0';
+let workerVersion = '0.3.0';
 
 before(async () => {
   server = createServer(async (request, response) => {
@@ -23,7 +23,7 @@ before(async () => {
     const file = path.slice(prefix.length) || 'index.html';
     try {
       let body = await readFile(new URL('../docs/' + file, import.meta.url));
-      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.2.0'", `VERSION = '${workerVersion}'`);
+      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.3.0'", `VERSION = '${workerVersion}'`);
       response.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-store' }).end(body);
     } catch {
       response.writeHead(404).end();
@@ -48,7 +48,7 @@ async function open(options = {}) {
   page.setDefaultTimeout(5000);
   const errors = [];
   if (process.env.DEBUG_STUDIO) page.on('console', (message) => console.log(message.type(), message.text()));
-  page.on('pageerror', (error) => errors.push(error));
+  page.on('pageerror', (error) => { errors.push(error); if (process.env.DEBUG_STUDIO) console.error(error); });
   await page.goto(url);
   await ready(page);
   return { context, page, errors };
@@ -256,7 +256,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     assert.ok(connectedArt > art);
 
     await context.setOffline(false);
-    workerVersion = '0.2.1-test';
+    workerVersion = '0.3.1-test';
     await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
     await page.waitForFunction(async () => Boolean((await navigator.serviceWorker.ready).waiting));
     await page.close();
@@ -265,7 +265,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     await ready(next);
     await next.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.includes('lustero-studio-0.2.1-test') && !keys.includes('lustero-studio-0.2.0');
+      return keys.includes('lustero-studio-0.3.1-test') && !keys.includes('lustero-studio-0.3.0');
     });
     assert.equal(await opaquePixels(next), connectedArt);
     assert.deepEqual(errors, []);
@@ -312,9 +312,10 @@ test('biblioteca com 25 amostras reais, configurações, favoritos e prancha PNG
   try {
     const signatures = await page.evaluate(async () => {
       const { presets, stampFor } = await import('./brushes.js');
+      const { studioPresets } = await import('./brush-collection.js');
       const { makeCanvas, Trail } = await import('./engine.js');
       const signatures = [];
-      for (const [key, item] of Object.entries(presets)) {
+      for (const [key, item] of Object.entries(presets).filter(([key]) => !Object.hasOwn(studioPresets, key))) {
         const canvas = makeCanvas(320, 120);
         const source = makeCanvas(320, 120);
         const sourceContext = source.getContext('2d');
@@ -366,8 +367,9 @@ test('biblioteca com 25 amostras reais, configurações, favoritos e prancha PNG
     const plate = await download;
     assert.equal(plate.suggestedFilename(), 'lustero-prancha-de-pinceis.png');
     const png = await readFile(await plate.path());
-    assert.equal(png.readUInt32BE(16), 1376);
-    assert.equal(png.readUInt32BE(20), 1770);
+    const count = await page.evaluate(async () => Object.keys((await import('./brushes.js')).presets).length);
+    assert.equal(png.readUInt32BE(16), 1539);
+    assert.equal(png.readUInt32BE(20), 166 + Math.ceil(count / 3) * 126);
     if (process.env.STUDIO_BRUSH_SHEET) await plate.saveAs(process.env.STUDIO_BRUSH_SHEET);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
@@ -617,7 +619,233 @@ test('WebKit com viewport do iPhone reabre projetos e edita formas', { skip: !pr
     await page.reload();
     await ready(page);
     assert.equal(await opaquePixels(page), withShape);
+    await page.getByRole('button', { name: 'Ajustes e camadas', exact: true }).tap();
+    await page.getByRole('combobox', { name: 'Categoria de pincéis' }).selectOption('Metal');
+    await page.getByRole('button', { name: 'Metal líquido', exact: true }).tap();
+    await page.getByRole('button', { name: 'Ajustes e camadas', exact: true }).tap();
+    await stroke(page, [.20, .17], [.76, .22]);
+    await ready(page);
+    assert.ok(await opaquePixels(page) > withShape + 8000);
     assert.deepEqual(errors, []);
     await context.close();
   } finally { await engine.close(); }
+});
+
+test('materiais de referência têm silhuetas, distribuições e pigmentos realmente distintos', async () => {
+  const { context, page, errors } = await open();
+  try {
+    const painted = await page.evaluate(async () => {
+      const { referencePresets } = await import('./brush-collection.js');
+      const { makeCanvas, Trail } = await import('./engine.js');
+      const result = {};
+      for (const [id, brush] of Object.entries(referencePresets)) {
+        const canvas = makeCanvas(440, 205);
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const path = new Trail(ctx, { x: 59, y: 91, time: 0 }, { color: '#522b39', scale: 1, size: 58, smoothing: 24 }, brush);
+        for (let i = 1; i <= 68; i++) path.move({ x: 59 + 4.74 * i, y: 91 + 10 * Math.sin(i / 13), time: 8 * i }, i === 68);
+        const { data } = ctx.getImageData(0, 0, 440, 205);
+        let hash = 733;
+        let colored = 0;
+        let solid = 0;
+        let fall = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const alpha = data[i + 3];
+          if (!alpha) continue;
+          colored++;
+          if (alpha > 230) solid++;
+          if (i > 121 * 440 * 4 && alpha > 70) fall++;
+          for (let c = 0; c < 4; c++) hash = (Math.imul(hash, 33) ^ data[i + c]) >>> 0;
+        }
+        const samples = ctx.getImageData(225, 60, 1, 64).data;
+        const levels = [];
+        for (let i = 0; i < samples.length; i += 4) if (samples[i + 3] > 110) levels.push(samples[i]);
+        result[id] = { hash, colored, solid, fall, span: Math.max(...levels) - Math.min(...levels) };
+      }
+      return result;
+    });
+    assert.equal(Object.keys(painted).length, 26);
+    assert.equal(new Set(Object.values(painted).map((brush) => brush.hash)).size, 26);
+    assert.ok(Object.values(painted).every((brush) => brush.colored > 300));
+    assert.ok(painted.metalLiquid.span > 155);
+    assert.ok(painted.metalChrome.span > 155);
+    assert.ok(painted.starFill.solid > painted.starOutline.solid * 2.4);
+    assert.ok(painted.dripSpray.fall > painted.realSpray.fall + 50, JSON.stringify([painted.dripSpray, painted.realSpray]));
+    assert.ok(painted.watercolorGrain.colored > 5 * painted.watercolorGrain.solid);
+    assert.deepEqual(errors, []);
+    if (process.env.STUDIO_PATTERN_PLATES) {
+      for (const [type, fn] of [['reference', 'createReferenceSheet'], ['catalog', 'createBrushSheet']]) {
+        const downloaded = page.waitForEvent('download');
+        await page.evaluate(async (method) => {
+          const canvas = (await import('./brush-panel.js'))[method]();
+          const { canvasBlob, download } = await import('./projects.js');
+          download(await canvasBlob(canvas), method + '.png');
+        }, fn);
+        await (await downloaded).saveAs(join(process.env.STUDIO_PATTERN_PLATES, `lustero-${type}.png`));
+      }
+    }
+  } finally { await context.close(); }
+});
+
+test('estrelas se distribuem no oval, e padrão editável limita os pixels à seleção', async () => {
+  const { context, page, errors } = await open();
+  try {
+    const distances = await page.evaluate(async () => {
+      const { ornamentPositions } = await import('./materials.js');
+      const { fromDrag, pathData } = await import('./geometry.js');
+      const path = pathData(fromDrag('ellipse', { x: 30, y: 10 }, { x: 250, y: 95 }, {}));
+      const marks = ornamentPositions(path, { material: 'star-alt', size: 34, spacing: 60, follows: true }, true);
+      return marks.map((p, index) => {
+        const q = marks[(index + 1) % marks.length];
+        return Math.hypot(p.x - q.x, p.y - q.y);
+      });
+    });
+    assert.ok(distances.length > 14);
+    assert.ok(Math.max(...distances) - Math.min(...distances) < 3);
+
+    await choose(page, 'Formas');
+    await page.getByRole('combobox', { name: 'Tipo de forma' }).selectOption('ellipse');
+    await stroke(page, [.18, .16], [.47, .35]);
+    await choose(page, 'Ajustar');
+    await page.getByRole('combobox', { name: 'Contorno decorativo' }).selectOption('star-alt');
+    await choose(page, 'Aplicar ajustes');
+    await choose(page, 'Aplicar');
+    await choose(page, 'Exportar');
+    const pending = page.waitForEvent('download');
+    await choose(page, 'SVG vetorial');
+    const svg = await readFile(await (await pending).path(), 'utf8');
+    assert.ok(svg.match(/<g transform=/g).length > 10);
+
+    await choose(page, 'Seleção');
+    await stroke(page, [.22, .51], [.66, .85]);
+    await choose(page, 'Pattern Studio');
+    await page.getByLabel('Tipo de padrão', { exact: true }).selectOption('crosshatch');
+    await page.getByLabel('Nome da camada').fill('Retícula de teste');
+    await page.getByLabel('Rotação (°)', { exact: true }).fill('17');
+    await choose(page, 'Criar camada de padrão');
+    await ready(page);
+    assert.equal((await sample(page, .78, .78))[3], 0);
+    await choose(page, 'Camadas');
+    await control(page, 'Retícula de teste').waitFor();
+    const withPattern = await opaquePixels(page);
+    await choose(page, 'Editar camada');
+    await choose(page, 'Editar padrão');
+    await page.getByLabel('Tipo de padrão', { exact: true }).selectOption('stripes');
+    await page.getByLabel('Densidade (%)', { exact: true }).fill('88');
+    await choose(page, 'Atualizar camada de padrão');
+    const stripes = await opaquePixels(page);
+    assert.notEqual(stripes, withPattern);
+    await ready(page);
+    await page.reload();
+    await ready(page);
+    assert.equal(await opaquePixels(page), stripes);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('Brush Studio grava ponta PNG, exporta .lustbrush e restaura o pacote ZIP', async () => {
+  const { context, page, errors } = await open();
+  try {
+    const png = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 48;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'black';
+      ctx.fillRect(3, 4, 29, 9);
+      ctx.fillRect(14, 12, 11, 29);
+      return canvas.toDataURL('image/png').split(',')[1];
+    });
+    await choose(page, 'Editar pincel');
+    await page.getByLabel('Nome', { exact: true }).fill('Carimbo de prova');
+    await page.getByLabel('Autor', { exact: true }).fill('Teste local');
+    const file = page.getByLabel('Ponta PNG', { exact: true });
+    await file.setInputFiles({ name: 'ponta-teste.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+    await page.getByText('Ponta PNG carregada.', { exact: true }).waitFor();
+    const pad = page.getByLabel('Mesa de teste do pincel');
+    await pad.click({ position: { x: 45, y: 46 } });
+    assert.ok(await pad.evaluate((canvas) => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((v) => v !== 0)));
+    await choose(page, 'Salvar como pincel');
+    await choose(page, 'Brush Exchange');
+    let pending = page.waitForEvent('download');
+    await choose(page, 'Exportar .lustbrush');
+    const brush = JSON.parse(await readFile(await (await pending).path()));
+    assert.equal(brush.format, 'lustero-brush');
+    assert.equal(brush.brush.author, 'Teste local');
+    assert.equal(Buffer.from(brush.brush.customTip, 'base64').length, 4096);
+
+    pending = page.waitForEvent('download');
+    await choose(page, 'Exportar pacote ZIP');
+    const pack = await pending;
+    await page.getByLabel('Arquivo de pincel ou imagem QR').setInputFiles({ name: 'colecao.zip', mimeType: 'application/zip', buffer: await readFile(await pack.path()) });
+    await page.getByRole('heading', { name: 'Revisar pacote de pincéis' }).waitFor();
+    await choose(page, 'Importar selecionados');
+    assert.equal(await page.getByRole('button', { name: 'Carimbo de prova', exact: true }).count(), 2);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('QR nativo offline exporta e importa configuração com prévia', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    await choose(page, 'Brush Exchange');
+    await choose(page, 'Gerar QR do pincel');
+    await page.getByRole('heading', { name: 'QR do pincel', exact: true }).waitFor();
+    const pending = page.waitForEvent('download');
+    await choose(page, 'Salvar QR PNG');
+    const qr = await pending;
+    await choose(page, 'Voltar');
+    await page.getByLabel('Arquivo de pincel ou imagem QR').setInputFiles({ name: 'nativo.png', mimeType: 'image/png', buffer: await readFile(await qr.path()) });
+    await page.getByRole('heading', { name: 'Revisar pincéis do QR' }).waitFor();
+    await page.getByText(/Caneta técnica · Lustero Brush Exchange/).waitFor();
+    await choose(page, 'Importar selecionados');
+    await control(page, 'Caneta técnica').waitFor();
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('sete referências identificam 13 equivalentes IbisPen pela galeria', { skip: !process.env.STUDIO_IBIS_SAMPLES, timeout: 60000 }, async () => {
+  const { context, page, errors } = await open();
+  try {
+    page.setDefaultTimeout(10000);
+    await choose(page, 'Brush Exchange');
+    const counts = [5, 1, 1, 1, 3, 1, 2];
+    for (let i = 1; i <= counts.length; i++) {
+      await page.getByLabel('Arquivo de pincel ou imagem QR').setInputFiles(join(process.env.STUDIO_IBIS_SAMPLES, `${i}-Foto-${i}.jpg`));
+      await page.getByRole('heading', { name: 'Revisar pincéis do QR' }).waitFor();
+      assert.equal(await page.locator('.exchange-options input:checked').count(), counts[i - 1], `foto ${i}`);
+      await choose(page, 'Voltar');
+    }
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('câmera recebe QR de uma fonte simulada e libera a faixa após a leitura', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await choose(page, 'Brush Exchange');
+    await choose(page, 'Gerar QR do pincel');
+    await page.getByRole('heading', { name: 'QR do pincel', exact: true }).waitFor();
+    await page.getByRole('img', { name: 'QR Code do pincel Caneta técnica' }).evaluate((canvas) => {
+      const input = document.createElement('canvas');
+      input.width = canvas.width;
+      input.height = canvas.height;
+      const ctx = input.getContext('2d');
+      ctx.drawImage(canvas, 0, 0);
+      const stream = input.captureStream(5);
+      const timer = setInterval(() => ctx.drawImage(canvas, 0, 0), 125);
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async (constraints) => {
+        if (constraints.audio !== false) throw new Error('O scanner não deve pedir áudio.');
+        window.scannerTrack = stream.getVideoTracks()[0];
+        const stop = window.scannerTrack.stop.bind(window.scannerTrack);
+        window.scannerTrack.stop = () => { clearInterval(timer); stop(); };
+        return stream;
+      } });
+    });
+    await choose(page, 'Voltar');
+    await choose(page, 'Ler com a câmera');
+    await page.getByRole('heading', { name: 'Revisar pincel da câmera' }).waitFor();
+    assert.equal(await page.evaluate(() => window.scannerTrack.readyState), 'ended');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
 });

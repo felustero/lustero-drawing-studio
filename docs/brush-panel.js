@@ -1,15 +1,21 @@
+import { collectionCategories, referenceColor, referencePresets } from './brush-collection.js';
+import { cleanBrush, connectExchange, studioFields } from './brush-exchange.js';
+import { materialNames } from './materials.js';
+import { maskFromPng } from './masks.js';
 import { brushFields, paintTools, presets, tipNames } from './brushes.js';
 import { rgba } from './colors.js';
 import { clamp, makeCanvas, Trail } from './engine.js';
 import { canvasBlob, download } from './projects.js';
 
-const categories = ['Esboço', 'Contorno', 'Pintura', 'Acabamento', 'Favoritos', 'Personalizados'];
+const categories = ['Esboço', 'Contorno', 'Pintura', 'Acabamento', ...collectionCategories, 'Favoritos', 'Personalizados'];
 
-function trace(ctx, options, color) {
+export function trace(ctx, options, color, secondary = '#f5e4c6') {
   const { width, height } = ctx.canvas;
-  const diameter = clamp(options.size * (height / 93), 2.5, height * .55);
+  const drip = options.material === 'spray-drip';
+  const diameter = clamp(options.size * (height / 93), 2.5, height * (drip ? .43 : .63));
+  const baseline = drip ? .40 : .54;
   const ink = makeCanvas(width, height);
-  const start = { x: width * .079, y: height * .59, time: 0 };
+  const start = { x: width * .079, y: height * baseline, time: 0 };
   if (options.smudge || options.erase) {
     ctx.fillStyle = '#8d267a';
     ctx.fillRect(width * .04, height * .21, width * (options.smudge ? .37 : .91), height * .59);
@@ -17,14 +23,14 @@ function trace(ctx, options, color) {
     ctx.fillRect(width * .04, height * .21, width * (options.smudge ? .15 : .43), height * .59);
   }
   const trail = new Trail(ink.getContext('2d'), start, {
-    color: color.slice(0, 7), size: diameter, smoothing: options.smoothing, scale: 1, source: ctx.canvas
+    color: color.slice(0, 7), secondary, size: diameter, smoothing: options.smoothing, scale: 1, source: ctx.canvas
   }, options);
   const steps = 108;
   let time = 0;
   for (let index = 1; index <= steps; index++) {
     const t = index / steps;
     time += .65 + 5 * Math.sin(t * Math.PI) ** 2;
-    trail.move({ x: width * (.079 + t * .84), y: height * (.55 + .18 * Math.sin(2 * Math.PI * t) - .12 * Math.sin(4 * Math.PI * t)), time }, index === steps);
+    trail.move({ x: width * (.079 + t * .84), y: height * (baseline + .15 * Math.sin(2 * Math.PI * t) - .12 * Math.sin(4 * Math.PI * t)), time }, index === steps);
   }
   ctx.save();
   ctx.globalAlpha = options.opacity / 100 * (options.erase || options.smudge ? 1 : rgba(color)[3] / 255);
@@ -33,60 +39,146 @@ function trace(ctx, options, color) {
   ctx.restore();
 }
 
-export function createBrushSheet() {
-  const width = 1376;
-  const height = 1770;
+export function createBrushSheet(collection = presets) {
+  const brushes = Object.values(collection);
+  const columns = brushes.length > 42 ? 3 : 2;
+  const step = columns === 3 ? 483 : 643;
+  const width = columns * step + 90;
+  const height = 166 + Math.ceil(brushes.length / columns) * 126;
   const canvas = makeCanvas(width, height);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#f5e4c6';
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = '#121014';
   ctx.font = '47px Georgia';
-  ctx.fillText('Lustero Drawing Studio', 59, 75);
-  ctx.font = '22px system-ui';
-  ctx.fillText('Prancha de pincéis · amostras do motor de desenho', 61, 116);
-  const swatch = makeCanvas(530, 80);
+  ctx.fillText('Lustero Drawing Studio', 50, 75);
+  ctx.font = '21px system-ui';
+  ctx.fillText(`Brush & Pattern Studio · ${brushes.length} amostras do motor de pintura`, 53, 114);
+  const swatch = makeCanvas(step - 88, 82);
   const sc = swatch.getContext('2d');
-  Object.values(presets).forEach((brush, index) => {
-    const column = index % 2;
-    const x = 60 + column * 643;
-    const y = 151 + Math.floor(index / 2) * 125;
+  brushes.forEach((brush, index) => {
+    const x = 46 + index % columns * step;
+    const y = 145 + Math.floor(index / columns) * 126;
     ctx.fillStyle = '#fff9ef';
-    ctx.fillRect(x, y, 606, 111);
+    ctx.fillRect(x, y, step - 16, 114);
     ctx.fillStyle = '#121014';
-    ctx.font = '600 20px system-ui';
-    ctx.fillText(brush.label, x + 16, y + 25);
+    ctx.font = '600 17px system-ui';
+    ctx.fillText(brush.label, x + 15, y + 24, step - 165);
     ctx.fillStyle = '#663254';
-    ctx.font = '15px system-ui';
-    ctx.fillText(brush.category, x + 501, y + 25);
+    ctx.font = '13px system-ui';
+    ctx.textAlign = 'right';
+    ctx.fillText(brush.category, x + step - 30, y + 23, 135);
+    ctx.textAlign = 'left';
     sc.clearRect(0, 0, swatch.width, swatch.height);
-    trace(sc, brush, ['#351d35', '#8d267a', '#37635f', '#ac4859'][categories.indexOf(brush.category)]);
-    ctx.drawImage(swatch, x + 39, y + 27);
+    trace(sc, brush, referenceColor(brush));
+    ctx.drawImage(swatch, x + 32, y + 29);
   });
   return canvas;
 }
 
-export function connectBrushes({ $, preferences, save, button, labelWith, formWith, field, open, close, notify, changedTool }) {
+export function createReferenceSheet() { return createBrushSheet(referencePresets); }
+
+function stampPad(options, color, secondary) {
+  const canvas = makeCanvas(570, 184);
+  const hold = makeCanvas(canvas.width, canvas.height);
+  const ink = makeCanvas(canvas.width, canvas.height);
+  const ctx = canvas.getContext('2d');
+  const committed = hold.getContext('2d');
+  const brushCtx = ink.getContext('2d');
+  canvas.className = 'brush-pad';
+  canvas.setAttribute('aria-label', 'Mesa de teste do pincel');
+  let pointer;
+  let trail;
+  let brush;
+  function show() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(hold, 0, 0);
+    if (!brush) return;
+    ctx.globalAlpha = brush.opacity / 100;
+    ctx.globalCompositeOperation = brush.erase ? 'destination-out' : 'source-over';
+    ctx.drawImage(ink, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function point(event) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: (event.clientX - rect.x) * canvas.width / rect.width,
+      y: (event.clientY - rect.y) * canvas.height / rect.height, time: event.timeStamp };
+  }
+  function clean() {
+    committed.clearRect(0, 0, hold.width, hold.height);
+    if (options().erase || options().smudge) {
+      committed.fillStyle = '#8d267a';
+      committed.fillRect(10, 12, 220, 158);
+      committed.fillStyle = '#b78163';
+      committed.fillRect(230, 12, 220, 158);
+    }
+    show();
+  }
+  canvas.onpointerdown = (event) => {
+    if (pointer !== undefined || event.button !== 0) return;
+    pointer = event.pointerId;
+    canvas.setPointerCapture(pointer);
+    brush = options();
+    brushCtx.clearRect(0, 0, ink.width, ink.height);
+    trail = new Trail(brushCtx, point(event), { color: color.slice(0, 7), secondary, source: hold, scale: 1,
+      size: brush.size, smoothing: brush.smoothing }, brush);
+    show();
+  };
+  canvas.onpointermove = (event) => {
+    if (event.pointerId !== pointer) return;
+    const events = event.getCoalescedEvents?.();
+    for (const sample of events?.length ? events : [event]) trail.move(point(sample));
+    show();
+  };
+  function finish(event) {
+    if (event.pointerId !== pointer) return;
+    if (event.type === 'pointerup') {
+      trail.move(point(event), true);
+      committed.globalAlpha = brush.opacity / 100;
+      committed.globalCompositeOperation = brush.erase ? 'destination-out' : 'source-over';
+      committed.drawImage(ink, 0, 0);
+      committed.globalAlpha = 1;
+      committed.globalCompositeOperation = 'source-over';
+    }
+    pointer = trail = brush = undefined;
+    show();
+  }
+  canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = finish;
+  clean();
+  return { canvas, clean };
+}
+
+export function connectBrushes({ $, preferences, save, button, labelWith, formWith, field, open, close, notify, changedTool, actions }) {
   const catalog = () => ({ ...presets, ...preferences.customBrushes });
   const list = $('#brush-list');
   const category = $('#brush-category');
+  const search = $('#brush-search');
   const preview = $('#brush-preview').getContext('2d');
   const thumbs = new Map();
+  const thumbnailObserver = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      const job = target.paintThumbnail;
+      if (job) { job(); delete target.paintThumbnail; }
+      thumbnailObserver.unobserve(target);
+    }
+  }, { rootMargin: '100px' });
   let activeCategory = 'Contorno';
 
   function brush() {
     const tool = paintTools[preferences.tool];
     if (!tool?.initial) return null;
     const id = preferences.toolBrushes[preferences.tool] || tool.initial;
-    const base = catalog()[id] || presets[tool.initial];
-    const altered = preferences.brushValues[id];
-    return { ...base, ...altered, id: catalog()[id] ? id : tool.initial };
+    const exists = preferences.customBrushes[id] ?? presets[id];
+    const base = exists || presets[tool.initial];
+    return { ...base, ...preferences.brushValues[id], id: exists ? id : tool.initial };
   }
 
   function select(id) {
     const definition = catalog()[id];
     if (!definition) return;
-    const tool = definition.erase ? 'borracha' : ({ 'Esboço': 'esboco', 'Contorno': 'caneta', 'Pintura': 'tinta', 'Acabamento': 'tinta' })[definition.category];
+    const tool = definition.erase ? 'borracha' : ({ Esboço: 'esboco', Contorno: 'caneta', 'Contornos decorativos': 'caneta' })[definition.category] ?? 'tinta';
     preferences.tool = tool;
     preferences.toolBrushes[tool] = id;
     changedTool();
@@ -102,7 +194,7 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
       return;
     }
     const image = makeCanvas(canvas.width, canvas.height);
-    trace(image.getContext('2d'), preset, '#281927');
+    trace(image.getContext('2d'), preset, referenceColor(preset));
     canvas.getContext('2d').drawImage(image, 0, 0);
     thumbs.set(id, { data, image });
   }
@@ -110,14 +202,20 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
   function library() {
     const selected = brush()?.id;
     const previousId = document.activeElement?.dataset?.brush;
+    const fold = (value) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+    const term = fold(search.value.trim());
+    thumbnailObserver.disconnect();
     list.replaceChildren();
     for (const [id, definition] of Object.entries(catalog())) {
-      if (activeCategory === 'Favoritos' ? !preferences.favoriteBrushes.includes(id) :
+      if (term) {
+        if (!fold(definition.label + ' ' + definition.category).includes(term)) continue;
+      } else if (activeCategory === 'Favoritos' ? !preferences.favoriteBrushes.includes(id) :
           activeCategory === 'Personalizados' ? !Object.hasOwn(preferences.customBrushes, id) : activeCategory !== definition.category) continue;
       const item = button(definition.label, () => select(id), 'brush-item');
       const sample = makeCanvas(172, 54);
       sample.setAttribute('aria-hidden', 'true');
-      paintThumbnail(sample, { ...definition, ...preferences.brushValues[id] }, id);
+      sample.paintThumbnail = () => paintThumbnail(sample, { ...definition, ...preferences.brushValues[id] }, id);
+      thumbnailObserver.observe(sample);
       item.append(sample);
       item.dataset.brush = id;
       item.setAttribute('aria-pressed', String(selected === id));
@@ -127,7 +225,7 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
     if (!list.children.length) {
       const note = document.createElement('p');
       note.className = 'empty-list';
-      note.textContent = activeCategory === 'Favoritos' ? 'Favorite um pincel pela estrela.' : 'Salve uma cópia em Editar pincel.';
+      note.textContent = term ? 'Nenhum pincel encontrado.' : activeCategory === 'Favoritos' ? 'Favorite um pincel pela estrela.' : 'Salve uma cópia em Editar pincel.';
       list.append(note);
     }
   }
@@ -149,10 +247,23 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
     $('#quick-brush').disabled = !current;
     $('#quick-brush span').textContent = current ? `${values.size} px · ${values.opacity}%` : 'Pincéis';
     preview.clearRect(0, 0, preview.canvas.width, preview.canvas.height);
-    if (current) trace(preview, { ...current, smoothing: values.smoothing }, preferences.color);
+    if (current) trace(preview, { ...current, smoothing: values.smoothing }, preferences.color, preferences.secondary);
     $('#brush-favorite').disabled = $('#edit-brush').disabled = !current;
     $('#brush-favorite').setAttribute('aria-pressed', String(preferences.favoriteBrushes.includes(current?.id)));
     if (rebuild) library();
+  }
+
+  function importBrushes(items) {
+    if (Object.keys(preferences.customBrushes).length + items.length > 48) {
+      notify('A biblioteca aceita até 48 pincéis personalizados.');
+      return false;
+    }
+    const ids = items.map(() => crypto.randomUUID());
+    items.forEach((item, index) => { preferences.customBrushes[ids[index]] = item; });
+    activeCategory = category.value = 'Personalizados';
+    search.value = '';
+    select(ids[0]);
+    return true;
   }
 
   function editor() {
@@ -162,40 +273,94 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
     const tip = document.createElement('select');
     for (const [id, title] of Object.entries(tipNames)) tip.append(new Option(title, id));
     tip.value = current.tip;
-    const fields = brushFields.map(([key, label, min, max]) => ({
-      key, label, input: field('number', { value: current[key], min, max, required: true })
+    const effect = document.createElement('select');
+    effect.append(new Option('Ponta raster', ''), ...Object.entries(materialNames).map(([id, title]) => new Option(title, id)));
+    if (current.pattern) effect.append(new Option('Padrão atual', 'pattern'));
+    effect.value = current.material || (current.pattern ? 'pattern' : '');
+    const previousTaper = (current.taper ?? 0) * 100;
+    const fallback = { pigment: 100, particles: 50, lineWeight: 100, startTaper: previousTaper, endTaper: previousTaper };
+    const fields = [...brushFields, ...studioFields, ['aspect', 'Proporção da ponta', .13, 2]].map(([key, label, min, max]) => ({
+      key, label, input: field('number', { value: current[key] ?? fallback[key] ?? 0, min, max, step: key === 'aspect' ? '.01' : 'any', required: true })
     }));
+    const booleans = [['follows', 'Orientar pela direção'], ['double', 'Contorno duplo'], ['natural', 'Usar pigmento do material']]
+      .map(([key, name]) => ({ key, name, input: field('checkbox', { checked: current[key] ?? key === 'natural' }) }));
+    const details = [['author', 'Autor', 80], ['description', 'Descrição', 300], ['license', 'Licença', 80]]
+      .map(([key, label, maxLength]) => ({ key, label, input: field('text', { value: current[key] ?? '', maxLength }) }));
+    const masks = Object.fromEntries(['customTip', 'altTip', 'paperTip'].filter((key) => current[key]).map((key) => [key, current[key]]));
     const own = Object.hasOwn(preferences.customBrushes, current.id);
+
+    function draft() {
+      const value = { ...current, ...masks, label: name.value.trim(), tip: tip.value };
+      delete value.id;
+      if (effect.value !== 'pattern') { delete value.pattern; delete value.patternSettings; }
+      if (effect.value && effect.value !== 'pattern') value.material = effect.value;
+      else delete value.material;
+      for (const { key, input } of [...fields, ...details]) value[key] = input.type === 'number' ? Number(input.value) : input.value;
+      for (const { key, input } of booleans) value[key] = input.checked;
+      if (value.material) { delete value.smudge; delete value.erase; delete value.customTip; delete value.altTip; }
+      return value;
+    }
+
+    const pad = stampPad(draft, preferences.color, preferences.secondary);
+    const textureControls = [];
+    for (const [key, label] of [['customTip', 'Ponta PNG'], ['altTip', 'Ponta PNG alternada'], ['paperTip', 'Textura de papel PNG']]) {
+      const file = field('file', { accept: 'image/png' });
+      file.onchange = async () => {
+        if (!file.files[0]) return;
+        try {
+          masks[key] = await maskFromPng(file.files[0], key === 'paperTip' ? 'paper' : 'tip');
+          if (key !== 'paperTip') effect.value = '';
+          notify(label + ' carregada.');
+        } catch (error) { notify(error.message); }
+      };
+      const group = labelWith(label, file);
+      if (masks[key]) group.append(button('Remover', () => { delete masks[key]; delete current[key]; file.value = ''; }, 'outlined'));
+      textureControls.push(group);
+    }
     function saveBrush(copy) {
       if (fields.some(({ input }) => !input.reportValidity()) || !name.reportValidity()) return;
-      const label = name.value.trim();
-      if (!label) { name.focus(); return; }
-      if ((copy || !own) && Object.keys(preferences.customBrushes).length >= 48) {
-        notify('A biblioteca aceita até 48 pincéis personalizados.');
-        return;
-      }
-      const id = copy || !own ? crypto.randomUUID() : current.id;
-      const updated = { ...current, tip: tip.value, label: copy && label === current.label ? label.slice(0, 39) + ' (cópia)' : label };
-      delete updated.id;
-      for (const { key, input } of fields) updated[key] = Number(input.value);
-      preferences.customBrushes[id] = updated;
-      delete preferences.brushValues[id];
-      activeCategory = category.value = 'Personalizados';
-      select(id);
-      close();
+      const result = draft();
+      if (copy && result.label === current.label) result.label = result.label.slice(0, 39) + ' (cópia)';
+      try {
+        const valid = cleanBrush(result);
+        if ((copy || !own)) {
+          if (!importBrushes([valid])) return;
+        } else {
+          preferences.customBrushes[current.id] = valid;
+          delete preferences.brushValues[current.id];
+          select(current.id);
+        }
+        close();
+      } catch (error) { notify(error.message); }
     }
+
     const form = formWith(own ? 'Salvar pincel' : 'Salvar como pincel', () => saveBrush(false),
-      labelWith('Nome', name), labelWith('Textura da ponta', tip), ...fields.map(({ label, input }) => labelWith(label, input)));
+      labelWith('Nome', name), labelWith('Textura da ponta', tip), labelWith('Material', effect),
+      ...fields.map(({ label, input }) => labelWith(label, input)),
+      ...booleans.map(({ name, input }) => labelWith(name, input, true)),
+      ...textureControls, ...details.map(({ label, input }) => labelWith(label, input)));
     form.classList.add('compact-form');
-    open('Ajustar pincel', form, button('Duplicar pincel', () => saveBrush(true), 'outlined'));
+    open('Brush Studio', pad.canvas, actions(button('Limpar teste', pad.clean, 'outlined'), button('Duplicar pincel', () => saveBrush(true), 'outlined')), form);
+  }
+
+  function addPattern(label, value) {
+    const { type, opacity, color: _color, ...patternSettings } = value;
+    return importBrushes([cleanBrush({ label: label.slice(0, 48), pattern: type, patternSettings, opacity, category: 'Padrões',
+      tip: 'solid', size: 96, spacing: 12, flow: 100, hardness: 100, scatter: 0, grain: 0, tilt: 0, velocity: 0, smoothing: 38, aspect: 1 })]);
   }
 
   category.replaceChildren(...categories.map((name) => new Option(name)));
   category.value = activeCategory;
-  category.onchange = () => { activeCategory = category.value; library(); };
+  category.onchange = () => { activeCategory = category.value; search.value = ''; library(); };
+  search.oninput = library;
   $('#edit-brush').onclick = editor;
   $('#brush-sheet').onclick = async () => {
-    try { download(await canvasBlob(createBrushSheet()), 'lustero-prancha-de-pinceis.png'); }
+    try {
+      const collection = activeCategory === 'Favoritos' ? Object.fromEntries(Object.entries(catalog()).filter(([id]) => preferences.favoriteBrushes.includes(id))) :
+        activeCategory === 'Personalizados' ? preferences.customBrushes : presets;
+      if (!Object.keys(collection).length) { notify('Adicione pincéis a esta coleção antes de exportar.'); return; }
+      download(await canvasBlob(createBrushSheet(collection)), 'lustero-prancha-de-pinceis.png');
+    }
     catch (error) { notify(error.message); }
   };
   $('#brush-favorite').onclick = () => {
@@ -216,5 +381,13 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
     };
     $('#' + control).onchange = library;
   }
-  return { brush, render, showCategory: (name) => { activeCategory = category.value = name; library(); } };
+  connectExchange({ $, button, actions, field, open, close, notify, select: importBrushes, current: brush,
+    customs: () => Object.entries(preferences.customBrushes).map(([id, preset]) => ({ ...preset, ...preferences.brushValues[id] })),
+    preview: (definition) => {
+      const sample = makeCanvas(260, 76);
+      trace(sample.getContext('2d'), definition, referenceColor(definition));
+      return sample;
+    }
+  });
+  return { brush, render, addPattern, showCategory: (name) => { activeCategory = category.value = name; search.value = ''; library(); } };
 }

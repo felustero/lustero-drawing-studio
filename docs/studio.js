@@ -1,10 +1,12 @@
 import { clamp, createProject, History, layerFor, makeCanvas, MAX_LAYERS, MAX_SIDE, PAPER, Renderer } from './engine.js';
 import { paintTools } from './brushes.js';
+import { connectPatterns } from './pattern-panel.js';
+import { refreshPattern } from './patterns.js';
 import { connectBrushes } from './brush-panel.js';
 import { connectColors } from './color-panel.js';
 import { colorValid, hexColor, rgba } from './colors.js';
 import { connectDrawingTools } from './drawing-tools.js';
-import { distance, pathData, refreshVector } from './geometry.js';
+import { distance, refreshVector, svgShape } from './geometry.js';
 import { blendModes, canvasBlob, databaseRequest, download, exportBackup, loadImage, openDatabase, projectRecord, readPreference, restoreProject, saveProject, writePreference } from './projects.js';
 import { drawIcons } from './icons.js';
 
@@ -41,6 +43,7 @@ if (Number.isFinite(preferences.smoothing)) {
 let brushPanel;
 let colorPanel;
 let drawingTools;
+let patternPanel;
 let pane = 'brush';
 const pointers = new Map();
 const view = { x: 0, y: 0, zoom: 1, angle: 0, scale: 1 };
@@ -412,8 +415,8 @@ function startPointer(event) {
     return;
   }
   let layer = activeLayer();
-  if (layer.objects) {
-    const raster = [...project.layers].reverse().find((candidate) => !candidate.objects && !candidate.locked && candidate.visible && candidate.opacity > 0);
+  if (layer.objects || layer.pattern) {
+    const raster = [...project.layers].reverse().find((candidate) => !candidate.objects && !candidate.pattern && !candidate.locked && candidate.visible && candidate.opacity > 0);
     if (!raster) { announce('Adicione uma camada raster para pintar.'); return; }
     setActiveLayer(raster.id);
     layer = raster;
@@ -432,7 +435,7 @@ function startPointer(event) {
   const smoothing = followsGuide ? 0 : options.smoothing;
   const alpha = rgba(preferences.color)[3] / 255;
   renderer.start(layer, first, { ...options, alpha, clip: drawingTools.clip(), mirror: mirrored ? drawingTools.mirror : null,
-    scale: view.scale, color: preferences.color.slice(0, 7), smoothing },
+    scale: view.scale, color: preferences.color.slice(0, 7), secondary: preferences.secondary, smoothing },
     { ...options, velocity: options.erase ? 0 : Math.max(options.velocity, preferences.velocity ? 60 : 0) });
   cursorAt(client);
   interaction = { type: 'drawing', id: event.pointerId, followsGuide, path: [], suppressSmart: Boolean(options.erase || options.smudge || followsGuide || mirrored) };
@@ -561,6 +564,7 @@ function layerMenu() {
   const duplicate = button('Duplicar', () => {
     const copy = layerFor(project, (layer.name.slice(0, 72) + ' (cópia)'), {
       visible: layer.visible, opacity: layer.opacity, blend: layer.blend, alphaLock: layer.alphaLock,
+      ...(layer.pattern ? { pattern: { ...layer.pattern }, patternImage: layer.patternImage } : {}),
       ...(layer.objects ? { objects: layer.objects.map((item) => ({ ...structuredClone(item), id: crypto.randomUUID() })) } : {})
     });
     copy.ctx.drawImage(layer.canvas, 0, 0);
@@ -592,7 +596,7 @@ function layerMenu() {
   for (const [value, title] of Object.entries(blendModes)) blend.append(new Option(title, value));
   blend.value = layer.blend ?? 'source-over';
   blend.onchange = () => editLayer(layer, 'blend', blend.value);
-  const alphaLock = field('checkbox', { checked: !!layer.alphaLock, disabled: !!layer.objects });
+  const alphaLock = field('checkbox', { checked: !!layer.alphaLock, disabled: !!layer.objects || !!layer.pattern });
   alphaLock.onchange = () => editLayer(layer, 'alphaLock', alphaLock.checked);
   const extra = [];
   if (layer.objects) {
@@ -607,7 +611,16 @@ function layerMenu() {
     }, 'outlined'));
   }
   const lowerLayer = project.layers[index - 1];
-  if (lowerLayer && !layer.objects && !lowerLayer.objects && layer.visible && lowerLayer.visible &&
+  if (layer.pattern && !layer.locked) extra.push(button('Editar padrão', () => patternPanel.edit(layer), 'outlined'),
+    button('Rasterizar padrão', () => {
+      const previous = layer.pattern;
+      const image = layer.patternImage;
+      const change = (pattern) => { layer.pattern = pattern; layer.patternImage = pattern ? image : null; };
+      change(undefined);
+      history.push({ bytes: 0, undo: () => { change(previous); refreshPattern(layer); }, redo: () => change(undefined) });
+      edited(); dialog.close();
+    }, 'outlined'));
+  if (lowerLayer && !layer.pattern && !lowerLayer.pattern && !layer.objects && !lowerLayer.objects && layer.visible && lowerLayer.visible &&
       !layer.locked && !lowerLayer.locked && [layer.blend, lowerLayer.blend].every((mode) => !mode || mode === 'source-over')) {
     extra.push(button('Mesclar abaixo', () => {
       const merged = layerFor(project, lowerLayer.name);
@@ -712,7 +725,7 @@ function exportDialog() {
   const exportSvg = button('SVG vetorial', () => {
     const body = vectors.map((layer) => {
       const blend = layer.blend && layer.blend !== 'source-over' ? ` style="mix-blend-mode:${layer.blend}"` : '';
-      const paths = layer.objects.map((shape) => `<path d="${pathData(shape)}" fill="${shape.closed ? shape.fill || 'none' : 'none'}" stroke="${shape.stroke}" stroke-width="${shape.width}" stroke-linecap="round" stroke-linejoin="round"/>`);
+      const paths = layer.objects.map(svgShape);
       return `<g opacity="${layer.opacity}"${blend}>${paths.join('')}</g>`;
     }).join('');
     download(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${project.width}" height="${project.height}" viewBox="0 0 ${project.width} ${project.height}">${body}</svg>`],
@@ -755,7 +768,7 @@ function aboutDialog() {
   const logo = Object.assign(document.createElement('img'), {
     src: './assets/logo-oficial.webp', alt: 'Lustero Entertainment', className: 'about-logo', width: 160, height: 160
   });
-  openDialog('Sobre o estúdio', logo, paragraph('Lustero Drawing Studio · 0.2.0'),
+  openDialog('Sobre o estúdio', logo, paragraph('Lustero Drawing Studio · 0.3.0'),
     paragraph('Estúdio de desenho manual da Lustero Entertainment. Seus projetos ficam neste dispositivo.'));
 }
 
@@ -822,6 +835,24 @@ function connect() {
   drawingTools = connectDrawingTools({ ...panel, announce, layer: activeLayer, history: () => history, project: () => project,
     renderer: () => renderer, scale: () => view.scale, edited, changed, brush: brushOptions, record: colorPanel.record,
     cancelStroke: () => { renderer.finish(null, history); $('#cursor').hidden = true; }
+  });
+  patternPanel = connectPatterns({ ...panel, color: () => preferences.color, makeBrush: brushPanel.addPattern,
+    selection: drawingTools.selectionPath, apply: (layer, name, pattern, image) => {
+      if (!layer) {
+        if (project.layers.length >= MAX_LAYERS) { announce('Libere uma camada para o padrão.'); return false; }
+        const next = layerFor(project, name, { pattern, patternImage: image });
+        refreshPattern(next);
+        insertLayer(next);
+        return true;
+      }
+      const previous = { name: layer.name, pattern: layer.pattern, patternImage: layer.patternImage };
+      const next = { name, pattern, patternImage: image };
+      const change = (data) => { Object.assign(layer, data); refreshPattern(layer); };
+      change(next);
+      history.push({ bytes: 0, undo: () => change(previous), redo: () => change(next) });
+      edited();
+      return true;
+    }
   });
   drawIcons(document);
   brushPanel.render();

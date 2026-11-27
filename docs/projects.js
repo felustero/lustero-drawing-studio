@@ -1,3 +1,4 @@
+import { refreshPattern, validPattern } from './patterns.js';
 import { refreshVector, validShape } from './geometry.js';
 import { MAX_LAYERS, MAX_SIDE, layerFor } from './engine.js';
 
@@ -101,10 +102,10 @@ async function layerRecord(layer) {
     layer.bitmap = pending;
     pending.catch(() => { if (layer.bitmap === pending) layer.bitmap = null; });
   }
-  const { id, name, visible, locked, opacity, bitmap, blend, alphaLock } = layer;
+  const { id, name, visible, locked, opacity, bitmap, blend, alphaLock, pattern } = layer;
   const objects = layer.objects;
   return { id, name, visible, locked, opacity, png: await bitmap,
-    ...(objects ? { objects } : {}), blend: blend ?? 'source-over', alphaLock: Boolean(alphaLock) };
+    ...(objects ? { objects } : {}), ...(pattern ? { pattern } : {}), blend: blend ?? 'source-over', alphaLock: Boolean(alphaLock) };
 }
 
 export async function projectRecord(project) {
@@ -152,6 +153,8 @@ export async function restoreProject(record, asCopy = false) {
       throw new Error('A camada contém objetos vetoriais incompatíveis.');
     }
     const blend = Object.hasOwn(blendModes, item.blend) ? item.blend : 'source-over';
+    const pattern = item.pattern;
+    if (pattern !== undefined && !validPattern(pattern)) throw new Error('A camada contém um padrão inválido.');
     const layer = layerFor(project, layerName, { id: layerId, visible, locked, opacity, blend, alphaLock: item.alphaLock === true, ...(objects ? { objects } : {}) });
     const source = png instanceof ArrayBuffer ? new Blob([png], { type: 'image/png' }) : png;
     await loadImage(source, (image) => {
@@ -159,7 +162,11 @@ export async function restoreProject(record, asCopy = false) {
       layer.ctx.drawImage(image, 0, 0);
     });
     if (objects) refreshVector(layer);
-    else if (source instanceof Blob) layer.bitmap = Promise.resolve(source);
+    else if (pattern) {
+      layer.pattern = pattern;
+      if (pattern.type === 'custom') layer.patternImage = await loadImage(pattern.asset, (image) => image);
+      refreshPattern(layer);
+    } else if (source instanceof Blob) layer.bitmap = Promise.resolve(source);
     project.layers.push(layer);
   }
   project.activeId = ids.has(record.activeId) ? record.activeId : layers.at(-1).id;

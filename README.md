@@ -1,10 +1,10 @@
 # Lustero Drawing Studio
 
-PWA da Lustero Entertainment para desenho manual. A versão 0.2.0 reformula o editor da 0.1.0. Funciona em HTTPS no [GitHub Pages](https://felustero.github.io/lustero-drawing-studio/).
+PWA da Lustero Entertainment para desenho manual. A versão 0.3.0 expande o editor aprovado com o Brush & Pattern Studio. Funciona em HTTPS no [GitHub Pages](https://felustero.github.io/lustero-drawing-studio/).
 
 ## Desenhar
 
-- A barra lateral alterna ferramentas. No painel **Pincéis**, escolha Esboço, Contorno, Pintura, Acabamento, Favoritos ou Personalizados. A biblioteca tem 25 presets com amostras renderizadas pelo motor. A estrela favorita. **Editar pincel** ajusta a ponta, suavização, dureza, tamanho, inclinação, velocidade, opacidade, fluxo, espaçamento, granulação e dispersão. Alterações em presets de fábrica são salvas como novos pincéis. [Prancha de 25 amostras](examples/prancha-pinceis-0.2.webp)
+- A barra lateral alterna ferramentas. No painel **Pincéis**, escolha Esboço, Contorno, Pintura, Acabamento, Favoritos ou Personalizados. A biblioteca tem 103 presets com amostras renderizadas pelo motor. A estrela favorita. **Editar pincel** ajusta a ponta, suavização, dureza, tamanho, inclinação, velocidade, opacidade, fluxo, espaçamento, granulação e dispersão. Alterações em presets de fábrica são salvas como novos pincéis. [Prancha de 25 amostras](examples/prancha-pinceis-0.2.webp)
 - Em **Cor**, toque na roda de matiz e no quadrado de saturação e luminosidade, ou use HEX, RGB e HSV. O alfa é independente da opacidade do pincel. Ajuste as cores primária e secundária, troque com as setas ou com **X**, use o conta-gotas ou pinte um gradiente entre elas. Gerencie paletas JSON e salve cores favoritas. As oito paletas iniciais incluem tons de pele, pastéis, cinema vintage e Technicolor.
 - Em **Formas**, selecione a geometria e arraste na tela. Na opção **Caneta Bézier**, toque para adicionar nós e arraste para definir a tangente. Em **Ajustar**, controle posição, dimensões, rotação, contorno, preenchimento e fechamento. Arraste as alças para redimensionar, girar ou mover nós e tangentes. Em **Objetos e nós**, toque numa forma salva para voltar a editar. **SVG vetorial** exporta os objetos das camadas visíveis.
 - Para reconhecer formas livres, habilite a correção em **Formas** ou **Configurações**. Selecione um pincel, desenhe e mantenha o dedo parado por aproximadamente meio segundo. Ajuste a geometria e toque em **Aplicar**. A correção trabalha com os pontos do gesto e permanece desligada por padrão.
@@ -12,6 +12,16 @@ PWA da Lustero Entertainment para desenho manual. A versão 0.2.0 reformula o ed
 - **Seleção** oferece retângulo, elipse, laço, varinha mágica e seleção por cor. **Editar seleção** copia para a área de transferência interna, recorta, inverte, cola e transforma por posição, escala ou rotação. Escala negativa espelha. **Balde** pode amostrar a composição das camadas, ajustar tolerância e fechar pequenas lacunas horizontais ou verticais de até 8 px.
 - **Camadas** permite editar o nome, a opacidade, o modo de mesclagem, o bloqueio e a visibilidade. Camadas raster têm bloqueio alfa e podem ser mescladas com a camada normal imediatamente abaixo. Imagens entram como referência bloqueada. Escolha **Rasterizar objetos** se quiser converter uma camada vetorial em pixels.
 - Um dedo desenha e dois movem, ampliam ou giram. Toque no percentual de zoom para reenquadrar. Em Configurações, escolha entre interface destra e canhota. Use o botão de quatro cantos para entrar no modo de concentração. No desktop, a roda amplia e Espaço permite arrastar o papel.
+
+## Brush & Pattern Studio
+
+- Abra **Pincéis**, pesquise por nome ou filtre por categoria. As novas famílias incluem estrelas, metal, aquarela, fogo, spray, texturas orgânicas, materiais, padrões e Rubber Hose 1930. O botão de exportar ao lado de **Editar pincel** gera a prancha pelo motor de desenho. [Prancha das referências](examples/prancha-referencias-0.3.webp) · [Catálogo completo](examples/catalogo-pinceis-0.3.webp)
+- Em **Editar pincel**, desenhe na mesa de teste antes de salvar. Ajuste material, fluxo, rotação, partículas ou pigmento. Use **Ponta PNG**, **Ponta PNG alternada** e **Textura de papel PNG** para incorporar seus recursos. Pincéis de fábrica podem ser duplicados.
+- Em **Pattern Studio**, configure retículas, hachuras, pontilhismo, xadrez, papel, tecido ou uma imagem PNG repetível. Aplique em camada editável, limite a pintura à seleção ou salve um padrão procedural como pincel. Reabra os parâmetros pelo menu da camada. A seleção funciona como máscara da camada de padrão.
+- Em uma forma ou caminho, escolha **Ajustar → Contorno → Contorno decorativo**. Ajuste escala, alternância, espaçamento e orientação. O contorno continua editável e acompanha a exportação SVG.
+- Em **Brush Exchange**, escolha um arquivo, uma imagem QR ou a câmera. A prévia indica a recriação disponível para os 13 IbisPen verificados. QR nativo, `.lustbrush` e ZIP compartilham os pincéis da Lustero. [Formato aberto](BRUSH-FORMAT.md)
+
+As texturas e pigmentos são simulados. Presets IbisPen sem correspondência são identificados como desconhecidos. A câmera foi testada em navegador com vídeo simulado. A resposta do traço e a câmera física no iPhone precisam de ensaio no aparelho.
 
 ## Instalar no iPhone
 
@@ -23,13 +33,13 @@ Os projetos são gravados no IndexedDB neste dispositivo. A cópia instalada pod
 
 Rode `python3 -m http.server 8000 --directory docs` e abra `http://localhost:8000/`. O editor não exige build, biblioteca de produção, CDN, conta ou backend. No desenvolvimento, use `npm install`, `npx playwright install chromium` e `npm test`. Para usar um Chromium existente, execute `CHROMIUM_EXECUTABLE=/caminho/para/chromium npm test`. Defina `STUDIO_BRUSH_SHEET=/caminho/prancha.png` para salvar a prancha durante os testes.
 
-A origem do GitHub Pages é `main:/docs`. Incremente a versão em `docs/sw.js` quando atualizar arquivos que fazem parte do cache. O Service Worker mantém a versão em uso até a última janela controlada ser fechada. A [0.1.0](https://github.com/felustero/lustero-drawing-studio/tree/06184b341bb3b6ec9e756ffd3ff09d0c4a583ab7) está preservada para recuperação e comparação.
+A origem do GitHub Pages é `main:/docs`. Incremente a versão em `docs/sw.js` quando atualizar arquivos que fazem parte do cache. O Service Worker mantém a versão em uso até a última janela controlada ser fechada. A [0.1.0](https://github.com/felustero/lustero-drawing-studio/tree/06184b341bb3b6ec9e756ffd3ff09d0c4a583ab7) e a [0.2.0 aprovada](https://github.com/felustero/lustero-drawing-studio/tree/4edb9b270e957d830aab177ca5b7366e8a259c62) estão preservadas para recuperação e comparação.
 
 ## Formato de projeto
 
 Um `.lustero` é JSON UTF-8. Os campos principais são `format` (sempre `lustero-drawing-studio`), `version`, `id`, `name`, `updated` (milissegundos desde a época Unix), `width`, `height`, `activeId`, `guide` opcional e `layers`. As camadas são registradas do fundo à frente. Cada item mantém `id`, `name`, `visible`, `locked`, `opacity` (0–1) e `png` com Base64 nas dimensões do projeto. O IndexedDB da v2 guarda os bytes do PNG em ArrayBuffer. Registros v1 com Blob continuam legíveis.
 
-Na versão 2, `blend` é a operação Canvas usada para mesclar, `alphaLock` indica bloqueio de transparência e `objects`, quando presente, define uma camada vetorial. Cada objeto tem `id`, `kind`, `x`, `y`, `rx`, `ry`, `angle` em radianos, `width`, `stroke`, `fill` ou `null` e `closed`. Caminhos usam nós normalizados em `nodes`, com coordenadas e tangentes relativas. As paletas usam `{ "format": "lustero-palettes", "version": 1, "palettes": [{ "name": "Minha paleta", "colors": ["#8D267A", "#F5E4C6"] }] }`.
+A revisão 0.3.0 mantém o formato 2 e acrescenta `pattern` opcional por camada e `decoration` opcional por objeto. As camadas de padrão incluem um PNG renderizado para leitura em versões antigas. Em registros anteriores, esses campos não existem. Na versão 2, `blend` é a operação Canvas usada para mesclar, `alphaLock` indica bloqueio de transparência e `objects`, quando presente, define uma camada vetorial. Cada objeto tem `id`, `kind`, `x`, `y`, `rx`, `ry`, `angle` em radianos, `width`, `stroke`, `fill` ou `null` e `closed`. Caminhos usam nós normalizados em `nodes`, com coordenadas e tangentes relativas. As paletas usam `{ "format": "lustero-palettes", "version": 1, "palettes": [{ "name": "Minha paleta", "colors": ["#8D267A", "#F5E4C6"] }] }`.
 
 Projetos e backups v1 abrem como raster com as camadas originais. O editor grava v2 após novas alterações. A versão 0.1.0 só lê v1.
 

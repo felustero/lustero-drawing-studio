@@ -1,4 +1,5 @@
-import { addPathNode, asPath, controlFor, distance, fromDrag, fromPoints, local, nearestOnGuide, nodesFor, pathData, recognize, refreshVector, shapeNames, world } from './geometry.js';
+import { decorativeMaterials, materialNames } from './materials.js';
+import { addPathNode, asPath, controlFor, distance, fromDrag, fromPoints, local, nearestOnGuide, nodesFor, pathData, recognize, refreshVector, shapeNames, svgShape, world } from './geometry.js';
 import { layerFor, makeCanvas, MAX_LAYERS } from './engine.js';
 import { flood, full, mutateRaster, regionPath } from './raster.js';
 
@@ -221,7 +222,7 @@ export function connectDrawingTools(host) {
     }
     const model = draft ?? drawing?.model;
     if (model) {
-      svg(boundary, 'path', { d: pathData(model), stroke: model.stroke, 'stroke-width': model.width, fill: model.closed && model.fill ? model.fill : 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      svg(boundary, 'g', {}).innerHTML = svgShape(model);
     }
     if (draft) {
       const frame = { ...draft, kind: 'rect', nodes: undefined, closed: true };
@@ -309,6 +310,20 @@ export function connectDrawingTools(host) {
     const fill = field('color', { value: (draft.fill || preferences.secondary).slice(0, 7) });
     const filled = field('checkbox', { checked: !!draft.fill });
     const closed = field('checkbox', { checked: draft.closed });
+    const decoration = draft.decoration ?? { material: '', size: 42, spacing: 57, tilt: 0, alternate: 0, lineWeight: 100, follows: true, double: false };
+    const border = picker('Contorno decorativo', { '': 'Contorno contínuo', ...Object.fromEntries([...decorativeMaterials].map((id) => [id, materialNames[id]])) }, decoration.material, () => {});
+    const borderFields = [['size', 'Tamanho do ornamento', 1, 200], ['spacing', 'Espaçamento do ornamento (%)', 4, 100],
+      ['tilt', 'Rotação do ornamento (°)', -180, 180], ['alternate', 'Alternar escala (%)', 0, 100],
+      ['lineWeight', 'Espessura do ornamento (%)', 10, 200]].map(([key, label, min, max]) => {
+      const input = field('number', { value: decoration[key], min, max, required: true });
+      return { key, input, control: labelWith(label, input) };
+    });
+    const follow = field('checkbox', { checked: decoration.follows });
+    const double = field('checkbox', { checked: decoration.double });
+    const extra = [...borderFields.map(({ control }) => control), labelWith('Seguir direção do caminho', follow, true), labelWith('Ornamento com linha dupla', double, true)];
+    const toggleBorder = () => extra.forEach((node) => { node.hidden = !border.value; });
+    border.onchange = toggleBorder;
+    toggleBorder();
     const sides = draft.kind === 'polygon' && !draft.nodes ?
       field('number', { value: draft.sides ?? 5, min: 3, max: 20, required: true }) : null;
     const deleteObject = target && button('Excluir objeto', () => {
@@ -354,11 +369,15 @@ export function connectDrawingTools(host) {
       for (const [key, factor, input] of entries) draft[key] = Number(input.value) / factor;
       draft.stroke = stroke.value + draft.stroke.slice(7);
       draft.fill = filled.checked ? fill.value + (draft.fill?.slice(7) || '') : null;
+      if (border.value) {
+        draft.decoration = { material: border.value, follows: follow.checked, double: double.checked };
+        for (const { key, input } of borderFields) draft.decoration[key] = Number(input.value);
+      } else delete draft.decoration;
       if (sides) draft.sides = Number(sides.value);
       draft.closed = closed.checked && nodesFor(draft).length !== 2;
       render(); host.close();
     }, ...entries.map(([, , , label]) => label), labelWith('Contorno', stroke), labelWith('Cor de preenchimento', fill),
-    labelWith('Preencher', filled, true), labelWith('Caminho fechado', closed, true), ...(sides ? [labelWith('Número de lados', sides)] : []));
+    labelWith('Preencher', filled, true), labelWith('Caminho fechado', closed, true), ...(sides ? [labelWith('Número de lados', sides)] : []), labelWith('Contorno', border), ...extra);
     form.classList.add('compact-form');
     open('Ajustar objeto', form, actions(...commands));
   }
@@ -534,7 +553,7 @@ export function connectDrawingTools(host) {
 
   function rasterEdit(painter) {
     const layer = host.layer();
-    if (layer.objects || layer.locked || !layer.visible) {
+    if (layer.objects || layer.pattern || layer.locked || !layer.visible) {
       announce('Selecione uma camada raster visível e desbloqueada.');
       return false;
     }
@@ -686,6 +705,6 @@ export function connectDrawingTools(host) {
 
   $('#guide-tool').onclick = guideDialog;
   return { reset, render, mode, begin, update, end, cancel, observeStroke, stopTimer: () => clearTimeout(smartTimer),
-    clip, draft: () => draft, smartStyle: () => !draft && !placingGuide, snap, mirror,
+    clip, selectionPath: () => selectionData(selection), draft: () => draft, smartStyle: () => !draft && !placingGuide, snap, mirror,
     hasGuide: () => Boolean(guide?.visible && guide.snap), forceSelectionsOff: () => { selection = null; render(); } };
 }
