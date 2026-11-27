@@ -1,7 +1,7 @@
 import { decorativeMaterials, materialNames } from './materials.js';
 import { addPathNode, asPath, controlFor, distance, fromDrag, fromPoints, local, nearestOnGuide, nodesFor, pathData, recognize, refreshVector, shapeNames, svgShape, world } from './geometry.js';
 import { layerFor, makeCanvas, MAX_LAYERS } from './engine.js';
-import { flood, full, mutateRaster, regionPath } from './raster.js';
+import { flood, full, mutateRaster, pushRaster, regionPath, toneRaster } from './raster.js';
 
 const TAU = Math.PI * 2;
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -60,6 +60,8 @@ export function connectDrawingTools(host) {
   let fillReference = false;
   let fillTolerance = 24;
   let fillGap = 0;
+  let liquifyRadius = 65;
+  let liquifyStrength = 75;
 
   const style = () => ({
     stroke: preferences.color, fill: preferences.shapeFill ? preferences.secondary : null,
@@ -120,7 +122,17 @@ export function connectDrawingTools(host) {
       const note = document.createElement('span');
       note.className = 'mode-note';
       note.textContent = 'Toque num objeto para editar';
-      controls.push(note);
+      controls.push(note, button('Liquefação', () => host.selectTool('liquify')));
+    } else if (tool === 'liquify') {
+      controls.push(button('Liquefação · Ajustar', () => {
+        const radius = field('range', { min: 12, max: 150, value: liquifyRadius });
+        const strength = field('range', { min: 1, max: 100, value: liquifyStrength });
+        open('Ajustar liquefação', formWith('Aplicar ajustes', () => {
+          liquifyRadius = Number(radius.value);
+          liquifyStrength = Number(strength.value);
+          host.close();
+        }, labelWith('Raio (px)', radius), labelWith('Força (%)', strength)));
+      }), button('Objetos e nós', () => host.selectTool('objetos')));
     } else if (tool === 'gradiente') {
       controls.push(picker('Tipo de gradiente', { linear: 'Linear', radial: 'Radial' }, gradientKind, (value) => { gradientKind = value; }));
     } else if (tool === 'balde') {
@@ -245,6 +257,10 @@ export function connectDrawingTools(host) {
     if (drawing?.type === 'gradient') {
       const { start, end } = drawing;
       svg(boundary, 'line', { x1: start.x, y1: start.y, x2: end.x, y2: end.y, class: 'outline' });
+    }
+    if (drawing?.type === 'liquify') {
+      const point = drawing.points.at(-1);
+      svg(boundary, 'circle', { cx: point.x, cy: point.y, r: liquifyRadius, class: 'outline' });
     }
     // Keep select/button focus and avoid rebuilding the mode bar on each drag frame.
     if (!drawing) mode();
@@ -486,6 +502,11 @@ export function connectDrawingTools(host) {
       return true;
     }
     if (tool === 'gradiente') { drawing = { type: 'gradient', start: point, end: point }; return true; }
+    if (tool === 'liquify') {
+      drawing = { type: 'liquify', points: [point] };
+      render();
+      return true;
+    }
     if (tool === 'selecao') {
       if (selectionKind === 'wand' || selectionKind === 'color') {
         drawing = { type: 'color-selection', start: point };
@@ -542,6 +563,10 @@ export function connectDrawingTools(host) {
       node.v = point.y - node.y;
     } else if (type === 'shape') drawing.model = fromDrag(shapeKind, start, point, style());
     else if (type === 'gradient') drawing.end = point;
+    else if (type === 'liquify') {
+      if (distance(drawing.points.at(-1), point) < 3) return;
+      drawing.points.push(point);
+    }
     else if (type === 'selection') {
       if (selectionKind === 'lasso' && distance(drawing.points.at(-1), point) > 4 / host.scale()) drawing.points.push(point);
       if (drawing.points.length > 256) drawing.points.splice(1, 1);
@@ -551,13 +576,13 @@ export function connectDrawingTools(host) {
     render();
   }
 
-  function rasterEdit(painter) {
+  function rasterEdit(painter, bounds, label) {
     const layer = host.layer();
     if (layer.objects || layer.pattern || layer.locked || !layer.visible) {
       announce('Selecione uma camada raster visível e desbloqueada.');
       return false;
     }
-    const changed = mutateRaster(layer, host.history(), full(layer), painter);
+    const changed = mutateRaster(layer, host.history(), bounds ?? full(layer), painter, label);
     if (changed) host.edited();
     return changed;
   }
@@ -595,6 +620,20 @@ export function connectDrawingTools(host) {
     }
     if (point && current.type === 'bucket' && rasterEdit((ctx) => flood(host.layer(), fillReference ? host.renderer().ctx : ctx,
       current.start, preferences.color, fillTolerance, fillAll, clip(), fillGap))) host.record(preferences.color);
+    if (point && current.type === 'liquify' && current.points.length > 1) {
+      if (host.layer().alphaLock) announce('Desative o bloqueio alfa para liquefazer a camada.');
+      else {
+        const pad = liquifyRadius + 2;
+        const bounds = { x: Infinity, y: Infinity, right: -Infinity, bottom: -Infinity };
+        for (const p of current.points) {
+          bounds.x = Math.min(bounds.x, p.x - pad);
+          bounds.y = Math.min(bounds.y, p.y - pad);
+          bounds.right = Math.max(bounds.right, p.x + pad);
+          bounds.bottom = Math.max(bounds.bottom, p.y + pad);
+        }
+        rasterEdit((ctx) => pushRaster(ctx, current.points, liquifyRadius, liquifyStrength / 100, clip()), bounds, 'Liquefação');
+      }
+    }
     if (!point && current.type === 'edit') draft = current.base;
     if (!point && current.type === 'node') bezier.pop();
     render();
@@ -704,7 +743,35 @@ export function connectDrawingTools(host) {
   }
 
   $('#guide-tool').onclick = guideDialog;
-  return { reset, render, mode, begin, update, end, cancel, observeStroke, stopTimer: () => clearTimeout(smartTimer),
+  function filterDialog() {
+    const { canvas } = host.layer();
+    const names = { gray: 'Tons de cinza', sepia: 'Sépia', contrast: 'Contraste', invert: 'Inverter cores' };
+    const kind = picker('Filtro', names, 'gray', previewFilter);
+    const amount = field('range', { min: 0, max: 100, value: 100 });
+    const ratio = Math.min(1, 260 / Math.max(canvas.width, canvas.height));
+    const preview = makeCanvas(Math.max(1, Math.round(canvas.width * ratio)), Math.max(1, Math.round(canvas.height * ratio)));
+    preview.className = 'filter-preview';
+    preview.setAttribute('role', 'img');
+    preview.setAttribute('aria-label', 'Prévia do filtro');
+    const previewCtx = preview.getContext('2d', { willReadFrequently: true });
+    function previewFilter() {
+      previewCtx.clearRect(0, 0, preview.width, preview.height);
+      previewCtx.drawImage(canvas, 0, 0, preview.width, preview.height);
+      if (selection) {
+        const scaled = new Path2D();
+        scaled.addPath(clip(), new DOMMatrix().scaleSelf(preview.width / canvas.width, preview.height / canvas.height));
+        toneRaster(previewCtx, kind.value, Number(amount.value) / 100, scaled);
+      } else toneRaster(previewCtx, kind.value, Number(amount.value) / 100);
+    }
+    amount.oninput = previewFilter;
+    open('Filtros da camada', formWith('Aplicar filtro', () => {
+      rasterEdit((ctx) => toneRaster(ctx, kind.value, Number(amount.value) / 100, clip()), undefined, names[kind.value]);
+      host.close();
+    }, labelWith('Filtro', kind), labelWith('Intensidade (%)', amount), preview));
+    previewFilter();
+  }
+
+  return { reset, render, mode, begin, update, end, cancel, observeStroke, filterDialog, stopTimer: () => clearTimeout(smartTimer),
     clip, selectionPath: () => selectionData(selection), draft: () => draft, smartStyle: () => !draft && !placingGuide, snap, mirror,
     hasGuide: () => Boolean(guide?.visible && guide.snap), forceSelectionsOff: () => { selection = null; render(); } };
 }

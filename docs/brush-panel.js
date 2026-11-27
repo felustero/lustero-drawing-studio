@@ -1,4 +1,4 @@
-import { collectionCategories, referenceColor, referencePresets } from './brush-collection.js';
+import { collectionCategories, describeBrush, legacyReferencePresets, referenceColor, referencePresets } from './brush-collection.js';
 import { cleanBrush, connectExchange, studioFields } from './brush-exchange.js';
 import { materialNames } from './materials.js';
 import { maskFromPng } from './masks.js';
@@ -7,13 +7,14 @@ import { rgba } from './colors.js';
 import { clamp, makeCanvas, Trail } from './engine.js';
 import { canvasBlob, download } from './projects.js';
 
-const categories = ['Esboço', 'Contorno', 'Pintura', 'Acabamento', ...collectionCategories, 'Favoritos', 'Personalizados'];
+const categories = ['Esboço', 'Contorno', 'Pintura', 'Acabamento', ...collectionCategories, 'Favoritos', 'Recentes', 'Personalizados'];
 
 export function trace(ctx, options, color, secondary = '#f5e4c6') {
   const { width, height } = ctx.canvas;
   const drip = options.material === 'spray-drip';
-  const diameter = clamp(options.size * (height / 93), 2.5, height * (drip ? .43 : .63));
-  const baseline = drip ? .40 : .54;
+  const ribbonFire = options.renderVersion === 2 && options.material?.startsWith('fire-');
+  const diameter = clamp(options.size * (height / 93), 2.5, height * (drip ? .43 : ribbonFire ? .35 : .63));
+  const baseline = drip ? .40 : ribbonFire ? .68 : .54;
   const ink = makeCanvas(width, height);
   const start = { x: width * .079, y: height * baseline, time: 0 };
   if (options.smudge || options.erase) {
@@ -77,6 +78,39 @@ export function createBrushSheet(collection = presets) {
 }
 
 export function createReferenceSheet() { return createBrushSheet(referencePresets); }
+
+export function createMaterialComparison() {
+  const rows = Object.entries(referencePresets).filter(([id]) => legacyReferencePresets[id + '-legacy']);
+  const sheet = makeCanvas(1240, 148 + rows.length * 114);
+  const ctx = sheet.getContext('2d');
+  ctx.fillStyle = '#f5e4c6';
+  ctx.fillRect(0, 0, sheet.width, sheet.height);
+  ctx.fillStyle = '#32192f';
+  ctx.font = '44px Georgia';
+  ctx.fillText('Lustero Drawing Studio', 42, 63);
+  ctx.font = '18px system-ui';
+  ctx.fillText('Pincéis especiais · comparação pelo motor de pintura', 42, 99);
+  ctx.font = '600 16px system-ui';
+  ctx.fillText('Legacy · 0.3.0', 45, 130);
+  ctx.fillText('Revisão · 0.4.0', 632, 130);
+  const tile = makeCanvas(546, 78);
+  const sample = tile.getContext('2d');
+  rows.forEach(([id, newBrush], index) => {
+    const y = 145 + index * 114;
+    [legacyReferencePresets[id + '-legacy'], newBrush].forEach((brush, side) => {
+      const x = 38 + 588 * side;
+      ctx.fillStyle = '#fffaf0';
+      ctx.fillRect(x, y, 563, 104);
+      ctx.font = '600 15px system-ui';
+      ctx.fillStyle = '#492142';
+      ctx.fillText(newBrush.label, x + 12, y + 20);
+      sample.clearRect(0, 0, tile.width, tile.height);
+      trace(sample, brush, referenceColor(newBrush));
+      ctx.drawImage(tile, x + 8, y + 25);
+    });
+  });
+  return sheet;
+}
 
 function stampPad(options, color, secondary) {
   const canvas = makeCanvas(570, 184);
@@ -181,9 +215,26 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
     const tool = definition.erase ? 'borracha' : ({ Esboço: 'esboco', Contorno: 'caneta', 'Contornos decorativos': 'caneta' })[definition.category] ?? 'tinta';
     preferences.tool = tool;
     preferences.toolBrushes[tool] = id;
+    remember(id);
     changedTool();
     save();
     render();
+  }
+
+  function remember(id) {
+    if (!id || !catalog()[id]) return;
+    preferences.recentBrushes = [id, ...preferences.recentBrushes.filter((entry) => entry !== id)].slice(0, 18);
+    if (!catalog()[id].erase) preferences.lastPaintBrush = id;
+    save();
+  }
+
+  function togglePaint() {
+    if (brush()?.erase || !brush()) select(preferences.lastPaintBrush || 'tecnica');
+    else {
+      const last = brush().id;
+      remember(last);
+      select(preferences.toolBrushes.borracha || 'dura');
+    }
   }
 
   function paintThumbnail(canvas, preset, id) {
@@ -206,17 +257,26 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
     const term = fold(search.value.trim());
     thumbnailObserver.disconnect();
     list.replaceChildren();
-    for (const [id, definition] of Object.entries(catalog())) {
+    const entries = Object.entries(catalog());
+    if (!term && activeCategory === 'Recentes') entries.sort(([a], [b]) =>
+      preferences.recentBrushes.indexOf(a) - preferences.recentBrushes.indexOf(b));
+    for (const [id, definition] of entries) {
       if (term) {
         if (!fold(definition.label + ' ' + definition.category).includes(term)) continue;
       } else if (activeCategory === 'Favoritos' ? !preferences.favoriteBrushes.includes(id) :
+          activeCategory === 'Recentes' ? !preferences.recentBrushes.includes(id) :
           activeCategory === 'Personalizados' ? !Object.hasOwn(preferences.customBrushes, id) : activeCategory !== definition.category) continue;
       const item = button(definition.label, () => select(id), 'brush-item');
       const sample = makeCanvas(172, 54);
       sample.setAttribute('aria-hidden', 'true');
       sample.paintThumbnail = () => paintThumbnail(sample, { ...definition, ...preferences.brushValues[id] }, id);
       thumbnailObserver.observe(sample);
-      item.append(sample);
+      const summary = document.createElement('small');
+      summary.textContent = describeBrush(definition);
+      summary.className = 'brush-item-summary';
+      item.title = summary.textContent;
+      item.setAttribute('aria-label', definition.label);
+      item.append(sample, summary);
       item.dataset.brush = id;
       item.setAttribute('aria-pressed', String(selected === id));
       list.append(item);
@@ -225,7 +285,7 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
     if (!list.children.length) {
       const note = document.createElement('p');
       note.className = 'empty-list';
-      note.textContent = term ? 'Nenhum pincel encontrado.' : activeCategory === 'Favoritos' ? 'Favorite um pincel pela estrela.' : 'Salve uma cópia em Editar pincel.';
+      note.textContent = term ? 'Nenhum pincel encontrado.' : activeCategory === 'Favoritos' ? 'Favorite um pincel pela estrela.' : activeCategory === 'Recentes' ? 'Use um pincel para vê-lo aqui.' : 'Salve uma cópia em Editar pincel.';
       list.append(note);
     }
   }
@@ -244,8 +304,8 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
       $('#' + key).disabled = !current;
       $('#' + key + '-output').value = current ? value + (key === 'size' ? ' px' : '%') : '—';
     }
-    $('#quick-brush').disabled = !current;
-    $('#quick-brush span').textContent = current ? `${values.size} px · ${values.opacity}%` : 'Pincéis';
+    $('#quick-brush span').textContent = current?.erase || !current ? 'Voltar ao pincel' : 'Ir para borracha';
+    $('#brush-description').textContent = current ? describeBrush(current) : 'Selecione um pincel para ver a amostra e os ajustes.';
     preview.clearRect(0, 0, preview.canvas.width, preview.canvas.height);
     if (current) trace(preview, { ...current, smoothing: values.smoothing }, preferences.color, preferences.secondary);
     $('#brush-favorite').disabled = $('#edit-brush').disabled = !current;
@@ -389,5 +449,5 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
       return sample;
     }
   });
-  return { brush, render, addPattern, showCategory: (name) => { activeCategory = category.value = name; search.value = ''; library(); } };
+  return { brush, render, addPattern, remember, togglePaint, showCategory: (name) => { activeCategory = category.value = name; search.value = ''; library(); } };
 }

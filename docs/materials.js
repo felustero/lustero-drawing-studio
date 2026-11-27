@@ -1,3 +1,5 @@
+import { continuousMaterials, makeRevisedPainter } from './material-revision.js';
+
 export const materialNames = {
   'star-fill': 'Estrelas preenchidas', 'star-outline': 'Estrelas vazadas', 'star-alt': 'Estrelas alternadas',
   ornament: 'Ornamento vintage', chain: 'Corrente', pearls: 'Pérolas', stitch: 'Costura', lace: 'Renda',
@@ -32,6 +34,7 @@ const css = ([r, g, b]) => `rgb(${r},${g},${b})`;
 const rgb = (color) => [1, 3, 5].map((i) => Number.parseInt(color.slice(i, i + 2), 16));
 
 export function brushDamage(brush) {
+  if (brush.renderVersion === 2 && brush.material?.startsWith('fire-')) return 3.6;
   if (brush.material === 'spray-drip') return 2.85;
   return brush.material ? 1.15 : 0;
 }
@@ -415,7 +418,13 @@ class MetalStroke {
   }
 }
 
+export function followsRibbon(brush) {
+  return brush.renderVersion === 2 && continuousMaterials.has(brush.material);
+}
+
 export function makeMaterialPainter(ctx, brush, color) {
+  const revised = makeRevisedPainter(ctx, brush, color);
+  if (revised) return revised;
   if (brush.material.startsWith('metal-')) {
     const metal = new MetalStroke(ctx, brush, color);
     return { draw: (point, size, angle, _index, distance) => metal.add(point, size, angle, distance), finish: () => metal.finish() };

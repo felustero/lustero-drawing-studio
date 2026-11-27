@@ -14,7 +14,7 @@ const types = {
 let browser;
 let server;
 let url;
-let workerVersion = '0.3.0';
+let workerVersion = '0.4.0';
 
 before(async () => {
   server = createServer(async (request, response) => {
@@ -23,7 +23,7 @@ before(async () => {
     const file = path.slice(prefix.length) || 'index.html';
     try {
       let body = await readFile(new URL('../docs/' + file, import.meta.url));
-      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.3.0'", `VERSION = '${workerVersion}'`);
+      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.4.0'", `VERSION = '${workerVersion}'`);
       response.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-store' }).end(body);
     } catch {
       response.writeHead(404).end();
@@ -91,7 +91,7 @@ test('traço contínuo, estabilização, pincéis, borracha e histórico local',
     await page.getByRole('button', { name: 'Borracha', exact: true }).click();
     await stroke(page);
     assert.ok(await opaquePixels(page) < ink / 5);
-    await page.getByRole('button', { name: 'Lápis', exact: true }).click();
+    await page.keyboard.press('l');
     const stabilization = page.getByRole('slider', { name: /Estabilização/ });
     await stabilization.focus();
     await stabilization.press('End');
@@ -200,6 +200,15 @@ test('toque e gestos em tela com dimensões de iPhone, em retrato e paisagem', a
     await send('touchEnd');
     const art = await opaquePixels(page);
     assert.ok(art > 4000);
+    await choose(page, 'Configurações');
+    await page.getByRole('checkbox', { name: /Anular com toque de dois dedos/ }).check();
+    await choose(page, 'Fechar');
+    await send('touchStart', point(.32, .55));
+    await send('touchStart', point(.32, .55), point(.59, .55, 1));
+    await send('touchEnd');
+    assert.equal(await opaquePixels(page), 0);
+    await page.getByRole('button', { name: 'Refazer', exact: true }).tap();
+    assert.equal(await opaquePixels(page), art);
     const transform = await page.locator('#paper').evaluate((element) => element.style.transform);
     await send('touchStart', point(.4, .48));
     await send('touchStart', point(.4, .48), point(.61, .49, 1));
@@ -256,7 +265,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     assert.ok(connectedArt > art);
 
     await context.setOffline(false);
-    workerVersion = '0.3.1-test';
+    workerVersion = '0.4.1-test';
     await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
     await page.waitForFunction(async () => Boolean((await navigator.serviceWorker.ready).waiting));
     await page.close();
@@ -265,7 +274,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     await ready(next);
     await next.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.includes('lustero-studio-0.3.1-test') && !keys.includes('lustero-studio-0.3.0');
+      return keys.includes('lustero-studio-0.4.1-test') && !keys.includes('lustero-studio-0.4.0');
     });
     assert.equal(await opaquePixels(next), connectedArt);
     assert.deepEqual(errors, []);
@@ -533,7 +542,7 @@ test('régua elíptica inclinada, seleção, preenchimento e carregamento de pro
     await choose(page, 'Posicionar na tela');
     await choose(page, 'Concluir régua');
     assert.ok(await page.locator('#overlay .guide').count());
-    await choose(page, 'Caneta');
+    await page.keyboard.press('b');
     const initial = await opaquePixels(page);
     // Begin near the rotated ellipse and draw around its rim.
     const theta = 27 * Math.PI / 180;
@@ -673,7 +682,7 @@ test('materiais de referência têm silhuetas, distribuições e pigmentos realm
     assert.ok(painted.watercolorGrain.colored > 5 * painted.watercolorGrain.solid);
     assert.deepEqual(errors, []);
     if (process.env.STUDIO_PATTERN_PLATES) {
-      for (const [type, fn] of [['reference', 'createReferenceSheet'], ['catalog', 'createBrushSheet']]) {
+      for (const [type, fn] of [['reference', 'createReferenceSheet'], ['catalog', 'createBrushSheet'], ['comparison', 'createMaterialComparison']]) {
         const downloaded = page.waitForEvent('download');
         await page.evaluate(async (method) => {
           const canvas = (await import('./brush-panel.js'))[method]();
@@ -846,6 +855,120 @@ test('câmera recebe QR de uma fonte simulada e libera a faixa após a leitura',
     await choose(page, 'Ler com a câmera');
     await page.getByRole('heading', { name: 'Revisar pincel da câmera' }).waitFor();
     assert.equal(await page.evaluate(() => window.scannerTrack.readyState), 'ended');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('biblioteca única, descrições, perfis e ponto de controle recuperável', async () => {
+  const { context, page, errors } = await open();
+  try {
+    const library = control(page, 'Biblioteca de pincéis');
+    assert.equal(await library.count(), 1);
+    if (await library.getAttribute('aria-expanded') === 'true') await library.click();
+    await library.click();
+    assert.equal(await library.getAttribute('aria-expanded'), 'true');
+    assert.ok((await page.locator('#brush-description').textContent()).length > 8);
+    await page.getByLabel('Categoria de pincéis').selectOption('Recentes');
+    await library.click();
+    await stroke(page);
+    await choose(page, 'Alternar entre pincel e borracha');
+    assert.match(await page.locator('#active-tool').textContent(), /borracha/i);
+    await choose(page, 'Tutorial da ferramenta');
+    await page.getByRole('heading', { name: 'Tutorial · Borracha', exact: true }).waitFor();
+    await choose(page, 'Fechar');
+    await choose(page, 'Configurações');
+    await page.getByLabel('Modo de trabalho').selectOption('beginner');
+    await choose(page, 'Fechar');
+    assert.equal(await page.locator('[data-tool="gradiente"]').isVisible(), false);
+    await choose(page, 'Histórico');
+    await choose(page, 'Salvar ponto de controle');
+    await page.getByText('Ponto de controle salvo na Galeria.', { exact: true }).waitFor();
+    await choose(page, 'Fechar');
+    await choose(page, 'Desfazer');
+    assert.equal(await opaquePixels(page), 0);
+    await choose(page, 'Galeria');
+    await page.getByRole('button', { name: /Ponto de controle/ }).click();
+    await page.waitForFunction(() => document.querySelector('#project-name').textContent.includes('Ponto de controle'));
+    await ready(page);
+    assert.ok(await opaquePixels(page) > 3000);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('liquefação limitada à seleção, anulação exata e referência fora do desenho', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await stroke(page, [.5, .22], [.5, .74]);
+    const snapshot = () => page.locator('#artwork').evaluate((canvas) => canvas.toDataURL());
+    const original = await snapshot();
+    await choose(page, 'Seleção');
+    await stroke(page, [.47, .39], [.58, .59]);
+    await choose(page, 'Objetos e nós');
+    await choose(page, 'Liquefação');
+    await choose(page, 'Liquefação · Ajustar');
+    await page.getByLabel('Raio (px)').fill('100');
+    await choose(page, 'Aplicar ajustes');
+    await stroke(page, [.48, .5], [.65, .5]);
+    assert.notEqual(await snapshot(), original);
+    await choose(page, 'Desfazer');
+    assert.equal(await snapshot(), original);
+    if (!(await page.locator('#inspector').isVisible())) await choose(page, 'Ajustes e camadas');
+    await choose(page, 'Camadas');
+    await choose(page, 'Editar camada');
+    await choose(page, 'Filtros da camada');
+    await page.getByRole('combobox', { name: 'Filtro', exact: true }).selectOption('invert');
+    await choose(page, 'Aplicar filtro');
+    assert.notEqual(await snapshot(), original);
+    await choose(page, 'Desfazer');
+    assert.equal(await snapshot(), original);
+    await page.locator('#reference-file').setInputFiles(new URL('../docs/assets/icone-192.png', import.meta.url).pathname);
+    await page.getByRole('complementary', { name: 'Referência visual' }).waitFor();
+    assert.equal(await page.locator('#reference-preview').evaluate((canvas) => canvas.width), 192);
+    await choose(page, 'Trocar lado da referência');
+    assert.equal(await page.locator('#floating-reference').getAttribute('data-side'), 'start');
+    await choose(page, 'Fechar referência');
+    assert.equal(await snapshot(), original);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('fogo revisado forma um núcleo contínuo e mantém o fogo anterior em Legacy', async () => {
+  const { context, page, errors } = await open();
+  try {
+    const strips = await page.evaluate(async () => {
+      const { referencePresets, legacyReferencePresets } = await import('./brush-collection.js');
+      const { makeCanvas, Trail } = await import('./engine.js');
+      const measures = [];
+      for (const id of ['fire01', 'fire02', 'fire03']) {
+        const pair = [];
+        for (const brush of [referencePresets[id], legacyReferencePresets[id + '-legacy']]) {
+          const canvas = makeCanvas(490, 300);
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          const trail = new Trail(ctx, { x: 70, y: 159, time: 0 },
+            { color: '#ff6010', scale: 1, size: 59, smoothing: 28 }, brush);
+          for (let i = 1; i <= 128; i++) trail.move({ x: 70 + i * 2.8, y: 159 + 18 * Math.sin(i / 27), time: i * 6 }, i === 128);
+          let lowest = 300;
+          let highest = 0;
+          let gaps = 0;
+          const { data } = ctx.getImageData(0, 0, 490, 300);
+          for (let x = 90; x < 410; x++) {
+            let count = 0;
+            for (let y = 5; y < 285; y++) {
+              const at = (y * 490 + x) * 4;
+              if (data[at + 3] > 140 && data[at + 1] >= 128) { count++; highest = Math.max(highest, 159 - y); }
+            }
+            lowest = Math.min(lowest, count);
+            if (!count) gaps++;
+          }
+          pair.push({ gaps, lowest, highest });
+        }
+        measures.push(pair);
+      }
+      return measures;
+    });
+    assert.ok(strips.every(([revised]) => revised.gaps === 0 && revised.lowest >= 2), JSON.stringify(strips));
+    assert.ok(strips.every(([a, b]) => a.lowest !== b.lowest || a.highest !== b.highest));
+    assert.ok(strips[0][0].highest > strips[2][0].highest + 12);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

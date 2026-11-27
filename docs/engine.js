@@ -272,7 +272,7 @@ export class Renderer {
         layer.ctx.putImageData(pixels, area[0], area[1]);
         layer.bitmap = null;
       };
-      history.push({ undo: () => restore(before), redo: () => restore(after), bytes: before.data.byteLength + after.data.byteLength });
+      history.push({ label: this.stroke.brush.label || 'Pincelada', undo: () => restore(before), redo: () => restore(after), bytes: before.data.byteLength + after.data.byteLength });
       layer.bitmap = null;
     }
     this.stroke = null;

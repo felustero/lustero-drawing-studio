@@ -1,3 +1,4 @@
+import { revisedMaterials } from './material-revision.js';
 import { materialNames } from './materials.js';
 import { patternNames } from './patterns.js';
 
@@ -32,7 +33,7 @@ const studio = (label, options = {}) => ({
   hardness: 92, scatter: 0, grain: 0, tilt: 0, velocity: 40, smoothing: 52, aspect: 1, ...options
 });
 
-export const referencePresets = {
+const originalReferencePresets = {
   starFill: ornament('star-fill', 45, { spacing: 55 }),
   starOutline: ornament('star-outline', 48, { spacing: 43, alternate: 44, lineWeight: 115 }),
   starAlternating: ornament('star-alt', 51, { spacing: 41 }),
@@ -65,7 +66,14 @@ const patternPresets = Object.fromEntries(Object.entries(patternNames).filter(([
   'pattern-' + id, { ...studio(label, { pattern: id, size: 93, velocity: 0, smoothing: 24 }), category: 'Padrões' }
 ]));
 
+export const legacyReferencePresets = Object.fromEntries(Object.entries(originalReferencePresets)
+  .filter(([, brush]) => revisedMaterials.has(brush.material))
+  .map(([id, brush]) => [id + '-legacy', { ...brush, label: brush.label + ' · Legacy', category: 'Legacy' }]));
+export const referencePresets = Object.fromEntries(Object.entries(originalReferencePresets).map(([id, brush]) =>
+  [id, revisedMaterials.has(brush.material) ? { ...brush, renderVersion: 2 } : brush]));
+
 export const studioPresets = {
+  ...legacyReferencePresets,
   ...patternPresets,
   ...referencePresets,
   chainLinks: ornament('chain', 36, { spacing: 58 }),
@@ -107,7 +115,7 @@ export const studioPresets = {
 
 export const collectionCategories = [
   'Contornos decorativos', 'Texturas orgânicas', 'Metal', 'Aquarela', 'Fogo',
-  'Spray e grafite', 'Materiais e efeitos', 'Rubber Hose 1930', 'Padrões'
+  'Spray e grafite', 'Materiais e efeitos', 'Rubber Hose 1930', 'Padrões', 'Legacy'
 ];
 
 export function referenceColor(brush) {
@@ -118,4 +126,26 @@ export function referenceColor(brush) {
     case 'Materiais e efeitos': return '#537475';
     default: return '#351d35';
   }
+}
+
+
+export function describeBrush(brush) {
+  if (brush.description) return brush.description;
+  if (brush.category === 'Legacy') return 'Renderização original da versão 0.3.0 para manter o acabamento anterior.';
+  if (brush.pattern) return 'Pinta o padrão mantendo seu alinhamento no papel, mesmo quando o traço muda de direção.';
+  const head = brush.material ?? brush.tip;
+  if (head.startsWith('fire-')) return 'Fogo contínuo com halo e núcleo luminoso. A velocidade e a direção modelam a chama.';
+  if (head.startsWith('metal-')) return 'Faixas de sombra e reflexo acompanham a curva e dão volume ao traço.';
+  if (head.startsWith('water-') || head === 'wash') return 'Pigmento translúcido que se acumula na sobreposição e deixa a granulação visível.';
+  if (head.startsWith('spray')) return head === 'spray-drip' ? 'Névoa e partículas com gotas que descem no papel.' : 'Partículas dispersas formam textura suave em volta do traço.';
+  if (head.startsWith('blood-')) return head === 'blood-wet' ? 'Pigmento denso com brilho úmido variável e bordas orgânicas.' : 'Pigmentação irregular em tons escuros, modulada por textura e sobreposição.';
+  if (head.startsWith('kawaii-')) return 'Depósito orgânico que muda de acabamento entre macio, seco, irregular e intenso.';
+  if (head.startsWith('star-')) return 'Repete estrelas de quatro pontas orientadas pelo movimento.';
+  if (head === 'cracks') return 'Abre fissuras transparentes e ramificadas no pigmento.';
+  if (brush.erase) return 'Remove pigmento da camada atual em vez de aplicar cor.';
+  if (brush.smudge) return 'Mistura e arrasta a tinta da camada atual.';
+  if (head === 'bristle') return 'As cerdas deixam estrias visíveis e respondem à direção do traço.';
+  if (head === 'graphite') return 'Grão de grafite para marcas suaves e estudos de valor.';
+  if (head === 'chisel') return 'Ponta chanfrada para alternar linhas finas e largas conforme a direção.';
+  return 'Aplique o traço e ajuste o fluxo, a opacidade e a estabilização no painel.';
 }

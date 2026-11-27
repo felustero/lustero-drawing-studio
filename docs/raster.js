@@ -1,7 +1,7 @@
 import { makeCanvas } from './engine.js';
 import { rgba } from './colors.js';
 
-export function mutateRaster(layer, history, bounds, paint) {
+export function mutateRaster(layer, history, bounds, paint, label) {
   const x = Math.max(0, Math.floor(bounds.x));
   const y = Math.max(0, Math.floor(bounds.y));
   const width = Math.min(layer.canvas.width, Math.ceil(bounds.right)) - x;
@@ -11,12 +11,130 @@ export function mutateRaster(layer, history, bounds, paint) {
   if (paint(layer.ctx) === false) return false;
   const after = layer.ctx.getImageData(x, y, width, height);
   const restore = (pixels) => { layer.ctx.putImageData(pixels, x, y); layer.bitmap = null; };
-  history.push({ undo: () => restore(before), redo: () => restore(after), bytes: before.data.byteLength + after.data.byteLength });
+  history.push({ undo: () => restore(before), redo: () => restore(after), bytes: before.data.byteLength + after.data.byteLength, label });
   layer.bitmap = null;
   return true;
 }
 
 export const full = (layer) => ({ x: 0, y: 0, right: layer.canvas.width, bottom: layer.canvas.height });
+
+export function toneRaster(ctx, effect, intensity, clip = null) {
+  if (intensity === 0) return false;
+  const { width, height } = ctx.canvas;
+  const pixels = ctx.getImageData(0, 0, width, height);
+  const { data } = pixels;
+  let altered = false;
+  for (let i = 0; i < data.length; i += 4) {
+    if (!data[i + 3]) continue;
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const gray = r * .2126 + g * .7152 + b * .0722;
+    if (effect === 'gray') {
+      data[i] = r + (gray - r) * intensity;
+      data[i + 1] = g + (gray - g) * intensity;
+      data[i + 2] = b + (gray - b) * intensity;
+    } else if (effect === 'sepia') {
+      data[i] = r + (Math.min(255, gray * 1.16 + 8) - r) * intensity;
+      data[i + 1] = g + (gray * .96 - g) * intensity;
+      data[i + 2] = b + (gray * .74 - b) * intensity;
+    } else if (effect === 'invert') {
+      data[i] = r + (255 - 2 * r) * intensity;
+      data[i + 1] = g + (255 - 2 * g) * intensity;
+      data[i + 2] = b + (255 - 2 * b) * intensity;
+    } else {
+      data[i] = r + (r - 128) * intensity * .75;
+      data[i + 1] = g + (g - 128) * intensity * .75;
+      data[i + 2] = b + (b - 128) * intensity * .75;
+    }
+    altered ||= data[i] !== r || data[i + 1] !== g || data[i + 2] !== b;
+  }
+  if (!altered) return false;
+  if (clip) {
+    const result = makeCanvas(width, height);
+    result.getContext('2d').putImageData(pixels, 0, 0);
+    ctx.save();
+    ctx.clip(clip, 'evenodd');
+    ctx.clearRect(0, 0, width, height);
+    ctx.drawImage(result, 0, 0);
+    ctx.restore();
+    result.width = result.height = 1;
+  } else ctx.putImageData(pixels, 0, 0);
+  return true;
+}
+
+export function pushRaster(ctx, points, radius, strength, clip) {
+  const stamp = makeCanvas(1, 1);
+  const stampCtx = stamp.getContext('2d');
+  let changed = false;
+  for (let i = 1; i < points.length; i++) {
+    const start = points[i - 1];
+    const end = points[i];
+    const distance = Math.hypot(end.x - start.x, end.y - start.y);
+    const steps = Math.ceil(distance / (radius * .35));
+    if (!steps) continue;
+    const dx = (end.x - start.x) / steps;
+    const dy = (end.y - start.y) / steps;
+    for (let step = 1; step <= steps; step++) {
+      const cx = start.x + dx * step;
+      const cy = start.y + dy * step;
+      const left = Math.max(0, Math.floor(cx - radius - 1));
+      const top = Math.max(0, Math.floor(cy - radius - 1));
+      const width = Math.min(ctx.canvas.width, Math.ceil(cx + radius + 1)) - left;
+      const height = Math.min(ctx.canvas.height, Math.ceil(cy + radius + 1)) - top;
+      if (width <= 0 || height <= 0) continue;
+      const source = ctx.getImageData(left, top, width, height);
+      const output = new ImageData(new Uint8ClampedArray(source.data), width, height);
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const ratio = ((left + x - cx) ** 2 + (top + y - cy) ** 2) / radius ** 2;
+          if (ratio >= 1 || (clip && !ctx.isPointInPath(clip, left + x + .5, top + y + .5, 'evenodd'))) continue;
+          const falloff = strength * (1 - ratio) ** 2;
+          interpolate(source, output, x, y, x - dx * falloff, y - dy * falloff);
+        }
+      }
+      if (clip) {
+        stamp.width = width;
+        stamp.height = height;
+        stampCtx.putImageData(output, 0, 0);
+        ctx.save();
+        ctx.clip(clip, 'evenodd');
+        ctx.clearRect(left, top, width, height);
+        ctx.drawImage(stamp, left, top);
+        ctx.restore();
+      } else ctx.putImageData(output, left, top);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+function interpolate(source, output, x, y, sourceX, sourceY) {
+  const { width, height, data } = source;
+  const x0 = Math.floor(sourceX);
+  const y0 = Math.floor(sourceY);
+  const u = sourceX - x0;
+  const v = sourceY - y0;
+  let alpha = 0;
+  let red = 0, green = 0, blue = 0;
+  for (let row = 0; row < 2; row++) {
+    const yy = y0 + row;
+    if (yy < 0 || yy >= height) continue;
+    for (let column = 0; column < 2; column++) {
+      const xx = x0 + column;
+      if (xx < 0 || xx >= width) continue;
+      const from = (yy * width + xx) * 4;
+      const weight = data[from + 3] * (row ? v : 1 - v) * (column ? u : 1 - u);
+      alpha += weight;
+      red += data[from] * weight;
+      green += data[from + 1] * weight;
+      blue += data[from + 2] * weight;
+    }
+  }
+  const to = (y * width + x) * 4;
+  output.data[to + 3] = alpha;
+  output.data[to] = alpha ? red / alpha : 0;
+  output.data[to + 1] = alpha ? green / alpha : 0;
+  output.data[to + 2] = alpha ? blue / alpha : 0;
+}
 
 function sampleRegion(sample, point, tolerance, matchAll, gap = 0) {
   const width = sample.canvas.width;
