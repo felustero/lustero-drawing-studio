@@ -36,3 +36,5 @@ Uma ponta PNG é reduzida a uma máscara 64 × 64. Os 4.096 bytes de intensidade
 - Um ZIP aceita até 48 arquivos `.lustbrush` no nível raiz. O máximo é de 23.000 bytes por arquivo descompactado e 2 MB para o pacote recebido.
 - Versões futuras podem evoluir o schema com outro número. O importador v1 aceita apenas valores conhecidos e mostra a prévia antes de gravar.
 - Projetos, imagens originais e configurações da câmera ficam no dispositivo. A autorização da câmera é solicitada pelo navegador ao tocar **Ler com a câmera** e a transmissão é encerrada ao fechar ou concluir a leitura.
+
+`renderVersion` é um campo opcional da configuração de um material. O valor `2` seleciona a implementação da revisão 0.4.0, quando disponível para o material. Ausência ou `1` mantém o comportamento anterior. O campo viaja no mesmo JSON em arquivos, pacotes e QR nativo. Presets pessoais legados continuam importáveis.
