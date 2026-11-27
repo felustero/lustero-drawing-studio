@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="escuro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -33,14 +33,23 @@
         <button id="undo" class="square" title="Desfazer (Ctrl/⌘ Z)" aria-label="Desfazer" disabled><i data-icon="undo"></i></button>
         <button id="redo" class="square" title="Refazer (Ctrl/⌘ Shift Z)" aria-label="Refazer" disabled><i data-icon="redo"></i></button>
         <span class="divider"></span>
+        <button id="focus-mode" class="square" title="Modo de concentração" aria-label="Modo de concentração" aria-pressed="false"><i data-icon="focus"></i></button>
         <button id="toggle-inspector" class="square" title="Ajustes e camadas" aria-label="Ajustes e camadas" aria-controls="inspector"><i data-icon="panel"></i></button>
       </div>
     </header>
-    <nav class="tools" aria-label="Ferramentas de desenho" id="tools"></nav>
+    <nav class="tools" aria-label="Ferramentas de desenho">
+      <div id="tools" class="tool-list"></div>
+      <div class="tool-extra">
+        <button id="guide-tool" class="square" title="Réguas e guias" aria-label="Réguas e guias"><i data-icon="ruler"></i></button>
+        <button id="ink-chip" class="ink-chip square" title="Abrir painel de cores" aria-label="Abrir painel de cores"><span></span></button>
+      </div>
+    </nav>
     <section id="stage" class="stage" aria-label="Área de desenho">
       <div class="paper" id="paper">
         <canvas id="artwork" width="1" height="1" aria-label="Tela de desenho. Arraste com um dedo para desenhar.">Abra em um navegador com suporte a Canvas.</canvas>
+        <svg id="overlay" aria-hidden="true"></svg>
       </div>
+      <div id="mode-bar" class="mode-bar" hidden></div>
       <div id="cursor" class="cursor" hidden></div>
       <div class="view-controls" aria-label="Visualização">
         <button id="zoom-out" class="square" aria-label="Diminuir zoom" title="Diminuir zoom"><i data-icon="minus"></i></button>
@@ -50,18 +59,45 @@
       </div>
     </section>
     <aside id="inspector" class="inspector" aria-label="Ajustes e camadas">
-      <section class="inspector-section brush-section">
-        <div class="section-title"><h2>Pincel</h2><span id="brush-label">Caneta</span></div>
-        <canvas class="brush-preview" id="brush-preview" width="440" height="100" role="img" aria-label="Amostra do pincel"></canvas>
-        <label class="range"><span>Espessura <output id="size-output" for="size"></output></span><input id="size" type="range" aria-label="Espessura" min="1" max="160" value="12"></label>
-        <label class="range"><span>Opacidade <output id="opacity-output" for="opacity"></output></span><input id="opacity" type="range" aria-label="Opacidade" min="1" max="100" value="100"></label>
-        <label class="range"><span>Estabilização <output id="smoothing-output" for="smoothing"></output></span><input id="smoothing" type="range" aria-label="Estabilização" min="0" max="100" value="35"></label>
+      <nav class="dock-tabs" aria-label="Painéis">
+        <button data-pane="brush" aria-pressed="true"><i data-icon="brush"></i>Pincéis</button>
+        <button data-pane="color" aria-pressed="false"><i data-icon="color"></i>Cor</button>
+        <button data-pane="layers" aria-pressed="false"><i data-icon="layers"></i>Camadas</button>
+      </nav>
+      <section class="inspector-section brush-section" data-panel="brush">
+        <div class="section-title"><h2 id="brush-label">Caneta técnica</h2><button id="brush-favorite" class="square" title="Favoritar pincel" aria-label="Favoritar pincel"><i data-icon="star"></i></button></div>
+        <canvas class="brush-preview" id="brush-preview" width="520" height="122" role="img" aria-label="Amostra do pincel"></canvas>
+        <div class="brush-quick">
+          <label class="range"><span>Espessura <output id="size-output" for="size"></output></span><input id="size" type="range" aria-label="Espessura" min="1" max="200" value="12"></label>
+          <label class="range"><span>Opacidade <output id="opacity-output" for="opacity"></output></span><input id="opacity" type="range" aria-label="Opacidade" min="1" max="100" value="100"></label>
+          <label class="range"><span>Estabilização <output id="smoothing-output" for="smoothing"></output></span><input id="smoothing" type="range" aria-label="Estabilização" min="0" max="100" value="35"></label>
+        </div>
+        <div class="library-head"><label for="brush-category">Biblioteca</label><select id="brush-category" aria-label="Categoria de pincéis"></select></div>
+        <div id="brush-list" class="brush-list"></div>
+        <div class="dock-actions">
+          <button id="edit-brush" class="outlined">Editar pincel</button>
+          <button id="brush-sheet" class="square" title="Prancha de pincéis PNG" aria-label="Prancha de pincéis PNG"><i data-icon="export"></i></button>
+        </div>
       </section>
-      <section class="inspector-section">
-        <div class="section-title"><h2>Paleta</h2><label class="color-picker" title="Escolher cor"><input id="color" type="color" value="#121014" aria-label="Escolher cor"></label></div>
+      <section class="inspector-section color-section" data-panel="color" hidden>
+        <div class="section-title"><h2>Misturador</h2><button id="favorite-color" class="square" title="Favoritar cor" aria-label="Favoritar cor"><i data-icon="star"></i></button></div>
+        <div class="color-wheel" id="color-wheel" role="slider" tabindex="0" aria-label="Matiz" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0">
+          <span id="hue-thumb"></span>
+          <div class="color-plane" id="color-plane" tabindex="0" aria-label="Saturação e luminosidade" role="group"><span id="plane-thumb"></span></div>
+        </div>
+        <div class="ink-pair"><button id="primary-color" aria-label="Editar cor primária"><span></span>Primária</button><button id="swap-colors" class="square" aria-label="Trocar cores" title="Trocar cores"><i data-icon="swap"></i></button><button id="secondary-color" aria-label="Editar cor secundária"><span></span>Secundária</button></div>
+        <div class="color-fields"><label>HEX<input id="hex-color" type="text" maxlength="9" spellcheck="false" aria-label="Hexadecimal"></label>
+          <label>Modelo<select id="color-model"><option>RGB</option><option>HSV</option></select></label>
+          <div id="channel-fields"></div>
+        </div>
+        <label class="range"><span>Alfa <output id="alpha-output"></output></span><input id="alpha" aria-label="Alfa" type="range" min="0" max="100"></label>
+        <div class="library-head"><label for="palette-name">Paletas</label><select id="palette-name"></select></div>
         <div id="palette" class="palette"></div>
+        <div class="dock-actions"><button id="edit-palettes" class="outlined">Gerenciar paletas</button></div>
+        <h3>Recentes</h3><div id="color-history" class="palette"></div>
+        <h3>Favoritas</h3><div id="color-favorites" class="palette"></div>
       </section>
-      <section class="inspector-section layers">
+      <section class="inspector-section layers" data-panel="layers" hidden>
         <div class="section-title"><h2>Camadas</h2><button id="add-layer" class="square" title="Adicionar camada" aria-label="Adicionar camada"><i data-icon="plus"></i></button></div>
         <div id="layer-list" aria-label="Lista de camadas"></div>
         <label class="range"><span>Opacidade da camada <output id="layer-opacity-output" for="layer-opacity"></output></span><input id="layer-opacity" type="range" aria-label="Opacidade da camada" min="0" max="100" value="100"></label>
@@ -73,10 +109,12 @@
     </aside>
     <footer class="status-bar">
       <span id="dimensions">1280 × 960 px</span>
+      <button id="quick-brush" class="quiet" aria-label="Ajustes rápidos de pincel"><i data-icon="brush"></i><span>12 px · 100%</span></button>
       <span class="gesture-hint">Um dedo desenha · Dois dedos movem, ampliam e giram</span>
       <button id="help" class="quiet"><i data-icon="help"></i><span>Ajuda</span></button>
     </footer>
   </main>
+  <input id="palette-file" type="file" accept=".json,application/json" hidden>
   <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
   <input id="backup-file" type="file" accept=".lustero,.json,application/json" hidden>
   <dialog id="dialog" aria-labelledby="dialog-title">

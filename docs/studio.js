@@ -1,5 +1,11 @@
-import { brushes, clamp, createProject, History, layerFor, makeCanvas, MAX_LAYERS, MAX_SIDE, PAPER, Renderer, Trail } from './engine.js';
-import { canvasBlob, databaseRequest, download, exportBackup, loadImage, openDatabase, projectRecord, readPreference, restoreProject, saveProject, writePreference } from './projects.js';
+import { clamp, createProject, History, layerFor, makeCanvas, MAX_LAYERS, MAX_SIDE, PAPER, Renderer } from './engine.js';
+import { paintTools } from './brushes.js';
+import { connectBrushes } from './brush-panel.js';
+import { connectColors } from './color-panel.js';
+import { colorValid, hexColor, rgba } from './colors.js';
+import { connectDrawingTools } from './drawing-tools.js';
+import { distance, pathData, refreshVector } from './geometry.js';
+import { blendModes, canvasBlob, databaseRequest, download, exportBackup, loadImage, openDatabase, projectRecord, readPreference, restoreProject, saveProject, writePreference } from './projects.js';
 import { drawIcons } from './icons.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -9,15 +15,33 @@ const content = $('#dialog-content');
 const inspector = $('#inspector');
 const narrow = matchMedia('(max-width: 850px)');
 const renderer = new Renderer($('#artwork'));
-const preview = $('#brush-preview').getContext('2d');
-const sampleCanvas = makeCanvas(preview.canvas.width, preview.canvas.height);
-const sampleContext = sampleCanvas.getContext('2d');
-const defaultPreferences = { theme: 'claro', color: '#121014', smoothing: 35, tool: 'caneta', brushValues: {}, rotate: true, precision: false, velocity: false, intro: true };
+const defaultPreferences = {
+  theme: 'escuro', hand: 'direita', color: '#121014', secondary: '#f5e4c6', customPalettes: [], colorHistory: [], colorFavorites: [],
+  tool: 'caneta', toolBrushes: {}, brushValues: {}, customBrushes: {}, favoriteBrushes: [], rotate: true, precision: false,
+  velocity: false, intro: true, smart: false
+};
 const preferences = { ...defaultPreferences, ...readPreference('editor', {}) };
-const palette = [
-  ['Preto noturno', '#121014'], ['Púrpura Lustero', '#8d267a'], ['Marfim vintage', '#f5e4c6'],
-  ['Rosa antigo', '#be757a'], ['Verde sálvia', '#71816a'], ['Cinza ardósia', '#646075']
-];
+if (!Object.hasOwn(paintTools, preferences.tool)) preferences.tool = preferences.tool === 'cobertura' ? 'tinta' : 'caneta';
+if (!Object.keys(preferences.toolBrushes).length) {
+  for (const [key, tool] of Object.entries(paintTools)) {
+    if (tool.initial && preferences.brushValues[key]) {
+      preferences.brushValues[tool.initial] ??= preferences.brushValues[key];
+      delete preferences.brushValues[key];
+    }
+  }
+}
+if (Number.isFinite(preferences.smoothing)) {
+  const key = paintTools[preferences.tool].initial;
+  if (key) {
+    preferences.brushValues[key] ??= {};
+    preferences.brushValues[key].smoothing ??= preferences.smoothing;
+  }
+  delete preferences.smoothing;
+}
+let brushPanel;
+let colorPanel;
+let drawingTools;
+let pane = 'brush';
 const pointers = new Map();
 const view = { x: 0, y: 0, zoom: 1, angle: 0, scale: 1 };
 const viewCenter = () => ({ x: stage.clientWidth / 2, y: stage.clientHeight / 2 - 19 });
@@ -74,6 +98,7 @@ function savePreferences() {
 
 function setTheme() {
   document.documentElement.dataset.theme = preferences.theme;
+  document.documentElement.dataset.hand = preferences.hand;
 }
 
 function changed() {
@@ -132,6 +157,8 @@ function useProject(target) {
   history = new History();
   writePreference('lastProject', project.id);
   renderer.setProject(project);
+  $('#overlay').setAttribute('viewBox', `0 0 ${project.width} ${project.height}`);
+  drawingTools.reset();
   $('#project-name').textContent = project.name;
   $('#dimensions').textContent = `${project.width} × ${project.height} px`;
   $('#paper').style.aspectRatio = `${project.width} / ${project.height}`;
@@ -142,55 +169,28 @@ function useProject(target) {
   if (!project.updated) changed();
 }
 
-function brushOptions() {
-  const input = brushes[preferences.tool];
-  return input.size ? { ...input, ...preferences.brushValues[preferences.tool] } : null;
-}
-
-function renderBrush() {
-  const tool = brushes[preferences.tool];
-  const options = brushOptions();
-  for (const element of $('#tools').children) {
-    element.setAttribute('aria-pressed', String(element.dataset.tool === preferences.tool));
-  }
-  stage.dataset.tool = preferences.tool;
-  $('#brush-label').textContent = tool.label;
-  $('#size').value = options?.size ?? 1;
-  $('#opacity').value = options?.opacity ?? 100;
-  $('#smoothing').value = preferences.smoothing;
-  for (const control of ['size', 'opacity', 'smoothing']) $('#' + control).disabled = !options;
-  $('#size-output').value = options ? options.size + ' px' : '—';
-  $('#opacity-output').value = options ? options.opacity + '%' : '—';
-  $('#smoothing-output').value = preferences.smoothing + '%';
-  preview.clearRect(0, 0, preview.canvas.width, preview.canvas.height);
-  if (!options) return;
-  sampleContext.clearRect(0, 0, sampleCanvas.width, sampleCanvas.height);
-  const settings = { color: options.erase ? '#8e7d8b' : preferences.color, scale: 1, size: clamp(options.size * 1.17, 3, 58), smoothing: preferences.smoothing };
-  const sampleBrush = { ...options, velocity: Boolean(options.velocity || preferences.velocity) && !options.erase };
-  const trail = new Trail(sampleContext, { x: 19, y: 53, time: 0 }, settings, sampleBrush);
-  for (let x = 24; x <= 421; x += 3) {
-    const y = 50 + 16 * Math.sin((x - 17) / 60) + 5 * Math.sin(x / 33);
-    trail.move({ x, y, time: x / 2 }, x === 420);
-  }
-  preview.globalAlpha = options.opacity / 100;
-  preview.drawImage(sampleCanvas, 0, 0);
-  preview.globalAlpha = 1;
-}
+function brushOptions() { return brushPanel.brush(); }
 
 function selectTool(key) {
+  if (renderer.stroke) return;
+  if (drawingTools.draft()) drawingTools.cancel();
   preferences.tool = key;
   savePreferences();
-  renderBrush();
+  const category = { esboco: 'Esboço', lapis: 'Esboço', caneta: 'Contorno', tinta: 'Pintura', borracha: 'Acabamento' }[key];
+  if (category) {
+    brushPanel.showCategory(category);
+    if (!inspector.hidden) showPane('brush');
+  }
+  brushPanel.render();
+  drawingTools.mode();
 }
 
-function chooseColor(color) {
-  preferences.color = color;
-  $('#color').value = color;
-  for (const swatch of $('#palette').children) {
-    swatch.setAttribute('aria-pressed', String(swatch.dataset.color === color));
-  }
-  savePreferences();
-  renderBrush();
+function showPane(next, open = false) {
+  pane = next;
+  for (const tab of document.querySelectorAll('[data-pane]')) tab.setAttribute('aria-pressed', String(tab.dataset.pane === pane));
+  for (const section of document.querySelectorAll('[data-panel]')) section.hidden = section.dataset.panel !== pane;
+  if (open) setInspector(true);
+  if (pane === 'color') colorPanel.update();
 }
 
 function setInspector(open) {
@@ -264,6 +264,7 @@ function edited() {
 
 function undoRedo(action) {
   if (busy || renderer.stroke) return;
+  if (drawingTools.draft()) drawingTools.cancel();
   history[action]();
   edited();
 }
@@ -314,6 +315,7 @@ function updateView() {
   paper.style.top = viewCenter().y + 'px';
   paper.style.transform = `translate(-50%, -50%) translate(${view.x}px, ${view.y}px) rotate(${view.angle}rad)`;
   $('#zoom-label').textContent = Math.round(view.scale * 100) + '%';
+  drawingTools?.render();
 }
 
 function resetView() {
@@ -340,8 +342,8 @@ function clientPoint(event) {
   return { x: event.clientX - rect.x, y: event.clientY - rect.y, time: event.timeStamp, type: event.pointerType };
 }
 
-function canvasPoint(point) {
-  const offset = preferences.precision && point.type === 'touch' ? 27 : 0;
+function canvasPoint(point, precision = true) {
+  const offset = precision && preferences.precision && point.type === 'touch' ? 27 : 0;
   const center = viewCenter();
   const x = (point.x - center.x - view.x) / view.scale;
   const y = (point.y - offset - center.y - view.y) / view.scale;
@@ -356,7 +358,7 @@ function inPaper(point) {
 
 function drawFrame() {
   renderFrame = 0;
-  if (renderer.stroke) renderer.render(renderer.stroke.trail.takeDamage());
+  if (renderer.stroke) renderer.render(renderer.takeDamage());
 }
 
 function cursorAt(point) {
@@ -376,12 +378,16 @@ function gesture() {
 }
 
 function startPointer(event) {
-  if (busy || !project || event.target.closest('button') || (event.pointerType === 'mouse' && event.button !== 0 && event.button !== 1)) return;
+  if (busy || !project || event.target.closest('button, select, input, .mode-bar, .view-controls') ||
+      (event.pointerType === 'mouse' && event.button !== 0 && event.button !== 1)) return;
   if (pointers.size && event.pointerType !== 'touch') return;
   const client = clientPoint(event);
   pointers.set(event.pointerId, client);
   stage.setPointerCapture(event.pointerId);
   if (pointers.size > 1) {
+    drawingTools.stopTimer();
+    if (interaction?.snapped) drawingTools.cancel();
+    if (interaction?.type === 'tool') drawingTools.end(null);
     renderer.finish(null, history);
     $('#cursor').hidden = true;
     interaction = { type: 'pinch', last: gesture() };
@@ -393,26 +399,44 @@ function startPointer(event) {
     stage.dataset.panning = '';
     return;
   }
+  const exact = canvasPoint(client, false);
+  if (drawingTools.begin(exact)) {
+    interaction = { type: 'tool', id: event.pointerId };
+    return;
+  }
   const point = canvasPoint(client);
   if (!inPaper(point)) return;
   if (preferences.tool === 'cor') {
     const pixel = renderer.ctx.getImageData(Math.floor(point.x), Math.floor(point.y), 1, 1).data;
-    const rgb = [255, 249, 239].map((background, index) => (
-      Math.round(pixel[index] * pixel[3] / 255 + background * (1 - pixel[3] / 255)).toString(16).padStart(2, '0')
-    ));
-    chooseColor('#' + rgb.join(''));
+    colorPanel.setPrimary(pixel[3] ? hexColor(...pixel) : PAPER);
     return;
   }
-  const layer = activeLayer();
+  let layer = activeLayer();
+  if (layer.objects) {
+    const raster = [...project.layers].reverse().find((candidate) => !candidate.objects && !candidate.locked && candidate.visible && candidate.opacity > 0);
+    if (!raster) { announce('Adicione uma camada raster para pintar.'); return; }
+    setActiveLayer(raster.id);
+    layer = raster;
+  }
   if (layer.locked || !layer.visible || layer.opacity === 0) {
     announce(layer.locked ? 'A camada está bloqueada.' : 'A camada está oculta ou sem opacidade.');
     return;
   }
   const options = brushOptions();
-  renderer.start(layer, point, { ...options, scale: view.scale, color: preferences.color, smoothing: preferences.smoothing },
-    { ...options, velocity: Boolean(options.velocity || preferences.velocity) && !options.erase });
+  if (!options) return;
+  if (layer.alphaLock && options.erase) { announce('Desbloqueie a transparência para apagar.'); return; }
+  const projected = drawingTools.snap(point);
+  const followsGuide = projected !== point && distance(projected, point) * view.scale <= 23;
+  const first = followsGuide ? projected : point;
+  const mirrored = drawingTools.mirror(point);
+  const smoothing = followsGuide ? 0 : options.smoothing;
+  const alpha = rgba(preferences.color)[3] / 255;
+  renderer.start(layer, first, { ...options, alpha, clip: drawingTools.clip(), mirror: mirrored ? drawingTools.mirror : null,
+    scale: view.scale, color: preferences.color.slice(0, 7), smoothing },
+    { ...options, velocity: options.erase ? 0 : Math.max(options.velocity, preferences.velocity ? 60 : 0) });
   cursorAt(client);
-  interaction = { type: 'drawing', id: event.pointerId };
+  interaction = { type: 'drawing', id: event.pointerId, followsGuide, path: [], suppressSmart: Boolean(options.erase || options.smudge || followsGuide || mirrored) };
+  drawingTools.observeStroke(interaction, point, client);
   if (!renderFrame) renderFrame = requestAnimationFrame(drawFrame);
 }
 
@@ -433,9 +457,14 @@ function movePointer(event) {
     view.y += client.y - interaction.last.y;
     interaction.last = client;
     updateView();
-  } else if (interaction.type === 'drawing' && interaction.id === event.pointerId) {
+  } else if (interaction.type === 'tool' && interaction.id === event.pointerId) drawingTools.update(canvasPoint(client, false));
+  else if (interaction.type === 'drawing' && interaction.id === event.pointerId && renderer.stroke) {
     const samples = event.getCoalescedEvents?.();
-    for (const sample of samples?.length ? samples : [event]) renderer.stroke.trail.move(canvasPoint(clientPoint(sample)));
+    for (const sample of samples?.length ? samples : [event]) {
+      const point = canvasPoint(clientPoint(sample));
+      renderer.move(interaction.followsGuide ? drawingTools.snap(point) : point);
+      drawingTools.observeStroke(interaction, point, client);
+    }
     cursorAt(client);
     if (!renderFrame) renderFrame = requestAnimationFrame(drawFrame);
   }
@@ -443,11 +472,18 @@ function movePointer(event) {
 
 function endPointer(event) {
   if (!pointers.delete(event.pointerId)) return;
+  if (interaction?.type === 'tool' && interaction.id === event.pointerId) {
+    drawingTools.end(event.type === 'pointerup' ? canvasPoint(clientPoint(event), false) : null);
+  }
   if (interaction?.type === 'drawing' && interaction.id === event.pointerId) {
-    const point = event.type === 'pointerup' ? canvasPoint(clientPoint(event)) : null;
+    drawingTools.stopTimer();
+    let point = event.type === 'pointerup' ? canvasPoint(clientPoint(event)) : null;
+    if (point && interaction.followsGuide) point = drawingTools.snap(point);
+    const brush = renderer.stroke?.brush;
     if (renderer.finish(point, history)) {
       historyControls();
       renderLayers();
+      if (!brush?.erase && !brush?.smudge) colorPanel.record(preferences.color);
       changed();
     }
     $('#cursor').hidden = true;
@@ -524,7 +560,8 @@ function layerMenu() {
   const index = project.layers.indexOf(layer);
   const duplicate = button('Duplicar', () => {
     const copy = layerFor(project, (layer.name.slice(0, 72) + ' (cópia)'), {
-      visible: layer.visible, opacity: layer.opacity
+      visible: layer.visible, opacity: layer.opacity, blend: layer.blend, alphaLock: layer.alphaLock,
+      ...(layer.objects ? { objects: layer.objects.map((item) => ({ ...structuredClone(item), id: crypto.randomUUID() })) } : {})
     });
     copy.ctx.drawImage(layer.canvas, 0, 0);
     insertLayer(copy);
@@ -551,11 +588,46 @@ function layerMenu() {
     }, 'primary'), button('Cancelar', layerMenu)));
   }, 'outlined');
   remove.disabled = project.layers.length === 1;
-  openDialog(layer.name, actions(button('Renomear', () => renameDialog(layer), 'outlined'), duplicate,
+  const blend = document.createElement('select');
+  for (const [value, title] of Object.entries(blendModes)) blend.append(new Option(title, value));
+  blend.value = layer.blend ?? 'source-over';
+  blend.onchange = () => editLayer(layer, 'blend', blend.value);
+  const alphaLock = field('checkbox', { checked: !!layer.alphaLock, disabled: !!layer.objects });
+  alphaLock.onchange = () => editLayer(layer, 'alphaLock', alphaLock.checked);
+  const extra = [];
+  if (layer.objects) {
+    extra.push(button('Rasterizar objetos', () => {
+      const objects = layer.objects;
+      const change = (next) => { layer.objects = next; };
+      change(undefined);
+      history.push({
+        bytes: 0, undo: () => { change(objects); refreshVector(layer); }, redo: () => change(undefined)
+      });
+      edited(); dialog.close();
+    }, 'outlined'));
+  }
+  const lowerLayer = project.layers[index - 1];
+  if (lowerLayer && !layer.objects && !lowerLayer.objects && layer.visible && lowerLayer.visible &&
+      !layer.locked && !lowerLayer.locked && [layer.blend, lowerLayer.blend].every((mode) => !mode || mode === 'source-over')) {
+    extra.push(button('Mesclar abaixo', () => {
+      const merged = layerFor(project, lowerLayer.name);
+      merged.ctx.globalAlpha = lowerLayer.opacity;
+      merged.ctx.drawImage(lowerLayer.canvas, 0, 0);
+      merged.ctx.globalAlpha = layer.opacity;
+      merged.ctx.drawImage(layer.canvas, 0, 0);
+      merged.ctx.globalAlpha = 1;
+      const layers = [...project.layers];
+      layers.splice(index - 1, 2, merged);
+      changeLayerList(layers, merged.id, 3);
+      dialog.close();
+    }, 'outlined'));
+  }
+  openDialog(layer.name, labelWith('Modo de mesclagem', blend), labelWith('Bloquear transparência', alphaLock, true),
+    actions(button('Renomear', () => renameDialog(layer), 'outlined'), duplicate,
     button(layer.locked ? 'Desbloquear' : 'Bloquear', () => {
       editLayer(layer, 'locked', !layer.locked);
       dialog.close();
-    }, 'outlined'), raise, lower, remove));
+    }, 'outlined'), raise, lower, ...extra, remove));
 }
 
 async function work(task) {
@@ -580,8 +652,9 @@ async function switchProject(getTarget) {
 function newProjectDialog() {
   const name = field('text', { value: 'Sem título', maxLength: 80, required: true });
   const dimension = (value) => field('number', { value, min: 64, max: MAX_SIDE, step: 1, required: true });
-  const width = dimension(1280);
-  const height = dimension(960);
+  const portrait = matchMedia('(max-width: 520px) and (orientation: portrait)').matches;
+  const width = dimension(portrait ? 960 : 1280);
+  const height = dimension(portrait ? 1280 : 960);
   openDialog('Novo desenho', formWith('Criar desenho', () =>
     switchProject(() => createProject(name.value.trim() || 'Sem título', +width.value, +height.value)),
   labelWith('Nome', name), labelWith('Largura (px)', width), labelWith('Altura (px)', height)));
@@ -635,22 +708,34 @@ function exportDialog() {
     canvas.width = canvas.height = 1;
     dialog.close();
   });
-  openDialog('Exportar desenho', actions(button('PNG transparente', () => exportPng(false), 'primary'),
-    button('PNG com papel', () => exportPng(true), 'outlined'),
+  const vectors = project.layers.filter((layer) => layer.visible && layer.opacity > 0 && layer.objects?.length);
+  const exportSvg = button('SVG vetorial', () => {
+    const body = vectors.map((layer) => {
+      const blend = layer.blend && layer.blend !== 'source-over' ? ` style="mix-blend-mode:${layer.blend}"` : '';
+      const paths = layer.objects.map((shape) => `<path d="${pathData(shape)}" fill="${shape.closed ? shape.fill || 'none' : 'none'}" stroke="${shape.stroke}" stroke-width="${shape.width}" stroke-linecap="round" stroke-linejoin="round"/>`);
+      return `<g opacity="${layer.opacity}"${blend}>${paths.join('')}</g>`;
+    }).join('');
+    download(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${project.width}" height="${project.height}" viewBox="0 0 ${project.width} ${project.height}">${body}</svg>`],
+      { type: 'image/svg+xml' }), filename('svg'));
+    dialog.close();
+  }, 'outlined');
+  const commands = [button('PNG transparente', () => exportPng(false), 'primary'), button('PNG com papel', () => exportPng(true), 'outlined'),
     button('Backup editável', () => work(async () => {
       download(await exportBackup(project), filename('lustero'));
       dialog.close();
-    }), 'outlined')), paragraph('O backup editável preserva as camadas e pode ser restaurado pela Galeria.'));
+    }), 'outlined')];
+  if (vectors.length) commands.push(exportSvg);
+  openDialog('Exportar desenho', actions(...commands), paragraph('O backup editável preserva camadas raster e objetos vetoriais. Restaure pela Galeria.'));
 }
 
 function settingsDialog() {
   const fields = document.createElement('fieldset');
   fields.append(Object.assign(document.createElement('legend'), { textContent: 'Desenho e navegação' }));
   const settings = [['rotate', 'Rotação com dois dedos'], ['precision', 'Cursor 27 px acima do dedo'],
-    ['velocity', 'Variar espessura com a velocidade'], ['intro', 'Exibir vinheta na abertura']];
+    ['velocity', 'Variar espessura em todos os pincéis'], ['smart', 'Corrigir forma ao manter o dedo pressionado'], ['intro', 'Exibir vinheta na abertura']];
   for (const [key, label] of settings) {
     const checkbox = field('checkbox', { checked: preferences[key] });
-    checkbox.addEventListener('change', () => { preferences[key] = checkbox.checked; savePreferences(); renderBrush(); });
+    checkbox.addEventListener('change', () => { preferences[key] = checkbox.checked; savePreferences(); brushPanel.render(); drawingTools.mode(); });
     fields.append(labelWith(label, checkbox, true));
   }
   const theme = document.createElement('select');
@@ -659,19 +744,24 @@ function settingsDialog() {
   theme.addEventListener('change', () => { preferences.theme = theme.value; savePreferences(); setTheme(); });
   const themeLabel = labelWith('Tema', theme);
   themeLabel.className = 'range';
-  openDialog('Configurações', themeLabel, fields, button('Sobre o estúdio', aboutDialog, 'outlined'));
+  const hand = document.createElement('select');
+  hand.append(new Option('Destro', 'direita'), new Option('Canhoto', 'esquerda'));
+  hand.value = preferences.hand;
+  hand.onchange = () => { preferences.hand = hand.value; savePreferences(); setTheme(); };
+  openDialog('Configurações', themeLabel, labelWith('Posição das ferramentas', hand), fields, button('Sobre o estúdio', aboutDialog, 'outlined'));
 }
 
 function aboutDialog() {
   const logo = Object.assign(document.createElement('img'), {
     src: './assets/logo-oficial.webp', alt: 'Lustero Entertainment', className: 'about-logo', width: 160, height: 160
   });
-  openDialog('Sobre o estúdio', logo, paragraph('Lustero Drawing Studio · 0.1.0'),
+  openDialog('Sobre o estúdio', logo, paragraph('Lustero Drawing Studio · 0.2.0'),
     paragraph('Estúdio de desenho manual da Lustero Entertainment. Seus projetos ficam neste dispositivo.'));
 }
 
 function helpDialog() {
   openDialog('Como usar', paragraph('Arraste um dedo para desenhar. Use dois dedos para mover, ampliar ou girar. Toque na porcentagem de zoom para reenquadrar.'),
+    paragraph('Em Formas, arraste para construir a geometria. Para corrigir um traço livre, ligue a correção, desenhe e mantenha o dedo parado até a forma aparecer.'),
     paragraph('No computador, use a roda para ampliar e segure Espaço para arrastar o papel.'),
     paragraph('No iPhone, abra no Safari. Toque em Compartilhar e em Adicionar à Tela de Início. Ative Abrir como App da Web se a opção aparecer e toque em Adicionar.'),
     paragraph('O Safari pode apagar dados locais. Guarde backups editáveis no app Arquivos.'));
@@ -699,41 +789,54 @@ function showIntro() {
   video.play().catch(() => {});
 }
 
+function paletteForm(entry, save) {
+  const name = field('text', { maxLength: 32, required: true, value: entry?.name ?? '' });
+  const colors = document.createElement('textarea');
+  colors.rows = 4;
+  colors.value = (entry?.colors ?? [preferences.color, preferences.secondary, ...preferences.colorFavorites.slice(0, 6)]).join(' ');
+  openDialog(entry ? 'Editar paleta' : 'Criar paleta', formWith('Salvar paleta', () => {
+    const values = colors.value.trim().split(/[\s,;]+/).filter(Boolean);
+    if (!name.value.trim() || !values.length || values.length > 24 || !values.every(colorValid)) {
+      announce('Informe um nome e de 1 a 24 cores HEX válidas.');
+      return;
+    }
+    save({ name: name.value.trim(), colors: values.map((color) => color.toLowerCase()) });
+    dialog.close();
+  }, labelWith('Nome da paleta', name), labelWith('Cores HEX separadas por espaço', colors)));
+}
+
 function connect() {
   const toolList = $('#tools');
-  for (const [key, tool] of Object.entries(brushes)) {
-    const element = button(tool.label, () => selectTool(key), 'tool-button', tool.icon);
+  for (const [key, tool] of Object.entries(paintTools)) {
+    const element = button('', () => selectTool(key), 'tool-button', tool.icon);
     element.title = `${tool.label} (${tool.key.toUpperCase()})`;
+    element.setAttribute('aria-label', tool.label);
     element.dataset.tool = key;
     toolList.append(element);
   }
-  for (const [name, color] of palette) {
-    const element = square(name, null, () => chooseColor(color));
-    element.className = 'swatch';
-    element.append(document.createElement('span'));
-    element.dataset.color = color;
-    element.style.setProperty('--swatch', color);
-    $('#palette').append(element);
-  }
+  const panel = { $, preferences, button, labelWith, formWith, field, actions, icon,
+    changedTool: () => { if (drawingTools?.draft()) drawingTools.cancel(); drawingTools?.mode(); },
+    open: openDialog, close: () => dialog.close(), notify: announce, save: savePreferences };
+  brushPanel = connectBrushes(panel);
+  colorPanel = connectColors({ ...panel, paletteForm, onChange: () => brushPanel.render({ rebuild: false }) });
+  drawingTools = connectDrawingTools({ ...panel, announce, layer: activeLayer, history: () => history, project: () => project,
+    renderer: () => renderer, scale: () => view.scale, edited, changed, brush: brushOptions, record: colorPanel.record,
+    cancelStroke: () => { renderer.finish(null, history); $('#cursor').hidden = true; }
+  });
   drawIcons(document);
-  chooseColor(preferences.color);
+  brushPanel.render();
   setTheme();
   setInspector(!narrow.matches);
   narrow.addEventListener('change', (event) => setInspector(!event.matches));
   $('#toggle-inspector').onclick = () => setInspector(inspector.hidden);
-  $('#color').oninput = (event) => chooseColor(event.target.value);
-  for (const control of ['size', 'opacity', 'smoothing']) {
-    $('#' + control).oninput = (event) => {
-      const value = Number(event.target.value);
-      if (control === 'smoothing') preferences.smoothing = value;
-      else {
-        preferences.brushValues[preferences.tool] ??= {};
-        preferences.brushValues[preferences.tool][control] = value;
-      }
-      savePreferences();
-      renderBrush();
-    };
-  }
+  $('#ink-chip').onclick = () => showPane('color', true);
+  $('#quick-brush').onclick = () => showPane('brush', true);
+  for (const tab of document.querySelectorAll('[data-pane]')) tab.onclick = () => showPane(tab.dataset.pane);
+  $('#focus-mode').onclick = (event) => {
+    const focus = $('.studio').classList.toggle('focus');
+    event.currentTarget.setAttribute('aria-pressed', String(focus));
+    $('#toggle-inspector').disabled = focus;
+  };
   let opacityBefore;
   $('#layer-opacity').oninput = (event) => {
     opacityBefore ??= activeLayer().opacity;
@@ -820,8 +923,10 @@ window.addEventListener('keydown', (event) => {
     if (!$('#redo').disabled) undoRedo('redo');
   } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
     if (event.code === 'Space' && !event.target.closest('button')) { spaceHeld = true; event.preventDefault(); }
-    const tool = Object.entries(brushes).find(([, value]) => value.key === event.key.toLowerCase());
-    if (tool) selectTool(tool[0]);
+    const tool = Object.entries(paintTools).find(([, value]) => value.key === event.key.toLowerCase());
+    if (event.key.toLowerCase() === 'x') colorPanel.swap();
+    else if (event.key === 'Escape' && drawingTools.draft()) drawingTools.cancel();
+    else if (tool) selectTool(tool[0]);
   }
 });
 window.addEventListener('keyup', (event) => { if (event.code === 'Space') spaceHeld = false; });
@@ -843,7 +948,10 @@ async function start() {
     console.error(error);
     announce('Não foi possível abrir o último desenho. Verifique a Galeria e seus backups.');
   }
-  if (!project) useProject(createProject());
+  if (!project) {
+    const portrait = matchMedia('(max-width: 520px) and (orientation: portrait)').matches;
+    useProject(portrait ? createProject('Sem título', 960, 1280) : createProject());
+  }
   studio.inert = masthead.inert = false;
   showIntro();
 

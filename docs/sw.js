@@ -1,9 +1,10 @@
 // Change VERSION for every release that changes a cached file.
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const PREFIX = 'lustero-studio-';
 const CACHE = PREFIX + VERSION;
 const SHELL = [
   './index.html', './studio.css', './studio.js', './engine.js', './projects.js',
+  './brushes.js', './brush-panel.js', './colors.js', './color-panel.js', './geometry.js', './drawing-tools.js', './raster.js',
   './icons.js', './manifest.webmanifest', './assets/icone-32.png', './assets/icone-180.png',
   './assets/icone-192.png', './assets/icone-512.png', './assets/simbolo.webp',
   './assets/logo-oficial.webp', './assets/vinheta.mp4'

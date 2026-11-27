@@ -1,17 +1,8 @@
+import { Dabs } from './brushes.js';
+
 export const PAPER = '#fff9ef';
 export const MAX_LAYERS = 12;
 export const MAX_SIDE = 1600;
-export const brushes = {
-  esboco: { label: 'Esboço', icon: 'sketch', key: 'p', size: 8, opacity: 62, texture: 1 },
-  lapis: { label: 'Lápis', icon: 'pencil', key: 'l', size: 7, opacity: 84, texture: 2 },
-  caneta: { label: 'Caneta', icon: 'pen', key: 'b', size: 12, opacity: 100 },
-  tinta: { label: 'Tinta', icon: 'brush', key: 'i', size: 31, opacity: 100, velocity: true },
-  cobertura: { label: 'Cobertura', icon: 'fill', key: 'c', size: 70, opacity: 100 },
-  borracha: { label: 'Borracha', icon: 'eraser', key: 'e', size: 36, opacity: 100, erase: true },
-  cor: { label: 'Conta-gotas', icon: 'eyedropper', key: 'k' },
-  mao: { label: 'Mão', icon: 'hand', key: 'h' }
-};
-
 export const clamp = (number, min, max) => Math.min(max, Math.max(min, number));
 
 export function makeCanvas(width, height) {
@@ -43,31 +34,18 @@ export function createProject(name = 'Sem título', width = 1280, height = 960) 
   return project;
 }
 
-function tipStyle(ctx, color, density) {
-  if (!density) return color;
-  const tile = makeCanvas(24, 24);
-  const tileCtx = tile.getContext('2d');
-  tileCtx.fillStyle = color;
-  for (let y = 0; y < 24; y++) {
-    for (let x = 0; x < 24; x++) {
-      const hash = Math.imul((x + 41) ^ Math.imul(y + 137, 1073676287), 1747631) >>> 0;
-      if (((hash ^ (hash >>> 12)) >>> 0) < (density === 1 ? 0xc1000000 : 0xf1000000)) {
-        tileCtx.fillRect(x, y, 1, 1);
-      }
-    }
-  }
-  return ctx.createPattern(tile, 'repeat');
-}
-
 export class Trail {
   constructor(ctx, start, settings, brush) {
     this.ctx = ctx;
     this.settings = settings;
-    this.brush = brush;
-    this.style = tipStyle(ctx, settings.color, brush.texture);
-    this.previous = this.filtered = this.raw = start;
+    this.brush = { tip: 'solid', hardness: 100, flow: 100, aspect: 1, scatter: 0, grain: 0, spacing: 12, tilt: 0, ...brush };
+    const { tip, hardness, flow, aspect, scatter, grain, velocity, erase, spacing, smudge, taper } = this.brush;
+    this.continuous = tip === 'solid' && hardness === 100 && flow === 100 && aspect === 1 && !scatter && !grain && !velocity && !smudge && !taper && spacing <= 20;
+    if (!this.continuous) this.dabs = new Dabs(ctx, this.brush, { ...settings, color: erase ? '#000000' : settings.color });
+    this.filtered = this.raw = start;
     this.weight = 1;
-    this.position = { ...start, radius: settings.size / 2 };
+    this.length = 0;
+    this.position = { ...start, radius: settings.size * (1 - (taper ?? 0) * .57) / 2 };
     this.bounds = null;
     this.damage = null;
     this.mark(this.position);
@@ -75,7 +53,7 @@ export class Trail {
 
   mark(start, end = start, control = start) {
     const { ctx } = this;
-    const radius = Math.max(start.radius, end.radius);
+    const radius = Math.max(start.radius, end.radius) * (1.47 + this.brush.scatter / 100);
     const x = Math.floor(Math.min(start.x, end.x, control.x) - radius - 2);
     const y = Math.floor(Math.min(start.y, end.y, control.y) - radius - 2);
     const right = Math.ceil(Math.max(start.x, end.x, control.x) + radius + 2);
@@ -84,34 +62,35 @@ export class Trail {
     if (bounds.x >= bounds.right || bounds.y >= bounds.bottom) return;
     this.bounds = mergeBounds(this.bounds, bounds);
     this.damage = mergeBounds(this.damage, bounds);
-    ctx.fillStyle = this.style;
-    ctx.strokeStyle = this.style;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    if (start === end) {
-      ctx.arc(start.x, start.y, start.radius, 0, 2 * Math.PI);
-      ctx.fill();
+    if (this.continuous) {
+      ctx.fillStyle = ctx.strokeStyle = this.settings.color;
+      ctx.beginPath();
+      if (start === end) {
+        ctx.arc(start.x, start.y, start.radius, 0, 2 * Math.PI);
+        ctx.fill();
+      } else {
+        ctx.lineCap = 'round';
+        ctx.lineWidth = start.radius * 2;
+        ctx.moveTo(start.x, start.y);
+        ctx.quadraticCurveTo(control.x, control.y, end.x, end.y);
+        ctx.stroke();
+      }
       return;
     }
-    if (!this.brush.velocity) {
-      ctx.lineWidth = radius * 2;
-      ctx.moveTo(start.x, start.y);
-      ctx.quadraticCurveTo(control.x, control.y, end.x, end.y);
-      ctx.stroke();
+    if (start === end) {
+      this.dabs.move(start, start.radius * 2);
       return;
     }
     const length = Math.hypot(control.x - start.x, control.y - start.y) + Math.hypot(end.x - control.x, end.y - control.y);
-    const steps = Math.max(1, Math.ceil(length / Math.max(.65, Math.min(start.radius, end.radius))));
+    const steps = Math.max(1, Math.ceil(length / Math.max(1, Math.min(start.radius, end.radius) * .6)));
     for (let index = 1; index <= steps; index++) {
       const t = index / steps;
       const inverse = 1 - t;
-      const x = inverse * inverse * start.x + 2 * inverse * t * control.x + t * t * end.x;
-      const y = inverse * inverse * start.y + 2 * inverse * t * control.y + t * t * end.y;
-      const r = start.radius + (end.radius - start.radius) * t;
-      ctx.moveTo(x + r, y);
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      this.dabs.move({
+        x: inverse * inverse * start.x + 2 * inverse * t * control.x + t * t * end.x,
+        y: inverse * inverse * start.y + 2 * inverse * t * control.y + t * t * end.y
+      }, (start.radius + (end.radius - start.radius) * t) * 2);
     }
-    ctx.fill();
   }
 
   move(point, end = false) {
@@ -124,13 +103,17 @@ export class Trail {
       y: this.filtered.y + (point.y - this.filtered.y) * follow
     };
     if (this.brush.velocity && !end) {
-      const target = 1.14 - Math.min(.73, distance * this.settings.scale / elapsed * .26);
-      this.weight += (target - this.weight) * .34;
+      const target = 1.14 - Math.min(.73, distance * (this.settings.scale ?? 1) / elapsed * .33);
+      this.weight += (1 + (target - 1) * this.brush.velocity / 100 - this.weight) * .38;
     }
+    this.length += distance;
+    const taper = this.brush.taper ?? 0;
+    const entry = 1 - taper * .6 * Math.max(0, 1 - this.length / Math.max(2, this.settings.size * 3));
+    const exit = end ? 1 - taper * .51 : 1;
     const position = {
       x: end ? next.x : (next.x + this.filtered.x) / 2,
       y: end ? next.y : (next.y + this.filtered.y) / 2,
-      radius: Math.max(.36, this.settings.size * this.weight / 2)
+      radius: Math.max(.36, this.settings.size * this.weight * Math.min(entry, exit) / 2)
     };
     if (Math.hypot(position.x - this.position.x, position.y - this.position.y) >= .02) {
       this.mark(this.position, position, this.filtered);
@@ -204,8 +187,20 @@ export class Renderer {
   }
 
   start(layer, point, settings, brush) {
-    const trail = new Trail(this.inkCtx, point, settings, brush);
-    this.stroke = { layer, trail, settings, brush };
+    const trail = new Trail(this.inkCtx, point, { ...settings, source: layer.canvas }, brush);
+    const mirrorStart = settings.mirror?.(point);
+    const mirrored = mirrorStart ? new Trail(this.inkCtx, mirrorStart, { ...settings, source: layer.canvas }, brush) : null;
+    this.stroke = { layer, trail, mirrored, settings, brush };
+  }
+
+  move(point) {
+    const { trail, mirrored, settings } = this.stroke;
+    trail.move(point);
+    if (mirrored) mirrored.move(settings.mirror(point) ?? point);
+  }
+
+  takeDamage() {
+    return mergeBounds(this.stroke.trail.takeDamage(), this.stroke.mirrored?.takeDamage());
   }
 
   render(bounds = { x: 0, y: 0, right: this.project.width, bottom: this.project.height }) {
@@ -223,28 +218,35 @@ export class Renderer {
         source = this.preview;
       }
       ctx.globalAlpha = layer.opacity;
+      ctx.globalCompositeOperation = layer.blend ?? 'source-over';
       ctx.drawImage(source, ...area, ...area);
     }
     ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   overlay(ctx, area) {
     ctx.save();
-    ctx.globalAlpha = this.stroke.settings.opacity / 100;
-    ctx.globalCompositeOperation = this.stroke.brush.erase ? 'destination-out' : 'source-over';
+    if (this.stroke.settings.clip) ctx.clip(this.stroke.settings.clip, 'evenodd');
+    ctx.globalAlpha = this.stroke.settings.opacity / 100 * (this.stroke.brush.erase || this.stroke.brush.smudge ? 1 : (this.stroke.settings.alpha ?? 1));
+    ctx.globalCompositeOperation = this.stroke.brush.erase ? 'destination-out' : this.stroke.layer.alphaLock ? 'source-atop' : 'source-over';
     ctx.drawImage(this.ink, ...area, ...area);
     ctx.restore();
   }
 
   finish(point, history) {
     if (!this.stroke) return false;
-    const { layer, trail } = this.stroke;
-    if (point) trail.move(point, true);
-    if (!trail.bounds) {
+    const { layer, trail, mirrored, settings } = this.stroke;
+    if (point) {
+      trail.move(point, true);
+      if (mirrored) mirrored.move(settings.mirror(point) ?? point, true);
+    }
+    const bounds = mergeBounds(trail.bounds, mirrored?.bounds);
+    if (!bounds) {
       this.stroke = null;
       return false;
     }
-    const area = rectArguments(trail.bounds);
+    const area = rectArguments(bounds);
     if (point) {
       const before = layer.ctx.getImageData(...area);
       this.overlay(layer.ctx, area);
@@ -258,7 +260,7 @@ export class Renderer {
     }
     this.stroke = null;
     this.inkCtx.clearRect(...area);
-    this.render(trail.bounds);
+    this.render(bounds);
     return Boolean(point);
   }
 }

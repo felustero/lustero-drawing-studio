@@ -1,0 +1,691 @@
+import { addPathNode, asPath, controlFor, distance, fromDrag, fromPoints, local, nearestOnGuide, nodesFor, pathData, recognize, refreshVector, shapeNames, world } from './geometry.js';
+import { layerFor, makeCanvas, MAX_LAYERS } from './engine.js';
+import { flood, full, mutateRaster, regionPath } from './raster.js';
+
+const TAU = Math.PI * 2;
+const svgNS = 'http://www.w3.org/2000/svg';
+const guideNames = {
+  ellipse: 'Elíptica', circle: 'Circular', line: 'Reta', curve: 'Curva', french: 'Francesa', radial: 'Radial',
+  symmetry: 'Simetria', grid: 'Grade', perspective: 'Perspectiva de 1 ponto', perspective2: 'Perspectiva de 2 pontos',
+  perspective3: 'Perspectiva de 3 pontos', lab: 'Rubber Hose Drawing Lab'
+};
+
+const lab = {
+  'Cabeça oval': 'M-.88 0 C-.88-1 .88-1 .88 0 S-.88 1-.88 0 M-1 0H1 M0-1V1',
+  'Tronco arredondado': 'M-.31-.81 Q0-.98 .31-.81 C.96-.43 1 .91 0 .95 C-1 .91-.96-.43-.31-.81Z M0-.94V.95',
+  'Membros elásticos': 'M-.9-.5 C-.48-1 .48.98 .88.14 M-.95-.34 C-.52-.85 .4 1 .97.29',
+  'Olhos Pie Cut': 'M-.46-.1 L-.1-.34 A.39.64 0 1 0-.09.15Z M.47-.1 L.8-.34 A.39.64 0 1 0 .81.15Z',
+  'Luvas': 'M-.48.83 C-.55.43-.95.3-.9.02 Q-.85-.2-.64-.02 L-.54.08 L-.63-.55 Q-.62-.83-.43-.69 L-.3-.22 L-.29-.8 Q-.19-1 .01-.78 L.05-.2 L.18-.72 Q.35-.9.45-.66 L.39-.08 Q.76-.41.79-.12 Q.78.14.47.33 L.39.79Z M-.48.62Q0.53.39.59',
+  'Sapatos': 'M-.87.34 Q-.98-.05-.44-.2 L.02-.31 Q.19-.84.54-.54 Q.62-.22.86.1 Q1 .33.76.6 L-.63.62Z M-.88.37Q0.49.89.35',
+  'Focinho': 'M0-.17 C-.27-.7-1-.42-.92.17 C-.85.69-.2.72 0 .35 C.2.72.85.69.92.17 C1-.42.27-.7 0-.17Z M-.24-.22Q0-.5.24-.22 Q0 .2-.24-.22Z',
+  'Bico': 'M-.92.02 Q-.21-.81.66-.48 Q.84-.27.97.04 Q.27.61-.49.38Z M-.86.03Q.17.28.97.04',
+  'Orelhas': 'M-.17.83 C-.98.43-.99-.83-.65-.85 C-.29-.9-.2.33-.17.83Z M.17.83 C.98.43.99-.83.65-.85 C.29-.9.2.33.17.83Z',
+  'Cauda': 'M-.84.07 C-.13 1.04.7.81.72.09 Q.71-.52.24-.34 Q-.09-.18.56-.12',
+  'Linha de ação': 'M.63-.9 C-.94-.49-.45.57.61.89',
+  'Proporções': 'M0-1V1 M-.76-.91H.76M-.76-.27H.76M-.76.28H.76M-.76.91H.76 M-.52-.57a.52.34 0 1 0 1.04 0a.52.34 0 1 0-1.04 0',
+  'Expressões': 'M-.75-.37Q-.48-.7-.2-.4 M.2-.47Q.48-.67.75-.34 M-.62.16Q0.73.62.16 M-.62.16Q0.95.62.16',
+  'Squash e stretch': 'M-1.02.13a.41.21 0 1 0 .82 0a.41.21 0 1 0-.82 0 M.23-.07a.28.67 0 1 0 .56 0a.28.67 0 1 0-.56 0 M-1.13.82H1.13'
+};
+
+function svg(parent, tag, attributes) {
+  const element = document.createElementNS(svgNS, tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  parent.append(element);
+  return element;
+}
+
+const px = (value, min, max) => Math.max(min, Math.min(max, value));
+const normalizedAngle = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
+const rectangle = (a, b) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), right: Math.max(a.x, b.x), bottom: Math.max(a.y, b.y) });
+
+export function connectDrawingTools(host) {
+  const { $, button, actions, open, announce, preferences, save, labelWith, field, formWith } = host;
+  const overlay = $('#overlay');
+  const bar = $('#mode-bar');
+  let draft = null;
+  let target = null;
+  let nodeIndex = -1;
+  let drawing = null;
+  let bezier = [];
+  let guide = null;
+  let placingGuide = false;
+  let selection = null;
+  let clipBoard = null;
+  let smartTimer = 0;
+  let shapeKind = 'ellipse';
+  let gradientKind = 'linear';
+  let selectionKind = 'rect';
+  let fillAll = false;
+  let fillReference = false;
+  let fillTolerance = 24;
+  let fillGap = 0;
+
+  const style = () => ({
+    stroke: preferences.color, fill: preferences.shapeFill ? preferences.secondary : null,
+    width: preferences.shapeWidth ?? host.brush()?.size ?? 8
+  });
+
+  function picker(label, names, value, change) {
+    const input = document.createElement('select');
+    input.setAttribute('aria-label', label);
+    for (const [key, text] of Object.entries(names)) input.append(new Option(text, key));
+    input.value = value;
+    input.onchange = () => change(input.value);
+    return input;
+  }
+
+  function rememberGuide() {
+    host.project().guide = guide ? { ...guide } : undefined;
+    host.changed();
+  }
+
+  function reset() {
+    clearTimeout(smartTimer);
+    draft = target = drawing = selection = null;
+    guide = host.project()?.guide ? { ...host.project().guide } : null;
+    placingGuide = false;
+    bezier = [];
+    render();
+  }
+
+  function mode() {
+    const tool = preferences.tool;
+    const controls = [];
+    if (draft) {
+      const note = document.createElement('span');
+      note.className = 'mode-note';
+      note.textContent = shapeNames[draft.kind];
+      controls.push(note, button('Ajustar', properties), button(target ? 'Salvar objeto' : 'Aplicar', apply, 'primary'), button('Cancelar', cancel));
+    } else if (placingGuide && guide) {
+      controls.push(button('Ajustar régua', guideDialog), button('Concluir régua', () => { placingGuide = false; render(); }, 'primary'));
+    } else if (tool === 'formas') {
+      controls.push(picker('Tipo de forma', shapeNames, shapeKind, (value) => { shapeKind = value; bezier = []; render(); }));
+      if (shapeKind === 'bezier') {
+        const finish = button('Editar caminho', () => {
+          if (bezier.length < 2) return;
+          draft = fromPoints('bezier', bezier, style());
+          bezier = [];
+          render();
+        }, 'primary');
+        finish.disabled = bezier.length < 2;
+        controls.push(finish);
+      }
+      controls.push(button(preferences.smart ? 'Correção ligada' : 'Correção desligada', () => {
+        preferences.smart = !preferences.smart;
+        save();
+        mode();
+      }));
+    } else if (tool === 'objetos') {
+      const note = document.createElement('span');
+      note.className = 'mode-note';
+      note.textContent = 'Toque num objeto para editar';
+      controls.push(note);
+    } else if (tool === 'gradiente') {
+      controls.push(picker('Tipo de gradiente', { linear: 'Linear', radial: 'Radial' }, gradientKind, (value) => { gradientKind = value; }));
+    } else if (tool === 'balde') {
+      controls.push(button('Ajustes do balde', fillDialog));
+    } else if (tool === 'selecao' || selection) {
+      if (tool === 'selecao') controls.push(picker('Tipo de seleção', { rect: 'Retângulo', ellipse: 'Elipse', lasso: 'Laço livre', wand: 'Varinha mágica', color: 'Selecionar por cor' }, selectionKind, (value) => { selectionKind = value; }));
+      if (selectionKind === 'wand' || selectionKind === 'color') controls.push(button('Tolerância', fillDialog));
+      if (selection || clipBoard) controls.push(button('Editar seleção', selectionDialog));
+    }
+    bar.replaceChildren(...controls);
+    bar.hidden = controls.length === 0;
+  }
+
+  function handles() {
+    if (!draft) return [];
+    const controls = [
+      { key: 'size', ...world(draft, { x: 1, y: 1 }) },
+      { key: 'rotate', ...world(draft, { x: 0, y: -1 - 24 / Math.max(.01, host.scale() * draft.ry) }) }
+    ];
+    nodesFor(draft).forEach((node, index) => {
+      controls.push({ key: 'node', index, ...world(draft, node) });
+      if (draft.kind === 'bezier' && index === nodeIndex) {
+        controls.push({ key: 'tangent', index, ...world(draft, controlFor(node)) });
+        controls.push({ key: 'tangent-in', index, ...world(draft, controlFor(node, true)) });
+      }
+    });
+    return controls;
+  }
+
+  function guidePoints() {
+    if (guide.kind === 'perspective2') return [world(guide, { x: -.75, y: 0 }), world(guide, { x: .75, y: 0 })];
+    if (guide.kind === 'perspective3') return [world(guide, { x: -.75, y: -.33 }), world(guide, { x: .75, y: -.33 }), world(guide, { x: 0, y: .78 })];
+    return [guide];
+  }
+
+  function curveSamples() {
+    return Array.from({ length: 65 }, (_, index) => {
+      const x = index / 32 - 1;
+      const y = guide.kind === 'french' ? .7 * Math.sin(x * 4.2) * (1 - .45 * x) : .78 * (x * x - .5);
+      return world(guide, { x, y });
+    });
+  }
+
+  function drawGuide() {
+    if (!guide?.visible) return;
+    const project = host.project();
+    const group = svg(overlay, 'g', { opacity: (guide.opacity ?? 70) / 70 });
+    if (guide.kind === 'grid') {
+      let d = '';
+      for (let x = (guide.x % guide.rx + guide.rx) % guide.rx; x <= project.width; x += guide.rx) d += `M${x} 0V${project.height}`;
+      for (let y = (guide.y % guide.ry + guide.ry) % guide.ry; y <= project.height; y += guide.ry) d += `M0 ${y}H${project.width}`;
+      svg(group, 'path', { d, class: 'guide' });
+    } else if (guide.kind === 'lab') {
+      const transform = `translate(${guide.x} ${guide.y}) rotate(${guide.angle * 180 / Math.PI}) scale(${guide.rx} ${guide.ry})`;
+      svg(group, 'path', { d: lab[guide.study] ?? lab['Cabeça oval'], transform, class: 'guide' });
+    } else if (guide.kind === 'curve' || guide.kind === 'french') {
+      svg(group, 'polyline', { points: curveSamples().map(({ x, y }) => `${x},${y}`).join(' '), class: 'guide' });
+    } else if (guide.kind.startsWith('perspective') || guide.kind === 'radial') {
+      for (const p of guidePoints()) {
+        for (let i = 0; i < 8; i++) {
+          const a = guide.angle + i * Math.PI / 8;
+          const dx = Math.cos(a) * Math.hypot(project.width, project.height);
+          const dy = Math.sin(a) * Math.hypot(project.width, project.height);
+          svg(group, 'line', { x1: p.x - dx, y1: p.y - dy, x2: p.x + dx, y2: p.y + dy, class: 'guide' });
+        }
+      }
+    } else {
+      const line = guide.kind === 'line' || guide.kind === 'symmetry';
+      const model = { ...guide, kind: line ? 'line' : 'ellipse', closed: !line, nodes: line ? [{ x: -1, y: 0 }, { x: 1, y: 0 }] : undefined };
+      svg(group, 'path', { d: pathData(model), class: 'guide' });
+    }
+    if (placingGuide) {
+      const end = world(guide, { x: 1, y: 0 });
+      for (const point of [guide, end]) svg(group, 'circle', { cx: point.x, cy: point.y, r: 6 / host.scale(), class: 'handle' });
+    }
+  }
+
+  function effectiveSelection() {
+    return drawing?.type === 'selection' ? drawing.shape : selection;
+  }
+
+  function selectionData(value, inverted = value?.inverted) {
+    if (!value) return '';
+    const project = host.project();
+    return (inverted ? `M0 0H${project.width}V${project.height}H0Z ` : '') + (value.path ?? pathData(value.shape));
+  }
+
+  function render() {
+    const project = host.project();
+    if (!project) return;
+    overlay.replaceChildren();
+    const boundary = svg(overlay, 'svg', { width: project.width, height: project.height, overflow: 'hidden' });
+    drawGuide();
+    // Clip guide and artwork previews to the paper. Handles can extend beyond it.
+    while (overlay.childElementCount > 1) boundary.append(overlay.lastElementChild);
+    const selected = effectiveSelection();
+    if (selected) {
+      svg(boundary, 'path', { d: selectionData(selected), fill: '#a332901a', 'fill-rule': 'evenodd', class: 'outline' }).style.fill = '#a332901a';
+    }
+    const model = draft ?? drawing?.model;
+    if (model) {
+      svg(boundary, 'path', { d: pathData(model), stroke: model.stroke, 'stroke-width': model.width, fill: model.closed && model.fill ? model.fill : 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    }
+    if (draft) {
+      const frame = { ...draft, kind: 'rect', nodes: undefined, closed: true };
+      svg(overlay, 'path', { d: pathData(frame), class: 'outline' });
+      for (const handle of handles().filter((item) => !item.key.startsWith('tangent'))) {
+        svg(overlay, 'circle', { cx: handle.x, cy: handle.y, r: 5.3 / host.scale(),
+          class: 'handle' + (handle.key === 'node' && handle.index === nodeIndex ? ' selected' : ''), 'data-handle': handle.key });
+      }
+      for (const handle of handles().filter((item) => item.key.startsWith('tangent'))) {
+        const origin = world(draft, draft.nodes[nodeIndex]);
+        svg(overlay, 'line', { x1: origin.x, y1: origin.y, x2: handle.x, y2: handle.y, class: 'outline' });
+        svg(overlay, 'circle', { cx: handle.x, cy: handle.y, r: 4.5 / host.scale(), class: 'handle', 'data-handle': handle.key });
+      }
+    } else if (bezier.length) {
+      if (bezier.length > 1) {
+        svg(boundary, 'path', { d: pathData(fromPoints('bezier', bezier, style())), stroke: preferences.color, 'stroke-width': style().width, fill: 'none' });
+      }
+      for (const point of bezier) svg(overlay, 'circle', { cx: point.x, cy: point.y, r: 5 / host.scale(), class: 'handle' });
+    }
+    if (drawing?.type === 'gradient') {
+      const { start, end } = drawing;
+      svg(boundary, 'line', { x1: start.x, y1: start.y, x2: end.x, y2: end.y, class: 'outline' });
+    }
+    // Keep select/button focus and avoid rebuilding the mode bar on each drag frame.
+    if (!drawing) mode();
+  }
+
+  function cancel() {
+    draft = target = drawing = null;
+    nodeIndex = -1;
+    render();
+  }
+
+  function apply() {
+    if (!draft) return;
+    const project = host.project();
+    const active = host.layer();
+    const originalLayers = project.layers;
+    const above = originalLayers[originalLayers.indexOf(active) + 1];
+    const nearby = above?.objects && above.visible && !above.locked ? above : null;
+    let layer = target?.layer ?? (active.objects ? active : nearby);
+    let newLayer = false;
+    if (!layer) {
+      if (originalLayers.length >= MAX_LAYERS) { announce('Libere uma camada para inserir o objeto.'); return; }
+      layer = layerFor(project, 'Objetos ' + (originalLayers.filter((item) => item.objects).length + 1), { objects: [] });
+      newLayer = true;
+    }
+    if (layer.locked || !layer.visible) { announce('Desbloqueie e mostre a camada vetorial.'); return; }
+    const index = target?.index;
+    const object = { ...draft, id: draft.id ?? crypto.randomUUID() };
+    const before = layer.objects;
+    if (index === undefined && before.length >= 500) { announce('A camada aceita até 500 objetos.'); return; }
+    const after = typeof index === 'number' ? before.map((item, i) => i === index ? object : item) : [...before, object];
+    const layerIndex = project.layers.indexOf(active) + 1;
+    const layers = newLayer ? [...originalLayers.slice(0, layerIndex), layer, ...originalLayers.slice(layerIndex)] : originalLayers;
+    const activeId = project.activeId;
+    const update = (list, objects) => {
+      project.layers = list;
+      if (!list.some((item) => item.id === project.activeId)) project.activeId = activeId;
+      layer.objects = objects;
+      refreshVector(layer);
+    };
+    host.history().push({
+      bytes: newLayer ? project.width * project.height * 4 : 0,
+      undo: () => update(originalLayers, before), redo: () => update(layers, after)
+    });
+    update(layers, after);
+    host.record(object.stroke, ...(object.fill ? [object.fill] : []));
+    cancel();
+    host.edited();
+  }
+
+  function properties() {
+    if (!draft) return;
+    const fields = [
+      ['x', 'Posição X', -4000, 4000], ['y', 'Posição Y', -4000, 4000],
+      ['rx', 'Largura', 2, 6400, 2], ['ry', 'Altura', 2, 6400, 2],
+      ['angle', 'Rotação (°)', -360, 360, 180 / Math.PI], ['width', 'Espessura', 0, 200]
+    ];
+    const entries = fields.map(([key, label, min, max, factor = 1]) => {
+      const input = field('number', { min, max, step: 'any', required: true, value: Math.round(draft[key] * factor * 10) / 10 });
+      return [key, factor, input, labelWith(label, input)];
+    });
+    const stroke = field('color', { value: draft.stroke.slice(0, 7) });
+    const fill = field('color', { value: (draft.fill || preferences.secondary).slice(0, 7) });
+    const filled = field('checkbox', { checked: !!draft.fill });
+    const closed = field('checkbox', { checked: draft.closed });
+    const sides = draft.kind === 'polygon' && !draft.nodes ?
+      field('number', { value: draft.sides ?? 5, min: 3, max: 20, required: true }) : null;
+    const deleteObject = target && button('Excluir objeto', () => {
+      const { layer, index } = target;
+      const before = layer.objects;
+      const after = before.filter((_, i) => i !== index);
+      const change = (objects) => { layer.objects = objects; refreshVector(layer); };
+      change(after);
+      host.history().push({ bytes: 0, undo: () => change(before), redo: () => change(after) });
+      host.close();
+      cancel();
+      host.edited();
+    }, 'outlined');
+    const commands = [button('Converter em caminho', () => { draft = asPath(draft); render(); properties(); }, 'outlined')];
+    if (draft.kind === 'bezier' && nodeIndex >= 0) {
+      commands.push(button('Nó angular', () => {
+        const node = draft.nodes[nodeIndex];
+        const incoming = controlFor(node, true);
+        Object.assign(node, { corner: true, inU: incoming.x - node.x, inV: incoming.y - node.y });
+        render(); host.close();
+      }, 'outlined'), button('Nó suave', () => {
+        const node = draft.nodes[nodeIndex];
+        const adjacent = draft.nodes[nodeIndex + 1] ?? draft.nodes[nodeIndex - 1];
+        if (adjacent && Math.hypot(node.u || 0, node.v || 0) < .005) {
+          node.u = (adjacent.x - node.x) / 4;
+          node.v = (adjacent.y - node.y) / 4;
+        }
+        node.corner = false;
+        render(); host.close();
+      }, 'outlined'), button('Adicionar nó', () => {
+        if (draft.nodes.length >= 128) { announce('O caminho aceita até 128 nós.'); return; }
+        addPathNode(draft, nodeIndex++);
+        render(); host.close();
+      }, 'outlined'), button('Remover nó', () => {
+        if (draft.nodes.length <= 2) { announce('Um caminho precisa de dois nós.'); return; }
+        draft.nodes.splice(nodeIndex, 1);
+        nodeIndex = -1;
+        render(); host.close();
+      }, 'outlined'));
+    }
+    if (deleteObject) commands.push(deleteObject);
+    const form = formWith('Aplicar ajustes', () => {
+      for (const [key, factor, input] of entries) draft[key] = Number(input.value) / factor;
+      draft.stroke = stroke.value + draft.stroke.slice(7);
+      draft.fill = filled.checked ? fill.value + (draft.fill?.slice(7) || '') : null;
+      if (sides) draft.sides = Number(sides.value);
+      draft.closed = closed.checked && nodesFor(draft).length !== 2;
+      render(); host.close();
+    }, ...entries.map(([, , , label]) => label), labelWith('Contorno', stroke), labelWith('Cor de preenchimento', fill),
+    labelWith('Preencher', filled, true), labelWith('Caminho fechado', closed, true), ...(sides ? [labelWith('Número de lados', sides)] : []));
+    form.classList.add('compact-form');
+    open('Ajustar objeto', form, actions(...commands));
+  }
+
+  function guideDialog() {
+    const project = host.project();
+    guide ??= { kind: 'ellipse', x: project.width / 2, y: project.height / 2, rx: project.width * .3, ry: project.height * .25, angle: 0, visible: true, snap: true, study: Object.keys(lab)[0] };
+    const type = picker('Tipo de régua', guideNames, guide.kind, (value) => {
+      guide.kind = value;
+      if (value === 'circle') guide.ry = guide.rx;
+      if (value === 'grid') guide.rx = guide.ry = 60;
+      guideDialog();
+      render();
+    });
+    const show = field('checkbox', { checked: guide.visible });
+    const opacity = field('number', { value: guide.opacity ?? 70, min: 10, max: 100, required: true });
+    const snap = field('checkbox', { checked: guide.snap });
+    const study = picker('Guia Rubber Hose', Object.fromEntries(Object.keys(lab).map((name) => [name, name])), guide.study, (value) => { guide.study = value; });
+    const definitions = [['x', 'Centro X', -3200, 3200], ['y', 'Centro Y', -3200, 3200], ['rx', 'Raio horizontal / passo X', 8, 3200], ['ry', 'Raio vertical / passo Y', 8, 3200], ['angle', 'Inclinação (°)', -360, 360, 180 / Math.PI]];
+    const inputs = definitions.map(([key, name, min, max, factor = 1]) => {
+      const input = field('number', { min, max, step: 'any', required: true, value: Math.round(guide[key] * factor) });
+      return { key, factor, input, label: labelWith(name, input) };
+    });
+    const form = formWith('Posicionar na tela', () => {
+      for (const { key, factor, input } of inputs) guide[key] = Number(input.value) / factor;
+      if (guide.kind === 'circle') guide.ry = guide.rx;
+      guide.visible = show.checked;
+      guide.opacity = Number(opacity.value);
+      guide.snap = snap.checked;
+      rememberGuide();
+      placingGuide = guide.visible;
+      host.close(); render();
+    }, labelWith('Régua', type), ...(guide.kind === 'lab' ? [labelWith('Modelo', study)] : []),
+    ...inputs.map(({ label }) => label), labelWith('Opacidade da guia (%)', opacity), labelWith('Exibir guia', show, true), labelWith('Atrair traço à guia', snap, true));
+    form.classList.add('compact-form');
+    open('Réguas e guias', form, button(guide.visible ? 'Ocultar guia' : 'Mostrar guia', () => {
+      guide.visible = !guide.visible; placingGuide = false; rememberGuide(); host.close(); render();
+    }, 'outlined'));
+  }
+
+  function snap(point) {
+    if (!guide?.visible || !guide.snap || placingGuide || guide.kind === 'symmetry' || guide.kind === 'lab') return point;
+    let nearest;
+    if (guide.kind === 'curve' || guide.kind === 'french') {
+      nearest = curveSamples().reduce((best, item) => distance(point, item) < distance(point, best) ? item : best);
+    } else if (guide.kind.startsWith('perspective') || guide.kind === 'radial') {
+      nearest = guidePoints().map((position) => nearestOnGuide({ ...guide, ...position, kind: 'radial', rx: 1, ry: 1 }, point))
+        .reduce((best, item) => distance(point, item) < distance(point, best) ? item : best);
+    } else nearest = nearestOnGuide(guide, point);
+    return { ...point, ...nearest };
+  }
+
+  function mirror(point) {
+    if (!guide?.visible || !guide.snap || guide.kind !== 'symmetry') return null;
+    const position = local(guide, point);
+    return { ...point, ...world(guide, { x: position.x, y: -position.y }) };
+  }
+
+  function begin(point) {
+    if (draft) {
+      const available = handles();
+      const tolerance = 14 / host.scale();
+      const handle = available.filter((item) => !item.key.startsWith('tangent') || distance(item, world(draft, draft.nodes[item.index])) > 7 / host.scale())
+        .sort((a, b) => distance(point, a) - distance(point, b))[0];
+      const selected = handle && distance(point, handle) < tolerance ? handle : null;
+      if (selected?.key === 'node' || selected?.key.startsWith('tangent')) nodeIndex = selected.index;
+      drawing = { type: 'edit', start: point, base: structuredClone(draft), handle: selected };
+      render();
+      return true;
+    }
+    if (placingGuide && guide) {
+      drawing = { type: 'guide', start: point, base: { ...guide },
+        resize: distance(point, world(guide, { x: 1, y: 0 })) < 19 / host.scale() };
+      return true;
+    }
+    const tool = preferences.tool;
+    if (tool === 'formas') {
+      if (shapeKind === 'bezier') {
+        if (bezier.length >= 128) { announce('O caminho aceita até 128 nós.'); return true; }
+        bezier.push({ ...point, u: 0, v: 0 });
+        drawing = { type: 'node' };
+      } else drawing = { type: 'shape', start: point, model: fromDrag(shapeKind, point, point, style()) };
+      render();
+      return true;
+    }
+    if (tool === 'objetos') {
+      const context = host.renderer().ctx;
+      for (const layer of [...host.project().layers].reverse()) {
+        if (!layer.visible || layer.locked || !layer.objects) continue;
+        for (let index = layer.objects.length - 1; index >= 0; index--) {
+          const item = layer.objects[index];
+          const path = new Path2D(pathData(item));
+          context.save();
+          context.lineWidth = Math.max(item.width, 22 / host.scale());
+          const hit = context.isPointInStroke(path, point.x, point.y) || (item.closed && context.isPointInPath(path, point.x, point.y));
+          context.restore();
+          if (hit) {
+            draft = structuredClone(item);
+            target = { layer, index };
+            nodeIndex = -1;
+            render();
+            return true;
+          }
+        }
+      }
+      return true;
+    }
+    if (tool === 'gradiente') { drawing = { type: 'gradient', start: point, end: point }; return true; }
+    if (tool === 'selecao') {
+      if (selectionKind === 'wand' || selectionKind === 'color') {
+        drawing = { type: 'color-selection', start: point };
+        return true;
+      }
+      drawing = { type: 'selection', start: point, points: [point], shape: null };
+      return true;
+    }
+    if (tool === 'balde') {
+      // Defer the fill until release so a second touch can still start navigation.
+      drawing = { type: 'bucket', start: point };
+      return true;
+    }
+    return false;
+  }
+
+  function update(point) {
+    if (!drawing) return;
+    const { type, start, base, handle } = drawing;
+    if (type === 'edit') {
+      if (handle?.key === 'rotate') {
+        draft.angle = normalizedAngle(base.angle + Math.atan2(point.y - base.y, point.x - base.x) - Math.atan2(start.y - base.y, start.x - base.x));
+      } else if (handle?.key === 'size') {
+        const normalized = local(base, point);
+        draft.rx = Math.max(2, Math.abs(normalized.x) * base.rx);
+        draft.ry = Math.max(2, Math.abs(normalized.y) * base.ry);
+        if (draft.kind === 'circle' && Math.abs(draft.rx - draft.ry) > 1) draft.kind = 'ellipse';
+        if (draft.kind === 'square' && Math.abs(draft.rx - draft.ry) > 1) draft.kind = 'rect';
+      } else if (handle) {
+        const next = local(draft, point);
+        draft.nodes ??= nodesFor(draft).map((node) => ({ ...node }));
+        const node = draft.nodes[handle.index];
+        if (handle.key === 'tangent') Object.assign(node, { u: next.x - node.x, v: next.y - node.y });
+        else if (handle.key === 'tangent-in') {
+          if (node.corner) Object.assign(node, { inU: next.x - node.x, inV: next.y - node.y });
+          else Object.assign(node, { u: node.x - next.x, v: node.y - next.y });
+        } else Object.assign(node, next);
+      } else {
+        draft.x = base.x + point.x - start.x;
+        draft.y = base.y + point.y - start.y;
+      }
+    } else if (type === 'guide') {
+      if (drawing.resize) {
+        guide.rx = px(distance(point, guide), 8, 3200);
+        guide.angle = Math.atan2(point.y - guide.y, point.x - guide.x);
+        if (guide.kind === 'circle') guide.ry = guide.rx;
+      } else {
+        guide.x = base.x + point.x - start.x;
+        guide.y = base.y + point.y - start.y;
+      }
+    } else if (type === 'node') {
+      const node = bezier.at(-1);
+      node.u = point.x - node.x;
+      node.v = point.y - node.y;
+    } else if (type === 'shape') drawing.model = fromDrag(shapeKind, start, point, style());
+    else if (type === 'gradient') drawing.end = point;
+    else if (type === 'selection') {
+      if (selectionKind === 'lasso' && distance(drawing.points.at(-1), point) > 4 / host.scale()) drawing.points.push(point);
+      if (drawing.points.length > 256) drawing.points.splice(1, 1);
+      drawing.shape = { inverted: false, bounds: rectangle(start, point),
+        shape: selectionKind === 'lasso' ? fromPoints('polygon', drawing.points, {}, true) : fromDrag(selectionKind, start, point, {}) };
+    }
+    render();
+  }
+
+  function rasterEdit(painter) {
+    const layer = host.layer();
+    if (layer.objects || layer.locked || !layer.visible) {
+      announce('Selecione uma camada raster visível e desbloqueada.');
+      return false;
+    }
+    const changed = mutateRaster(layer, host.history(), full(layer), painter);
+    if (changed) host.edited();
+    return changed;
+  }
+
+  function end(point) {
+    if (!drawing) return;
+    const current = drawing;
+    if (point) update(point);
+    drawing = null;
+    if (point && current.type === 'shape' && distance(point, current.start) > 4 / host.scale()) draft = current.model;
+    if (point && current.type === 'selection') selection = current.shape && (selectionKind !== 'lasso' || current.points.length > 2) ? current.shape : null;
+    if (point && current.type === 'color-selection') {
+      try {
+        const layer = host.layer();
+        const path = regionPath(fillReference ? host.renderer().ctx : layer.ctx, current.start, fillTolerance, selectionKind === 'color');
+        if (path) selection = { path, inverted: false, shape: { x: current.start.x, y: current.start.y } };
+      } catch (error) { announce(error.message); }
+    }
+    if (point && current.type === 'guide') rememberGuide();
+    if (!point && current.type === 'guide') guide = current.base;
+    if (point && current.type === 'gradient' && distance(current.start, current.end) > 2) {
+      const { start, end } = current;
+      if (rasterEdit((ctx) => {
+        const gradient = gradientKind === 'radial' ? ctx.createRadialGradient(start.x, start.y, 0, start.x, start.y, distance(start, end))
+          : ctx.createLinearGradient(start.x, start.y, end.x, end.y);
+        gradient.addColorStop(0, preferences.color);
+        gradient.addColorStop(1, preferences.secondary);
+        ctx.save();
+        applyClip(ctx);
+        if (host.layer().alphaLock) ctx.globalCompositeOperation = 'source-atop';
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        ctx.restore();
+      })) host.record(preferences.color, preferences.secondary);
+    }
+    if (point && current.type === 'bucket' && rasterEdit((ctx) => flood(host.layer(), fillReference ? host.renderer().ctx : ctx,
+      current.start, preferences.color, fillTolerance, fillAll, clip(), fillGap))) host.record(preferences.color);
+    if (!point && current.type === 'edit') draft = current.base;
+    if (!point && current.type === 'node') bezier.pop();
+    render();
+  }
+
+  function observeStroke(gesture, point, screen) {
+    if (!preferences.smart || gesture.suppressSmart) return;
+    const points = gesture.path;
+    if (!points.length || distance(points.at(-1), point) >= 2 / host.scale()) {
+      if (points.length >= 1024) points.splice(1, 1);
+      points.push(point);
+    }
+    if (gesture.last && distance(gesture.last, screen) < 4) return;
+    gesture.last = screen;
+    clearTimeout(smartTimer);
+    if (points.length >= 5) {
+      smartTimer = setTimeout(() => {
+        if (!host.renderer().stroke) return;
+        const recognized = recognize(points, { ...style(), width: Math.max(1, host.brush()?.size || 8) });
+        if (!recognized) return;
+        host.cancelStroke();
+        draft = recognized;
+        gesture.snapped = true;
+        render();
+      }, 560);
+    }
+  }
+
+  function fillDialog() {
+    const tolerance = field('number', { value: fillTolerance, min: 0, max: 255, required: true });
+    const reference = field('checkbox', { checked: fillReference });
+    const gap = field('number', { value: fillGap, min: 0, max: 8, required: true });
+    const all = field('checkbox', { checked: fillAll });
+    open('Balde de preenchimento', formWith('Salvar ajustes', () => {
+      fillTolerance = Number(tolerance.value);
+      fillGap = Number(gap.value);
+      fillReference = reference.checked;
+      fillAll = all.checked;
+      host.close();
+    }, labelWith('Tolerância (0–255)', tolerance), labelWith('Fechar lacunas (0–8 px)', gap), labelWith('Usar todas as camadas visíveis', reference, true), labelWith('Preencher todos os pixels de cor semelhante', all, true)));
+  }
+
+  function clip() { return selection ? new Path2D(selectionData(selection)) : null; }
+
+  function applyClip(ctx) {
+    const path = clip();
+    if (path) ctx.clip(path, 'evenodd');
+  }
+
+  function copy() {
+    if (!selection) return;
+    const canvas = makeCanvas(host.project().width, host.project().height);
+    const ctx = canvas.getContext('2d');
+    applyClip(ctx);
+    ctx.drawImage(host.layer().canvas, 0, 0);
+    clipBoard = canvas;
+    announce('Seleção copiada para o estúdio.');
+  }
+
+  function selectionDialog() {
+    const controls = [];
+    if (selection) {
+      controls.push(button('Copiar', () => { copy(); selectionDialog(); }, 'outlined'),
+        button('Recortar', () => {
+          if (host.layer().alphaLock) { announce('Desbloqueie a transparência para recortar.'); return; }
+          copy();
+          rasterEdit((ctx) => { ctx.save(); applyClip(ctx); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); });
+          host.close();
+        }, 'outlined'), button('Inverter', () => { selection.inverted = !selection.inverted; host.close(); render(); }, 'outlined'),
+        button('Transformar pixels', transformDialog, 'outlined'),
+        button('Desmarcar', () => { selection = null; host.close(); render(); }, 'outlined'));
+    }
+    if (clipBoard) controls.push(button('Colar', () => { rasterEdit((ctx) => {
+      ctx.save();
+      if (host.layer().alphaLock) ctx.globalCompositeOperation = 'source-atop';
+      ctx.drawImage(clipBoard, 0, 0); ctx.restore();
+    }); host.close(); }, 'outlined'));
+    open('Editar seleção', actions(...controls));
+  }
+
+  function transformDialog() {
+    const definitions = [['Deslocamento X', 0, -3200, 3200], ['Deslocamento Y', 0, -3200, 3200],
+      ['Escala X (%)', 100, -400, 400], ['Escala Y (%)', 100, -400, 400], ['Rotação (°)', 0, -360, 360]];
+    const inputs = definitions.map(([label, value, min, max]) => [label, field('number', { value, min, max, required: true })]);
+    open('Transformar seleção', formWith('Aplicar transformação', () => {
+      const [x, y, sx, sy, angle] = inputs.map(([, input]) => +input.value);
+      if (!sx || !sy) { announce('A escala não pode ser zero. Use −100 para espelhar.'); return; }
+      if (host.layer().alphaLock) { announce('Desbloqueie a transparência para transformar pixels.'); return; }
+      rasterEdit((ctx) => {
+        const canvas = makeCanvas(ctx.canvas.width, ctx.canvas.height);
+        const buffer = canvas.getContext('2d');
+        applyClip(buffer);
+        buffer.drawImage(ctx.canvas, 0, 0);
+        ctx.save(); applyClip(ctx); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
+        const center = selection.inverted ? { x: canvas.width / 2, y: canvas.height / 2 } : selection.shape;
+        ctx.save();
+        ctx.translate(center.x + x, center.y + y);
+        ctx.rotate(angle * Math.PI / 180);
+        ctx.scale(sx / 100, sy / 100);
+        ctx.drawImage(canvas, -center.x, -center.y);
+        ctx.restore();
+        canvas.width = canvas.height = 1;
+      });
+      selection = null;
+      host.close(); render();
+    }, ...inputs.map(([label, input]) => labelWith(label, input))));
+  }
+
+  $('#guide-tool').onclick = guideDialog;
+  return { reset, render, mode, begin, update, end, cancel, observeStroke, stopTimer: () => clearTimeout(smartTimer),
+    clip, draft: () => draft, smartStyle: () => !draft && !placingGuide, snap, mirror,
+    hasGuide: () => Boolean(guide?.visible && guide.snap), forceSelectionsOff: () => { selection = null; render(); } };
+}

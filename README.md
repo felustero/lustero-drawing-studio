@@ -1,34 +1,42 @@
 # Lustero Drawing Studio
 
-Editor raster de desenho manual da Lustero Entertainment. A entrega inicial 0.1.0 corresponde à Etapa 1 do projeto.
+PWA da Lustero Entertainment para desenho manual. A versão 0.2.0 reformula o editor da 0.1.0. Funciona em HTTPS no [GitHub Pages](https://felustero.github.io/lustero-drawing-studio/).
 
-- Esboço, lápis, caneta, tinta, cobertura, borracha e conta-gotas. Siga o movimento do dedo com estabilização ajustável. O pincel Tinta varia de espessura com a velocidade. Em Configurações é possível estender esse comportamento aos outros pincéis de desenho e ativar o cursor deslocado.
-- Um dedo desenha. Dois dedos movimentam, ampliam e giram a tela. Solte os dois antes de voltar a desenhar. Toque na porcentagem de zoom para reenquadrar. No desktop, use a roda para ampliar e segure Espaço para arrastar.
-- Até 12 camadas por projeto. Crie, renomeie, duplique, reorganize, oculte e bloqueie camadas. A importação de PNG, JPEG e WebP insere uma referência bloqueada, com 55% de opacidade, abaixo da camada ativa.
-- Salvamento local automático, galeria, PNG com ou sem fundo e backup editável individual. Exporte um backup pela opção **Exportar → Backup editável** e restaure pela opção **Galeria → Restaurar backup**. A restauração cria uma cópia. Guarde arquivos importantes no app Arquivos.
-- Tema claro e escuro, vinheta oficial com opção de pular e suporte à preferência por movimento reduzido.
+## Desenhar
+
+- A barra lateral alterna ferramentas. No painel **Pincéis**, escolha Esboço, Contorno, Pintura, Acabamento, Favoritos ou Personalizados. A biblioteca tem 25 presets com amostras renderizadas pelo motor. A estrela favorita. **Editar pincel** ajusta a ponta, suavização, dureza, tamanho, inclinação, velocidade, opacidade, fluxo, espaçamento, granulação e dispersão. Alterações em presets de fábrica são salvas como novos pincéis. [Prancha de 25 amostras](examples/prancha-pinceis-0.2.webp)
+- Em **Cor**, toque na roda de matiz e no quadrado de saturação e luminosidade, ou use HEX, RGB e HSV. O alfa é independente da opacidade do pincel. Ajuste as cores primária e secundária, troque com as setas ou com **X**, use o conta-gotas ou pinte um gradiente entre elas. Gerencie paletas JSON e salve cores favoritas. As oito paletas iniciais incluem tons de pele, pastéis, cinema vintage e Technicolor.
+- Em **Formas**, selecione a geometria e arraste na tela. Na opção **Caneta Bézier**, toque para adicionar nós e arraste para definir a tangente. Em **Ajustar**, controle posição, dimensões, rotação, contorno, preenchimento e fechamento. Arraste as alças para redimensionar, girar ou mover nós e tangentes. Em **Objetos e nós**, toque numa forma salva para voltar a editar. **SVG vetorial** exporta os objetos das camadas visíveis.
+- Para reconhecer formas livres, habilite a correção em **Formas** ou **Configurações**. Selecione um pincel, desenhe e mantenha o dedo parado por aproximadamente meio segundo. Ajuste a geometria e toque em **Aplicar**. A correção trabalha com os pontos do gesto e permanece desligada por padrão.
+- Em **Réguas e guias**, escolha uma régua, ajuste sua posição e toque em **Concluir régua**. Ao iniciar perto da guia, o traço adere à linha ou à elipse. A guia de simetria espelha a pintura. O **Rubber Hose Drawing Lab** tem modelos originais de construção. Os guias permanecem visíveis apenas no editor.
+- **Seleção** oferece retângulo, elipse, laço, varinha mágica e seleção por cor. **Editar seleção** copia para a área de transferência interna, recorta, inverte, cola e transforma por posição, escala ou rotação. Escala negativa espelha. **Balde** pode amostrar a composição das camadas, ajustar tolerância e fechar pequenas lacunas horizontais ou verticais de até 8 px.
+- **Camadas** permite editar o nome, a opacidade, o modo de mesclagem, o bloqueio e a visibilidade. Camadas raster têm bloqueio alfa e podem ser mescladas com a camada normal imediatamente abaixo. Imagens entram como referência bloqueada. Escolha **Rasterizar objetos** se quiser converter uma camada vetorial em pixels.
+- Um dedo desenha e dois movem, ampliam ou giram. Toque no percentual de zoom para reenquadrar. Em Configurações, escolha entre interface destra e canhota. Use o botão de quatro cantos para entrar no modo de concentração. No desktop, a roda amplia e Espaço permite arrastar o papel.
 
 ## Instalar no iPhone
 
-Quando a publicação estiver ativa, abra [o estúdio no Safari](https://felustero.github.io/lustero-drawing-studio/). Toque em **Compartilhar → Adicionar à Tela de Início**, ative **Abrir como App da Web** se aparecer e toque em **Adicionar**. Abra pelo ícone enquanto estiver online para carregar os recursos. Para receber uma atualização, feche as janelas do estúdio depois que o desenho for salvo e abra o app novamente. [Manual da Apple](https://support.apple.com/pt-br/guide/iphone/iphea86e5236/ios)
+Abra [o estúdio no Safari](https://felustero.github.io/lustero-drawing-studio/). Toque em **Compartilhar → Adicionar à Tela de Início**, ative **Abrir como App da Web** se aparecer e toque em **Adicionar**. Abra pelo ícone enquanto estiver online para carregar os recursos. Para receber uma atualização, feche as janelas do estúdio depois que o desenho for salvo e abra o app novamente. [Manual da Apple](https://support.apple.com/pt-br/guide/iphone/iphea86e5236/ios)
 
-A cópia instalada pode ter armazenamento próprio. Exporte um backup no Safari para transferir um projeto se ele não aparecer na versão instalada. O armazenamento fica no dispositivo e pode ser removido pelo sistema. O histórico de desfazer não é persistido.
+Os projetos são gravados no IndexedDB neste dispositivo. A cópia instalada pode ter armazenamento próprio. Exporte um **Backup editável** e restaure pela **Galeria** para transferir um projeto. Guarde a cópia no app Arquivos. O histórico de desfazer fica na sessão aberta.
 
-## Desenvolvimento e publicação
+## Desenvolvimento
 
-Rode `python3 -m http.server 8000 --directory docs` e abra `http://localhost:8000/`. O editor não precisa de build, CDN, conta ou backend. Para rodar os testes, instale o Playwright com `npm install`, baixe Chromium com `npx playwright install chromium` e execute `npm test`. É possível usar um Chromium existente com `CHROMIUM_EXECUTABLE=/caminho/para/chromium npm test`.
+Rode `python3 -m http.server 8000 --directory docs` e abra `http://localhost:8000/`. O editor não exige build, biblioteca de produção, CDN, conta ou backend. No desenvolvimento, use `npm install`, `npx playwright install chromium` e `npm test`. Para usar um Chromium existente, execute `CHROMIUM_EXECUTABLE=/caminho/para/chromium npm test`. Defina `STUDIO_BRUSH_SHEET=/caminho/prancha.png` para salvar a prancha durante os testes.
 
-A origem de publicação do GitHub Pages pode ser a pasta `/docs` da branch `main`. O manifesto, o Service Worker e o app usam URLs relativas para funcionar no subdiretório. O Service Worker serve uma versão consistente até a última janela controlada ser fechada. Incremente `VERSION` em `docs/sw.js` ao alterar arquivos em cache. [GitHub Pages](https://docs.github.com/pt/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+A origem do GitHub Pages é `main:/docs`. Incremente a versão em `docs/sw.js` quando atualizar arquivos que fazem parte do cache. O Service Worker mantém a versão em uso até a última janela controlada ser fechada. A [0.1.0](https://github.com/felustero/lustero-drawing-studio/tree/06184b341bb3b6ec9e756ffd3ff09d0c4a583ab7) está preservada para recuperação e comparação.
 
-## Formato editável v1
+## Formato de projeto
 
-Um arquivo `.lustero` é um JSON UTF-8. Os campos de projeto são `format` (sempre `lustero-drawing-studio`), `version` (1), `id`, `name`, `updated` (milissegundos desde a época Unix), `width`, `height`, `activeId` e `layers`. A lista de camadas vai do fundo à frente. Cada item contém `id`, `name`, `visible`, `locked`, `opacity` (0–1) e `png` (URL de dados PNG em Base64, com as dimensões do projeto). No IndexedDB, `png` é um Blob. Preferências do editor ficam separadas em armazenamento local.
+Um `.lustero` é JSON UTF-8. Os campos principais são `format` (sempre `lustero-drawing-studio`), `version`, `id`, `name`, `updated` (milissegundos desde a época Unix), `width`, `height`, `activeId`, `guide` opcional e `layers`. As camadas são registradas do fundo à frente. Cada item mantém `id`, `name`, `visible`, `locked`, `opacity` (0–1) e `png` com Base64 nas dimensões do projeto. O IndexedDB da v2 guarda os bytes do PNG em ArrayBuffer. Registros v1 com Blob continuam legíveis.
 
-A tela tem entre 64 e 1.600 px por lado. O editor guarda diferenças de pixels por traço e limita o histórico a 45 ações ou aproximadamente 44 MiB. Seleções, vetores, simetria, máscaras, academia e animação ficam para as etapas seguintes. As primeiras prioridades são testar latência e memória no Safari físico e em seguida implementar curvas Bézier e seleções.
+Na versão 2, `blend` é a operação Canvas usada para mesclar, `alphaLock` indica bloqueio de transparência e `objects`, quando presente, define uma camada vetorial. Cada objeto tem `id`, `kind`, `x`, `y`, `rx`, `ry`, `angle` em radianos, `width`, `stroke`, `fill` ou `null` e `closed`. Caminhos usam nós normalizados em `nodes`, com coordenadas e tangentes relativas. As paletas usam `{ "format": "lustero-palettes", "version": 1, "palettes": [{ "name": "Minha paleta", "colors": ["#8D267A", "#F5E4C6"] }] }`.
 
-## Referências
+Projetos e backups v1 abrem como raster com as camadas originais. O editor grava v2 após novas alterações. A versão 0.1.0 só lê v1.
 
-- O filtro ajustável e a interpolação quadrática atendem ao desenho manual com baixa latência. Os Pointer Events agrupados são aproveitados quando oferecidos pelo navegador. [W3C Pointer Events](https://www.w3.org/TR/pointerevents/) · [Procreate Brush Studio](https://help.procreate.com/procreate/handbook/brushes/brush-studio-settings) · [Estabilizador do ibisPaint](https://ibispaint.com/lecture/index.jsp?no=50)
-- Perfect Freehand (MIT) foi avaliado para pincéis de contorno. A Etapa 1 usa Canvas 2D e atualiza a região afetada, com opacidade e borracha compostas em uma camada temporária. [Perfect Freehand](https://github.com/steveruizok/perfect-freehand)
-- As fontes históricas orientam as próximas guias de elasticidade, formas simples e poses. [Fleischer Studios](https://fleischerstudios.com/inkwell) · [Library of Congress](https://www.loc.gov/collections/origins-of-american-animation/articles-and-essays/notes-on-the-origins-of-american-animation-1900-1921/)
-- Os ícones e a vinheta vieram do kit oficial da Lustero Entertainment. O símbolo do cabeçalho e a arte da seção Sobre são versões redimensionadas dos originais.
+## Limites da revisão
+
+A tela tem até 1.600 px por lado e 12 camadas. A revisão inclui uma guia ativa por projeto. A aquarela usa carimbos granulados e acumulação de pigmento. O esfumador translada e mistura pixels da camada ativa. O histórico retém até 45 ações ou aproximadamente 44 MiB de diferenças.
+
+As próximas prioridades são calibrar a resposta em iPhone físico, ampliar casos de reconhecimento, desenvolver refinamento de borda da seleção e concluir grupos, máscaras e operações booleanas entre objetos. O módulo de animação fica após a validação da experiência de desenho.
+
+[Referências e decisões técnicas](RESEARCH.md)

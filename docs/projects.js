@@ -1,7 +1,12 @@
+import { refreshVector, validShape } from './geometry.js';
 import { MAX_LAYERS, MAX_SIDE, layerFor } from './engine.js';
 
 const FORMAT = 'lustero-drawing-studio';
-const VERSION = 1;
+const VERSION = 2;
+export const blendModes = {
+  'source-over': 'Normal', multiply: 'Multiplicar', screen: 'Tela', overlay: 'Sobrepor',
+  darken: 'Escurecer', lighten: 'Clarear', 'soft-light': 'Luz suave', difference: 'Diferença'
+};
 const STORE = 'projects';
 
 export function readPreference(name, fallback) {
@@ -33,7 +38,12 @@ export function databaseRequest(db, mode, operation) {
   });
 }
 
-export function saveProject(db, record, previousUpdate) {
+export async function saveProject(db, record, previousUpdate) {
+  // Some WebKit storage contexts reject Blob-backed records. Store the PNG bytes
+  // in the object store while keeping the renderer's reusable Blob cache.
+  const layers = await Promise.all(record.layers.map(async (layer) => ({
+    ...layer, png: await layer.png.arrayBuffer()
+  })));
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE, 'readwrite');
     const store = transaction.objectStore(STORE);
@@ -46,7 +56,7 @@ export function saveProject(db, record, previousUpdate) {
         transaction.abort();
         return;
       }
-      store.put(record);
+      store.put({ ...record, layers });
     };
     transaction.oncomplete = resolve;
     transaction.onabort = () => reject(failure ?? transaction.error ?? new Error('Salvamento interrompido.'));
@@ -91,14 +101,16 @@ async function layerRecord(layer) {
     layer.bitmap = pending;
     pending.catch(() => { if (layer.bitmap === pending) layer.bitmap = null; });
   }
-  const { id, name, visible, locked, opacity, bitmap } = layer;
-  return { id, name, visible, locked, opacity, png: await bitmap };
+  const { id, name, visible, locked, opacity, bitmap, blend, alphaLock } = layer;
+  const objects = layer.objects;
+  return { id, name, visible, locked, opacity, png: await bitmap,
+    ...(objects ? { objects } : {}), blend: blend ?? 'source-over', alphaLock: Boolean(alphaLock) };
 }
 
 export async function projectRecord(project) {
-  const { id, name, width, height, activeId } = project;
+  const { id, name, width, height, activeId, guide } = project;
   const updated = Date.now();
-  return { id, name, width, height, activeId, updated, format: FORMAT, version: VERSION, layers: await Promise.all(project.layers.map(layerRecord)) };
+  return { id, name, width, height, activeId, updated, guide, format: FORMAT, version: VERSION, layers: await Promise.all(project.layers.map(layerRecord)) };
 }
 
 export async function exportBackup(project) {
@@ -111,12 +123,18 @@ export async function restoreProject(record, asCopy = false) {
   const { width, height, name, layers, format, version } = record ?? {};
   const validSide = (value) => Number.isInteger(value) && value >= 64 && value <= MAX_SIDE;
   const validName = (value) => typeof value === 'string' && value.trim() && value.length <= 80;
-  if (format !== FORMAT || version !== VERSION || !validSide(width) || !validSide(height) || !validName(name)
+  if (format !== FORMAT || ![1, VERSION].includes(version) || !validSide(width) || !validSide(height) || !validName(name)
       || !Array.isArray(layers) || layers.length < 1 || layers.length > MAX_LAYERS) {
     throw new Error('Projeto inválido ou versão incompatível.');
   }
   const id = asCopy ? crypto.randomUUID() : record.id;
   const project = { id, name, width, height, updated: asCopy ? 0 : record.updated, layers: [] };
+  const guide = record.guide;
+  const guideKinds = ['ellipse', 'circle', 'line', 'curve', 'french', 'radial', 'symmetry', 'grid', 'perspective', 'perspective2', 'perspective3', 'lab'];
+  if (guide && guideKinds.includes(guide.kind) && ['x', 'y', 'rx', 'ry', 'angle'].every((key) =>
+    Number.isFinite(guide[key]) && Math.abs(guide[key]) < 9600) && guide.rx >= 8 && guide.ry >= 8) {
+    project.guide = { ...guide, opacity: Number.isFinite(guide.opacity) ? Math.max(10, Math.min(100, guide.opacity)) : 70, visible: guide.visible === true, snap: guide.snap === true };
+  }
   const ids = new Set();
   for (const item of layers) {
     if (!item || typeof item.id !== 'string' || ids.has(item.id) || !validName(item.name)
@@ -126,15 +144,22 @@ export async function restoreProject(record, asCopy = false) {
     }
     ids.add(item.id);
     const { id: layerId, name: layerName, visible, locked, opacity, png } = item;
-    if (!(png instanceof Blob) && (typeof png !== 'string' || !/^data:image\/png;base64,iVBORw0KGgo/.test(png))) {
+    if (!(png instanceof Blob) && !(png instanceof ArrayBuffer) && (typeof png !== 'string' || !/^data:image\/png;base64,iVBORw0KGgo/.test(png))) {
       throw new Error('Imagem de camada inválida.');
     }
-    const layer = layerFor(project, layerName, { id: layerId, visible, locked, opacity });
-    await loadImage(png, (image) => {
+    const objects = version === 2 ? item.objects : undefined;
+    if (objects !== undefined && (!Array.isArray(objects) || objects.length > 500 || !objects.every(validShape))) {
+      throw new Error('A camada contém objetos vetoriais incompatíveis.');
+    }
+    const blend = Object.hasOwn(blendModes, item.blend) ? item.blend : 'source-over';
+    const layer = layerFor(project, layerName, { id: layerId, visible, locked, opacity, blend, alphaLock: item.alphaLock === true, ...(objects ? { objects } : {}) });
+    const source = png instanceof ArrayBuffer ? new Blob([png], { type: 'image/png' }) : png;
+    await loadImage(source, (image) => {
       if (image.width !== width || image.height !== height) throw new Error('Dimensões de camada inválidas.');
       layer.ctx.drawImage(image, 0, 0);
     });
-    if (png instanceof Blob) layer.bitmap = Promise.resolve(png);
+    if (objects) refreshVector(layer);
+    else if (source instanceof Blob) layer.bitmap = Promise.resolve(source);
     project.layers.push(layer);
   }
   project.activeId = ids.has(record.activeId) ? record.activeId : layers.at(-1).id;
