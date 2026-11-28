@@ -14,7 +14,7 @@ const types = {
 let browser;
 let server;
 let url;
-let workerVersion = '0.5.0-alpha.1';
+let workerVersion = '0.5.0-alpha.2';
 
 before(async () => {
   server = createServer(async (request, response) => {
@@ -23,7 +23,7 @@ before(async () => {
     const file = path.slice(prefix.length) || 'index.html';
     try {
       let body = await readFile(new URL('../docs/' + file, import.meta.url));
-      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.1'", `VERSION = '${workerVersion}'`);
+      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.2'", `VERSION = '${workerVersion}'`);
       response.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-store' }).end(body);
     } catch {
       response.writeHead(404).end();
@@ -274,7 +274,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     await ready(next);
     await next.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.includes('lustero-studio-0.4.1-test') && !keys.includes('lustero-studio-0.5.0-alpha.1');
+      return keys.includes('lustero-studio-0.4.1-test') && !keys.includes('lustero-studio-0.5.0-alpha.2');
     });
     assert.equal(await opaquePixels(next), connectedArt);
     assert.deepEqual(errors, []);
@@ -981,7 +981,10 @@ test('fogo revisado forma um núcleo contínuo e mantém o fogo anterior em Lega
 test('o acervo oferece 201 funções nos quatro temas, com densidades e revisão distintas', async () => {
   const { catalog, iconAsset } = await import('../docs/design-system.js');
   const ids = Object.keys(catalog.icons);
+  const work = JSON.parse(await readFile(new URL('../design-system/work-original/manifesto.json', import.meta.url), 'utf8'));
   assert.equal(ids.length, 201);
+  assert.equal(catalog.revision, 'work-original');
+  assert.equal(work.length, 804);
   assert.equal(catalog.controls.length, 17);
   assert.equal(ids.filter((id) => catalog.icons[id].approved.includes('Classic')).length, 18);
   assert.equal(iconAsset('unknown', 'Glass', 24, 3), null);
@@ -990,6 +993,7 @@ test('o acervo oferece 201 funções nos quatro temas, com densidades e revisão
   for (const theme of catalog.themes) {
     const controlArt = await Promise.all(ids.map(async (id) => {
       const path = new URL(iconAsset(id, theme, 32, 3).png);
+      assert.ok(path.pathname.endsWith('/work-original/' + theme + '/96/' + id + '.png'));
       const png = await readFile(path);
       assert.equal(png.readUInt32BE(16), 96, path.pathname);
       assert.equal(png.readUInt32BE(20), 96, path.pathname);
@@ -998,7 +1002,11 @@ test('o acervo oferece 201 funções nos quatro temas, com densidades e revisão
       return [id, png];
     }));
     const icons = new Map(controlArt);
-    assert.ok(!icons.get('sun').equals(icons.get('theme-light')));
+    // The Work's original export uses the same artwork in both slots.
+    // The IDs and the accessible names still represent different controls.
+    assert.ok(icons.get('sun').equals(icons.get('theme-light')));
+    assert.notEqual(iconAsset('sun', theme, 32, 3).png, iconAsset('theme-light', theme, 32, 3).png);
+    assert.notEqual(catalog.icons.sun.name, catalog.icons['theme-light'].name);
   }
 });
 
@@ -1019,8 +1027,17 @@ test('quatro temas no editor, troca sem perder traços, preferência e Glass dur
       assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
       await page.waitForFunction((name) => {
         const image = document.querySelector('#brush-library-open picture img');
-        return image?.naturalWidth > 0 && image.currentSrc.includes('/' + name + '/');
+        return image?.naturalWidth === 32 && image.currentSrc.includes('/work-original/' + name + '/');
       }, theme);
+      for (const [control, icon] of [
+        ['#brush-library-open', 'brush-library'], ['#tools [data-tool="objetos"]', 'transform'],
+        ['#fit', 'center'], ['#quick-brush', 'eraser'], ['[data-pane="layers"]', 'layers']
+      ]) {
+        const image = page.locator(control + ' picture img');
+        const source = await image.getAttribute('src');
+        assert.ok(source.includes('/work-original/' + theme + '/') && source.endsWith('/' + icon + '.png'), source);
+        assert.equal(await page.locator(control + ' i[data-icon] svg').count(), 0);
+      }
       assert.equal(await opaquePixels(page), art);
       if (process.env.STUDIO_DESIGN_CAPTURES) {
         await page.screenshot({ path: join(process.env.STUDIO_DESIGN_CAPTURES, theme.toLowerCase() + '-desktop.png') });
@@ -1060,7 +1077,7 @@ test('cache de tema completo, fallback de densidade offline e prévia navegável
     await choose(page, 'Baixar tema para uso offline');
     await page.locator('.theme-offline [role=status]').getByText('Classic disponível offline', { exact: true }).waitFor({ timeout: 30000 });
     const cacheItems = await page.evaluate(async () => {
-      const cache = await caches.open('lustero-art-r1-Classic');
+      const cache = await caches.open('lustero-art-work-original-Classic');
       return (await cache.keys()).filter((request) => request.url.includes('/Classic/96/') && request.url.endsWith('.png')).length;
     });
     assert.equal(cacheItems, 201);

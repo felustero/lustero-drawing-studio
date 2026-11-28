@@ -4,9 +4,9 @@ A revisão 0.4.0 partiu de `fd4222abd5ca5d97051f2dabdfe316c354321a56`, a versão
 
 ## Candidata visual após a 0.4.0
 
-`development/visual-system-1.0` parte do commit publicado `8883c52dd63f1f19fde1a6da6008d7868a938003`. A produção permanece na revisão 0.4.0. A candidata 0.5.0-alpha.1 integra o acervo oficial r1, seleção por tema sem recarga, prévia navegável, cache por tema, avanço pontual de seleção e novos ajustes em Camadas. O marco segue sujeito a aprovação conjunta e validação física.
+`development/visual-system-1.0` parte do commit publicado `8883c52dd63f1f19fde1a6da6008d7868a938003`. A produção permanece na revisão 0.4.0. A candidata 0.5.0-alpha.2 integra os três volumes originais do Work, seleção por tema sem recarga, prévia navegável, cache por tema, avanço pontual de seleção e novos ajustes em Camadas. O marco segue sujeito a aprovação conjunta e validação física.
 
-**Ponto de retomada** A candidata está publicada em um endereço HTTPS privado, a partir de `cc04ab3d78c673127746668a2fa3b4bc275a6970`, com armazenamento por origem. Os 25 testes foram aprovados novamente. Aguarde a avaliação visual do proprietário antes de abrir o próximo marco.
+**Ponto de retomada** O endereço HTTPS privado mantém o armazenamento por origem. A alpha.2 substitui a arte consolidada r1 pelos PNGs dos volumes originais, com o refinamento separado. [Auditoria dos originais](design-system/AUDITORIA-WORK.md). Aguarde a avaliação visual do proprietário antes de abrir o próximo marco.
 
 [Homologação no Safari](https://lustero-drawing-studio-homologacao.furrypaddock64.chatgpt.site/) · [Comparação dos quatro temas](https://lustero-drawing-studio-homologacao.furrypaddock64.chatgpt.site/homologacao/index.html).
 

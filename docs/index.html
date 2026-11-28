@@ -62,7 +62,7 @@
       <div id="cursor" class="cursor" hidden></div>
       <div class="view-controls" aria-label="Visualização">
         <button id="zoom-out" class="square" aria-label="Diminuir zoom" title="Diminuir zoom"><i data-icon="minus" data-art="zoom-out"></i></button>
-        <button id="fit" title="Enquadrar tela" aria-label="Enquadrar tela"><span id="zoom-label">100%</span></button>
+        <button id="fit" title="Enquadrar tela" aria-label="Enquadrar tela"><i data-icon="center"></i><span id="zoom-label">100%</span></button>
         <button id="zoom-in" class="square" aria-label="Aumentar zoom" title="Aumentar zoom"><i data-icon="plus" data-art="zoom-in"></i></button>
         <button id="rotate" class="square" aria-label="Girar tela 15 graus" title="Girar tela 15°"><i data-icon="rotate" data-art="rotate-canvas"></i></button>
       </div>
@@ -85,7 +85,7 @@
         <input id="brush-search" class="brush-search" type="search" placeholder="Buscar pincéis" aria-label="Buscar pincéis">
         <div id="brush-list" class="brush-list"></div>
         <div class="dock-actions">
-          <button id="edit-brush" class="outlined"><i data-icon="brush-studio"></i>Editar pincel</button>
+          <button id="edit-brush" class="outlined"><i data-icon="brush-edit"></i>Editar pincel</button>
           <button id="pattern-studio" class="square" title="Pattern Studio" aria-label="Pattern Studio"><i data-icon="selection" data-art="pattern-studio"></i></button>
           <button id="brush-exchange" class="square" title="Brush Exchange" aria-label="Brush Exchange"><i data-icon="swap" data-art="exchange"></i></button>
           <button id="brush-sheet" class="square" title="Prancha de pincéis PNG" aria-label="Prancha de pincéis PNG"><i data-icon="export" data-art="brush-sheet"></i></button>
@@ -106,7 +106,7 @@
         <label class="range"><span>Alfa <output id="alpha-output"></output></span><input id="alpha" aria-label="Alfa" type="range" min="0" max="100"></label>
         <div class="library-head"><label for="palette-name">Paletas</label><select id="palette-name"></select></div>
         <div id="palette" class="palette"></div>
-        <div class="dock-actions"><button id="edit-palettes" class="outlined">Gerenciar paletas</button></div>
+        <div class="dock-actions"><button id="edit-palettes" class="outlined"><i data-icon="manage-palettes"></i>Gerenciar paletas</button></div>
         <h3>Recentes</h3><div id="color-history" class="palette"></div>
         <h3>Favoritas</h3><div id="color-favorites" class="palette"></div>
       </section>

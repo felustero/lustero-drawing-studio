@@ -106,7 +106,7 @@ export function connectDrawingTools(host) {
       note.textContent = shapeNames[draft.kind];
       controls.push(note, button('Ajustar', properties), button(target ? 'Salvar objeto' : 'Aplicar', apply, 'primary'), button('Cancelar', cancel));
     } else if (placingGuide && guide) {
-      controls.push(button('Ajustar régua', guideDialog), button('Concluir régua', () => { placingGuide = false; render(); }, 'primary'));
+      controls.push(button('Ajustar régua', guideDialog, '', 'adjust-ruler'), button('Concluir régua', () => { placingGuide = false; render(); }, 'primary', 'confirm'));
     } else if (tool === 'formas') {
       controls.push(picker('Tipo de forma', shapeNames, shapeKind, (value) => { shapeKind = value; bezier = []; render(); }));
       if (shapeKind === 'bezier') {
@@ -115,7 +115,7 @@ export function connectDrawingTools(host) {
           draft = fromPoints('bezier', bezier, style());
           bezier = [];
           render();
-        }, 'primary');
+        }, 'primary', 'bezier');
         finish.disabled = bezier.length < 2;
         controls.push(finish);
       }
@@ -138,7 +138,7 @@ export function connectDrawingTools(host) {
           liquifyStrength = Number(strength.value);
           host.close();
         }, labelWith('Raio (px)', radius), labelWith('Força (%)', strength)));
-      }), button('Objetos e nós', () => host.selectTool('objetos')));
+      }, '', 'liquify'), button('Objetos e nós', () => host.selectTool('objetos'), '', 'nodes'));
     } else if (tool === 'gradiente') {
       controls.push(picker('Tipo de gradiente', { linear: 'Linear', radial: 'Radial' }, gradientKind, (value) => { gradientKind = value; }));
     } else if (tool === 'balde') {
@@ -379,15 +379,15 @@ export function connectDrawingTools(host) {
       host.close();
       cancel();
       host.edited();
-    }, 'outlined');
-    const commands = [button('Converter em caminho', () => { draft = asPath(draft); render(); properties(); }, 'outlined')];
+    }, 'outlined', 'delete-object');
+    const commands = [button('Converter em caminho', () => { draft = asPath(draft); render(); properties(); }, 'outlined', 'to-path')];
     if (draft.kind === 'bezier' && nodeIndex >= 0) {
       commands.push(button('Nó angular', () => {
         const node = draft.nodes[nodeIndex];
         const incoming = controlFor(node, true);
         Object.assign(node, { corner: true, inU: incoming.x - node.x, inV: incoming.y - node.y });
         render(); host.close();
-      }, 'outlined'), button('Nó suave', () => {
+      }, 'outlined', 'corner-node'), button('Nó suave', () => {
         const node = draft.nodes[nodeIndex];
         const adjacent = draft.nodes[nodeIndex + 1] ?? draft.nodes[nodeIndex - 1];
         if (adjacent && Math.hypot(node.u || 0, node.v || 0) < .005) {
@@ -396,16 +396,16 @@ export function connectDrawingTools(host) {
         }
         node.corner = false;
         render(); host.close();
-      }, 'outlined'), button('Adicionar nó', () => {
+      }, 'outlined', 'smooth-node'), button('Adicionar nó', () => {
         if (draft.nodes.length >= 128) { announce('O caminho aceita até 128 nós.'); return; }
         addPathNode(draft, nodeIndex++);
         render(); host.close();
-      }, 'outlined'), button('Remover nó', () => {
+      }, 'outlined', 'node-add'), button('Remover nó', () => {
         if (draft.nodes.length <= 2) { announce('Um caminho precisa de dois nós.'); return; }
         draft.nodes.splice(nodeIndex, 1);
         nodeIndex = -1;
         render(); host.close();
-      }, 'outlined'));
+      }, 'outlined', 'node-remove'));
     }
     if (deleteObject) commands.push(deleteObject);
     const form = formWith('Aplicar ajustes', () => {
@@ -458,7 +458,7 @@ export function connectDrawingTools(host) {
     form.classList.add('compact-form');
     open('Réguas e guias', form, button(guide.visible ? 'Ocultar guia' : 'Mostrar guia', () => {
       guide.visible = !guide.visible; placingGuide = false; rememberGuide(); host.close(); render();
-    }, 'outlined'));
+    }, 'outlined', guide.visible ? 'hidden' : 'eye'));
   }
 
   function snap(point) {
@@ -770,13 +770,13 @@ export function connectDrawingTools(host) {
     if (selection) {
       controls.push(button('Adicionar à seleção', () => selectOperation('add'), 'outlined', 'select-add'),
         button('Subtrair da seleção', () => selectOperation('subtract'), 'outlined', 'select-remove'));
-      controls.push(button('Copiar', () => { copy(); selectionDialog(); }, 'outlined'),
+      controls.push(button('Copiar', () => { copy(); selectionDialog(); }, 'outlined', 'copy'),
         button('Recortar', () => {
           if (host.layer().alphaLock) { announce('Desbloqueie a transparência para recortar.'); return; }
           copy();
           rasterEdit((ctx) => { ctx.save(); applyClip(ctx); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); });
           host.close();
-        }, 'outlined'), button('Inverter', () => { selection.inverted = !selection.inverted; host.close(); render(); }, 'outlined'),
+        }, 'outlined', 'cut'), button('Inverter', () => { selection.inverted = !selection.inverted; host.close(); render(); }, 'outlined', 'invert-select'),
         button('Transformar pixels', transformDialog, 'outlined', 'transform'),
         button('Desmarcar', () => { selection = null; selectionOperation = 'replace'; polygonPoints = []; host.close(); render(); }, 'outlined', 'deselect'));
     }
@@ -784,7 +784,7 @@ export function connectDrawingTools(host) {
       ctx.save();
       if (host.layer().alphaLock) ctx.globalCompositeOperation = 'source-atop';
       ctx.drawImage(clipBoard, 0, 0); ctx.restore();
-    }); host.close(); }, 'outlined'));
+    }); host.close(); }, 'outlined', 'paste'));
     open('Editar seleção', actions(...controls));
   }
 

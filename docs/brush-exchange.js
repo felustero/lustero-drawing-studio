@@ -413,13 +413,13 @@ export function connectExchange({ $, button, actions, field, open, close, notify
       const share = button('Exportar .lustbrush', () => {
         try { download(new Blob([JSON.stringify(record(brush))], { type: 'application/json' }), fileName(brush) + '.lustbrush'); }
         catch (error) { notify(error.message); }
-      }, 'outlined');
+      }, 'outlined', 'brush-export');
       const qr = button('Gerar QR do pincel', async () => {
         try {
           const canvas = qrCanvas(await encoderLibrary(), brush);
-          open('QR do pincel', canvas, actions(button('Salvar QR PNG', async () => download(await canvasBlob(canvas), fileName(brush) + '-qr.png'), 'primary'), button('Voltar', show)));
+          open('QR do pincel', canvas, actions(button('Salvar QR PNG', async () => download(await canvasBlob(canvas), fileName(brush) + '-qr.png'), 'primary', 'save-qr'), button('Voltar', show, 'outlined', 'back')));
         } catch (error) { notify(error.message); }
-      }, 'outlined');
+      }, 'outlined', 'qr');
       options.push(qr, share);
     }
     const collection = customs();
@@ -432,7 +432,7 @@ export function connectExchange({ $, button, actions, field, open, close, notify
         ]));
         download(new Blob([zip.zipSync(files, { level: 6 })], { type: 'application/zip' }), 'lustero-colecao.zip');
       } catch (error) { notify(error.message); }
-    }, 'outlined'));
+    }, 'outlined', 'zip-export'));
     file.hidden = true;
     open('Lustero Brush Exchange', actions(...options), file);
   }

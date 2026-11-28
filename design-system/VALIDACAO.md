@@ -1,6 +1,13 @@
-# Validação da candidata 0.5.0-alpha.1
+# Validação da candidata visual
 
-## Regressão
+## Regressão da 0.5.0-alpha.2
+
+- 25 testes aprovados em 79,3 s, com zero falhas e zero ignorados. Foram usados Chromium, WebKit com viewport de iPhone e as sete imagens de referência IbisPen.
+- Os casos de regressão originais continuam executados. As verificações do acervo confirmam os 804 registros dos volumes, as densidades oficiais, os IDs distintos de Luminosidade HSV e Tema Light, os PNGs dos controles reais e a ausência de SVG substituto nesses controles.
+- A suíte passou pela atualização do Service Worker com recuperação de projeto, pelo download de tema completo e pela reabertura offline em outra densidade. A bancada visual também conferiu 28 controles em quatro temas. O cliente autenticado no Safari físico continua pendente.
+- As medições de desempenho abaixo correspondem à alpha.1. As amostras da revisão atual estão na [auditoria do Work](AUDITORIA-WORK.md).
+
+## Regressão inicial da alpha.1
 
 - Base 0.4.0: 19 testes aprovados antes das alterações.
 - Candidata: 25 testes aprovados, zero falhas e zero ignorados na execução com Chromium, WebKit e as sete imagens IbisPen. Foram preservados os 19 casos originais.
@@ -8,7 +15,7 @@
 - O cenário WebKit foi executado no Linux em viewport de iPhone, incluindo abrir e desenhar um documento, reabrir e alternar para Glass. Chromium testou viewport, DPR e gestos de toque simulados. Os testes não representam execução em aparelhos físicos.
 - Capturas reais foram geradas para 0.4.0 em desktop e iPhone emulado e para a candidata com quatro temas em desktop, Classic em iPhone e Glass em iPad, iPhone paisagem e Android. Elas foram obtidas do Canvas/editor real.
 
-## Publicação experimental para homologação
+## Publicação experimental inicial da alpha.1
 
 - Em 28/11/2026, a publicação privada no ChatGPT Sites concluiu com sucesso. O conteúdo estático é idêntico a `docs/` de `cc04ab3d78c673127746668a2fa3b4bc275a6970`, da branch `development/visual-system-1.0`. A árvore empacotada foi verificada pelo Git. A hospedagem usa a capacidade incluída do Sites, sem contratação adicional.
 - A conexão HTTPS foi validada. O navegador exibiu a entrada **Continue with ChatGPT** quando acessado sem sessão. A verificação da interface inteira foi realizada na mesma versão dos arquivos, com Chromium e WebKit emulados. O teste autenticado no Safari de um iPhone físico aguarda a homologação.

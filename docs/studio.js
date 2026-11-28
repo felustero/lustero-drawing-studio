@@ -608,7 +608,7 @@ function layerMenu() {
     copy.ctx.drawImage(layer.canvas, 0, 0);
     insertLayer(copy);
     dialog.close();
-  }, 'outlined');
+  }, 'outlined', 'layer-copy');
   duplicate.disabled = project.layers.length >= MAX_LAYERS;
 
   function move(offset) {
@@ -618,17 +618,17 @@ function layerMenu() {
     layerMenu();
   }
 
-  const raise = button('Subir', () => move(1), 'outlined');
+  const raise = button('Subir', () => move(1), 'outlined', 'layer-up');
   raise.disabled = index === project.layers.length - 1;
-  const lower = button('Descer', () => move(-1), 'outlined');
+  const lower = button('Descer', () => move(-1), 'outlined', 'layer-down');
   lower.disabled = index === 0;
   const remove = button('Excluir camada', () => {
     openDialog('Excluir camada?', paragraph(layer.name), actions(button('Excluir', () => {
       const layers = project.layers.filter((candidate) => layer !== candidate);
       changeLayerList(layers, layers[Math.max(0, index - 1)].id, 1);
       dialog.close();
-    }, 'primary'), button('Cancelar', layerMenu)));
-  }, 'outlined');
+    }, 'primary', 'layer-delete'), button('Cancelar', layerMenu, 'outlined', 'cancel')));
+  }, 'outlined', 'layer-delete');
   remove.disabled = project.layers.length === 1;
   const blend = document.createElement('select');
   for (const [value, title] of Object.entries(blendModes)) blend.append(new Option(title, value));
@@ -647,10 +647,10 @@ function layerMenu() {
         bytes: 0, undo: () => { change(objects); refreshVector(layer); }, redo: () => change(undefined)
       });
       edited(); dialog.close();
-    }, 'outlined'));
+    }, 'outlined', 'rasterize'));
   }
   const lowerLayer = project.layers[index - 1];
-  if (layer.pattern && !layer.locked) extra.push(button('Editar padrão', () => patternPanel.edit(layer), 'outlined'),
+  if (layer.pattern && !layer.locked) extra.push(button('Editar padrão', () => patternPanel.edit(layer), 'outlined', 'edit-pattern'),
     button('Rasterizar padrão', () => {
       const previous = layer.pattern;
       const image = layer.patternImage;
@@ -658,7 +658,7 @@ function layerMenu() {
       change(undefined);
       history.push({ bytes: 0, undo: () => { change(previous); refreshPattern(layer); }, redo: () => change(undefined) });
       edited(); dialog.close();
-    }, 'outlined'));
+    }, 'outlined', 'raster-pattern'));
   if (lowerLayer && !layer.pattern && !lowerLayer.pattern && !layer.objects && !lowerLayer.objects && layer.visible && lowerLayer.visible &&
       !layer.locked && !lowerLayer.locked && [layer.blend, lowerLayer.blend].every((mode) => !mode || mode === 'source-over')) {
     extra.push(button('Mesclar abaixo', () => {
@@ -672,14 +672,14 @@ function layerMenu() {
       layers.splice(index - 1, 2, merged);
       changeLayerList(layers, merged.id, 3);
       dialog.close();
-    }, 'outlined'));
+    }, 'outlined', 'merge'));
   }
   openDialog(layer.name, labelWith('Modo de mesclagem', blend), labelWith('Bloquear transparência', alphaLock, true),
-    actions(button('Renomear', () => renameDialog(layer), 'outlined'), duplicate,
+    actions(button('Renomear', () => renameDialog(layer), 'outlined', 'rename'), duplicate,
     button(layer.locked ? 'Desbloquear' : 'Bloquear', () => {
       editLayer(layer, 'locked', !layer.locked);
       dialog.close();
-    }, 'outlined'), raise, lower, ...extra, remove));
+    }, 'outlined', layer.locked ? 'unlock' : 'lock'), raise, lower, ...extra, remove));
 }
 
 async function work(task) {
@@ -770,7 +770,7 @@ function exportDialog() {
     download(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${project.width}" height="${project.height}" viewBox="0 0 ${project.width} ${project.height}">${body}</svg>`],
       { type: 'image/svg+xml' }), filename('svg'));
     dialog.close();
-  }, 'outlined');
+  }, 'outlined', 'export-svg');
   const commands = [button('PNG transparente', () => exportPng(false), 'primary', 'export-png'), button('PNG com papel', () => exportPng(true), 'outlined', 'png-paper'),
     button('Backup editável', () => work(async () => {
       download(await exportBackup(project), filename('lustero'));
@@ -904,7 +904,7 @@ function aboutDialog() {
   const logo = Object.assign(document.createElement('img'), {
     src: './assets/logo-oficial.webp', alt: 'Lustero Entertainment', className: 'about-logo', width: 160, height: 160
   });
-  openDialog('Sobre o estúdio', logo, paragraph('Lustero Drawing Studio · 0.5.0-alpha.1'),
+  openDialog('Sobre o estúdio', logo, paragraph('Lustero Drawing Studio · 0.5.0-alpha.2'),
     paragraph('Estúdio de desenho manual da Lustero Entertainment. Seus projetos ficam neste dispositivo.'));
 }
 

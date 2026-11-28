@@ -80,7 +80,7 @@ export function connectPatterns({ $, button, labelWith, field, formWith, open, c
       if (value.type === 'custom') { notify('Para uma ponta PNG, use o importador do Brush Studio.'); return; }
       const { clip, ...brushPattern } = value;
       if (makeBrush(name.value.trim() || patternNames[value.type], brushPattern)) close();
-    }, 'outlined');
+    }, 'outlined', 'brush-new');
     redraw();
     open('Pattern Studio', preview, form, actions(brush));
   }

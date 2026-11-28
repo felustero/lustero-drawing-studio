@@ -1,0 +1,1092 @@
+[
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#gallery",
+  "rotulo": "Galeria",
+  "anterior": "gallery",
+  "novo": "gallery",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#settings",
+  "rotulo": "Configurações",
+  "anterior": "settings",
+  "novo": "settings",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#export",
+  "rotulo": "Exportar",
+  "anterior": "export",
+  "novo": "export",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#rename",
+  "rotulo": "Renomear desenho",
+  "anterior": "chevron",
+  "novo": "rename",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#undo",
+  "rotulo": "Desfazer",
+  "anterior": "undo",
+  "novo": "undo",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#redo",
+  "rotulo": "Refazer",
+  "anterior": "redo",
+  "novo": "redo",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#focus-mode",
+  "rotulo": "Modo de concentração",
+  "anterior": "focus",
+  "novo": "focus",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#toggle-inspector",
+  "rotulo": "Ajustes e camadas",
+  "anterior": "panel",
+  "novo": "panel",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#guide-tool",
+  "rotulo": "Réguas e guias",
+  "anterior": "ruler",
+  "novo": "ruler",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#ink-chip",
+  "rotulo": "Abrir painel de cores",
+  "anterior": null,
+  "novo": "palette",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#zoom-out",
+  "rotulo": "Diminuir zoom",
+  "anterior": "minus",
+  "novo": "zoom-out",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#fit",
+  "rotulo": "Enquadrar tela",
+  "anterior": null,
+  "novo": "center",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#zoom-in",
+  "rotulo": "Aumentar zoom",
+  "anterior": "plus",
+  "novo": "zoom-in",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#rotate",
+  "rotulo": "Girar tela 15 graus",
+  "anterior": "rotate",
+  "novo": "rotate-canvas",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "[data-pane=\"brush\"]",
+  "rotulo": "Pincéis",
+  "anterior": "brush",
+  "novo": "brush",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "[data-pane=\"color\"]",
+  "rotulo": "Cor",
+  "anterior": "color",
+  "novo": "color",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "[data-pane=\"layers\"]",
+  "rotulo": "Camadas",
+  "anterior": "layers",
+  "novo": "layers",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#brush-favorite",
+  "rotulo": "Favoritar pincel",
+  "anterior": "star",
+  "novo": "star",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#size",
+  "rotulo": "Espessura",
+  "anterior": null,
+  "novo": "size",
+  "tipo": "range"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#opacity",
+  "rotulo": "Opacidade",
+  "anterior": null,
+  "novo": "opacity",
+  "tipo": "range"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#smoothing",
+  "rotulo": "Estabilização",
+  "anterior": null,
+  "novo": "smoothing",
+  "tipo": "range"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#brush-category",
+  "rotulo": "Categoria de pincéis",
+  "anterior": null,
+  "novo": "brush-library",
+  "tipo": "select"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#brush-search",
+  "rotulo": "Buscar pincéis",
+  "anterior": null,
+  "novo": "search",
+  "tipo": "search"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#edit-brush",
+  "rotulo": "Editar pincel",
+  "anterior": null,
+  "novo": "brush-edit",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#pattern-studio",
+  "rotulo": "Pattern Studio",
+  "anterior": "selection",
+  "novo": "pattern-studio",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#brush-exchange",
+  "rotulo": "Brush Exchange",
+  "anterior": "swap",
+  "novo": "exchange",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#brush-sheet",
+  "rotulo": "Prancha de pincéis PNG",
+  "anterior": "export",
+  "novo": "brush-sheet",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#favorite-color",
+  "rotulo": "Favoritar cor",
+  "anterior": "star",
+  "novo": "favorite-colors",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#primary-color",
+  "rotulo": "Editar cor primária",
+  "anterior": null,
+  "novo": "primary",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#swap-colors",
+  "rotulo": "Trocar cores",
+  "anterior": "swap",
+  "novo": "swap",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#secondary-color",
+  "rotulo": "Editar cor secundária",
+  "anterior": null,
+  "novo": "secondary",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#hex-color",
+  "rotulo": "Hexadecimal",
+  "anterior": null,
+  "novo": null,
+  "tipo": "text"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#color-model",
+  "rotulo": "RGBHSV",
+  "anterior": null,
+  "novo": null,
+  "tipo": "select"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#alpha",
+  "rotulo": "Alfa",
+  "anterior": null,
+  "novo": "checker",
+  "tipo": "range"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#palette-name",
+  "rotulo": "palette-name",
+  "anterior": null,
+  "novo": null,
+  "tipo": "select"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#edit-palettes",
+  "rotulo": "Gerenciar paletas",
+  "anterior": null,
+  "novo": "manage-palettes",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#add-layer",
+  "rotulo": "Adicionar camada",
+  "anterior": "plus",
+  "novo": "layer-add",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#layer-opacity",
+  "rotulo": "Opacidade da camada",
+  "anterior": null,
+  "novo": "opacity",
+  "tipo": "range"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#layer-more",
+  "rotulo": "Editar camada",
+  "anterior": "more",
+  "novo": "more",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#import-image",
+  "rotulo": "Importar imagem como camada",
+  "anterior": "image",
+  "novo": "image",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#quick-brush",
+  "rotulo": "Ajustes rápidos de pincel",
+  "anterior": "brush",
+  "novo": "brush",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#help",
+  "rotulo": "Ajuda",
+  "anterior": "help",
+  "novo": "help",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#palette-file",
+  "rotulo": "palette-file",
+  "anterior": null,
+  "novo": null,
+  "tipo": "file"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#image-file",
+  "rotulo": "image-file",
+  "anterior": null,
+  "novo": null,
+  "tipo": "file"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#backup-file",
+  "rotulo": "backup-file",
+  "anterior": null,
+  "novo": null,
+  "tipo": "file"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#close-dialog",
+  "rotulo": "Fechar",
+  "anterior": "close",
+  "novo": "close",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/index.html",
+  "seletor": "#skip-intro",
+  "rotulo": "Pular abertura",
+  "anterior": null,
+  "novo": "skip",
+  "tipo": "button"
+ },
+ {
+  "arquivo": "docs/brush-exchange.js:323",
+  "rotulo": "Importar selecionados",
+  "novo": "import",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-exchange.js:326",
+  "rotulo": "Voltar",
+  "novo": "back",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-exchange.js:364",
+  "rotulo": "Encerrar câmera",
+  "novo": "stop-scan",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-exchange.js:407",
+  "rotulo": "Importar arquivo ou imagem",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-exchange.js:407",
+  "rotulo": "Ler com a câmera",
+  "novo": "scan",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-exchange.js:409",
+  "rotulo": "Exportar .lustbrush",
+  "novo": "brush-export",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-exchange.js:413",
+  "rotulo": "Gerar QR do pincel",
+  "novo": "qr",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-exchange.js:416",
+  "rotulo": "Salvar QR PNG",
+  "novo": "save-qr",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-exchange.js:416",
+  "rotulo": "Voltar",
+  "novo": "back",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-exchange.js:423",
+  "rotulo": "Exportar pacote ZIP",
+  "novo": "zip-export",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-panel.js:317",
+  "rotulo": "Remover",
+  "novo": "minus",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-panel.js:338",
+  "rotulo": "Nome",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-panel.js:338",
+  "rotulo": "Textura da ponta",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-panel.js:338",
+  "rotulo": "Material",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-panel.js:343",
+  "rotulo": "Limpar teste",
+  "novo": "clear-test",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/brush-panel.js:343",
+  "rotulo": "Duplicar pincel",
+  "novo": "duplicate-brush",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/color-panel.js:131",
+  "rotulo": "Criar paleta",
+  "novo": "palette-new",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/color-panel.js:132",
+  "rotulo": "Importar JSON",
+  "novo": "import",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/color-panel.js:133",
+  "rotulo": "Exportar paletas",
+  "novo": "palette-export",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/color-panel.js:138",
+  "rotulo": "Editar ",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:99",
+  "rotulo": "Ajustar",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:99",
+  "rotulo": "Cancelar",
+  "novo": "cancel",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:101",
+  "rotulo": "Ajustar régua",
+  "novo": "adjust-ruler",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:101",
+  "rotulo": "Concluir régua",
+  "novo": "confirm",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:105",
+  "rotulo": "Editar caminho",
+  "novo": "nodes",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:127",
+  "rotulo": "Ajustes do balde",
+  "novo": "fill-tolerance",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:130",
+  "rotulo": "Tolerância",
+  "novo": "fill-tolerance",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:131",
+  "rotulo": "Editar seleção",
+  "novo": "edit-select",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:323",
+  "rotulo": "Seguir direção do caminho",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:323",
+  "rotulo": "Ornamento com linha dupla",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:329",
+  "rotulo": "Excluir objeto",
+  "novo": "delete-object",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:340",
+  "rotulo": "Converter em caminho",
+  "novo": "to-path",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:342",
+  "rotulo": "Nó angular",
+  "novo": "corner-node",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:347",
+  "rotulo": "Nó suave",
+  "novo": "smooth-node",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:356",
+  "rotulo": "Adicionar nó",
+  "novo": "node-add",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:360",
+  "rotulo": "Remover nó",
+  "novo": "node-remove",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:379",
+  "rotulo": "Contorno",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:379",
+  "rotulo": "Cor de preenchimento",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:380",
+  "rotulo": "Preencher",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:380",
+  "rotulo": "Caminho fechado",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:380",
+  "rotulo": "Número de lados",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:380",
+  "rotulo": "Contorno",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:413",
+  "rotulo": "Régua",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:413",
+  "rotulo": "Modelo",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:414",
+  "rotulo": "Opacidade da guia (%)",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:414",
+  "rotulo": "Exibir guia",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:414",
+  "rotulo": "Atrair traço à guia",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:637",
+  "rotulo": "Tolerância (0–255)",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:637",
+  "rotulo": "Fechar lacunas (0–8 px)",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:637",
+  "rotulo": "Usar todas as camadas visíveis",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:637",
+  "rotulo": "Preencher todos os pixels de cor semelhante",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:660",
+  "rotulo": "Copiar",
+  "novo": "copy",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:661",
+  "rotulo": "Recortar",
+  "novo": "cut",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:666",
+  "rotulo": "Inverter",
+  "novo": "invert-select",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:667",
+  "rotulo": "Transformar pixels",
+  "novo": "transform",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:668",
+  "rotulo": "Desmarcar",
+  "novo": "deselect",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js:670",
+  "rotulo": "Colar",
+  "novo": "paste",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/pattern-panel.js:63",
+  "rotulo": "Nome da camada",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/pattern-panel.js:63",
+  "rotulo": "Tipo de padrão",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/pattern-panel.js:64",
+  "rotulo": "Cor do padrão",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/pattern-panel.js:64",
+  "rotulo": "Padrão PNG",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/pattern-panel.js:65",
+  "rotulo": "Limitar à seleção",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/pattern-panel.js:78",
+  "rotulo": "Salvar como pincel",
+  "novo": "brush-new",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:556",
+  "rotulo": "Nome",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:564",
+  "rotulo": "Duplicar",
+  "novo": "duplicate",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:583",
+  "rotulo": "Subir",
+  "novo": "layer-up",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:585",
+  "rotulo": "Descer",
+  "novo": "layer-down",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:587",
+  "rotulo": "Excluir camada",
+  "novo": "layer-delete",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:588",
+  "rotulo": "Excluir",
+  "novo": "minus",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:592",
+  "rotulo": "Cancelar",
+  "novo": "cancel",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:603",
+  "rotulo": "Rasterizar objetos",
+  "novo": "rasterize",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:614",
+  "rotulo": "Editar padrão",
+  "novo": "edit-pattern",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:615",
+  "rotulo": "Rasterizar padrão",
+  "novo": "raster-pattern",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:625",
+  "rotulo": "Mesclar abaixo",
+  "novo": "merge",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:638",
+  "rotulo": "Modo de mesclagem",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:638",
+  "rotulo": "Bloquear transparência",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:639",
+  "rotulo": "Renomear",
+  "novo": "rename",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:673",
+  "rotulo": "Nome",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:673",
+  "rotulo": "Largura (px)",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:673",
+  "rotulo": "Altura (px)",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:679",
+  "rotulo": "Novo desenho",
+  "novo": "project-new",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:680",
+  "rotulo": "Restaurar backup",
+  "novo": "backup-restore",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:725",
+  "rotulo": "SVG vetorial",
+  "novo": "export-svg",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:735",
+  "rotulo": "PNG transparente",
+  "novo": "export-png",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:735",
+  "rotulo": "PNG com papel",
+  "novo": "png-paper",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:736",
+  "rotulo": "Backup editável",
+  "novo": "backup",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:758",
+  "rotulo": "Tema",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:764",
+  "rotulo": "Posição das ferramentas",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:764",
+  "rotulo": "Sobre o estúdio",
+  "novo": "help",
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:818",
+  "rotulo": "Nome da paleta",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/studio.js:818",
+  "rotulo": "Cores HEX separadas por espaço",
+  "novo": null,
+  "tipo": "controle dinâmico"
+ },
+ {
+  "arquivo": "docs/geometry.js#shapeNames.circle",
+  "rotulo": "Círculo",
+  "novo": "circle",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/geometry.js#shapeNames.oval",
+  "rotulo": "Oval",
+  "novo": "oval",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/geometry.js#shapeNames.ellipse",
+  "rotulo": "Elipse",
+  "novo": "ellipse",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/geometry.js#shapeNames.line",
+  "rotulo": "Linha reta",
+  "novo": "line",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/geometry.js#shapeNames.arc",
+  "rotulo": "Arco",
+  "novo": "arc",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/geometry.js#shapeNames.triangle",
+  "rotulo": "Triângulo",
+  "novo": "triangle",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/geometry.js#shapeNames.square",
+  "rotulo": "Quadrado",
+  "novo": "square",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/geometry.js#shapeNames.rect",
+  "rotulo": "Retângulo",
+  "novo": "rect",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/geometry.js#shapeNames.polygon",
+  "rotulo": "Polígono",
+  "novo": "polygon",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/geometry.js#shapeNames.curve",
+  "rotulo": "Curva suavizada",
+  "novo": "smooth-curve",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/geometry.js#shapeNames.bezier",
+  "rotulo": "Caneta Bézier",
+  "novo": "bezier",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js#guideNames.ellipse",
+  "rotulo": "Elíptica",
+  "novo": "ellipse-ruler",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js#guideNames.circle",
+  "rotulo": "Circular",
+  "novo": "circle-ruler",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js#guideNames.line",
+  "rotulo": "Reta",
+  "novo": "ruler",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js#guideNames.curve",
+  "rotulo": "Curva",
+  "novo": "smooth-curve",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js#guideNames.french",
+  "rotulo": "Francesa",
+  "novo": "french-ruler",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js#guideNames.radial",
+  "rotulo": "Radial",
+  "novo": "radial",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js#guideNames.symmetry",
+  "rotulo": "Simetria",
+  "novo": "symmetry",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js#guideNames.grid",
+  "rotulo": "Grade",
+  "novo": "grid",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js#guideNames.perspective",
+  "rotulo": "Perspectiva de 1 ponto",
+  "novo": "perspective",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js#guideNames.perspective2",
+  "rotulo": "Perspectiva de 2 pontos",
+  "novo": "perspective-2",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js#guideNames.perspective3",
+  "rotulo": "Perspectiva de 3 pontos",
+  "novo": "perspective-3",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js#guideNames.lab",
+  "rotulo": "Rubber Hose Drawing Lab",
+  "novo": "hose-guide",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js",
+  "rotulo": "Selecionar por cor",
+  "novo": "select-color",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js",
+  "rotulo": "Varinha mágica",
+  "novo": "wand",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js",
+  "rotulo": "Laço livre",
+  "novo": "lasso",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js",
+  "rotulo": "Radial",
+  "novo": "radial-gradient",
+  "tipo": "opção de seletor"
+ },
+ {
+  "arquivo": "docs/drawing-tools.js",
+  "rotulo": "Linear",
+  "novo": "gradient",
+  "tipo": "opção de seletor"
+ }
+]

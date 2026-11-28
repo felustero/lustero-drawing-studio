@@ -11,7 +11,7 @@ export function iconAsset(id, theme, cssSize, density = 1) {
   if (!Object.hasOwn(catalog.icons, id) || !catalog.themes.includes(theme)) return null;
   const size = catalog.sizes.find((width) => width >= cssSize * density) ?? catalog.sizes.at(-1);
   const base = new URL(`./assets/design-system/${catalog.revision}/${theme}/${size}/${id}`, import.meta.url).href;
-  return { size, png: base + '.png', webp: catalog.webp[theme]?.[size]?.includes(id) ? base + '.webp' : null };
+  return { size, png: base + '.png' };
 }
 
 function themeStorage(theme) {

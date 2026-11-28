@@ -27,7 +27,7 @@ const primaryTools = ['borracha', 'balde', 'cor', 'formas', 'selecao', 'objetos'
 export function makeToolRail({ list, button, selectTool }) {
   for (const key of primaryTools) {
     const tool = paintTools[key];
-    const element = button('', () => selectTool(key), 'tool-button', tool.icon);
+    const element = button('', () => selectTool(key), 'tool-button', key === 'objetos' ? 'transform' : tool.icon);
     element.title = `${labels[key]} · ${hints[key]} (${tool.key.toUpperCase()})`;
     element.setAttribute('aria-label', tool.label);
     element.dataset.tool = key;

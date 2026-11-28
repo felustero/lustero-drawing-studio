@@ -1,5 +1,5 @@
 // Change VERSION for every release that changes a cached file.
-const VERSION = '0.5.0-alpha.1';
+const VERSION = '0.5.0-alpha.2';
 const PREFIX = 'lustero-studio-';
 const CACHE = PREFIX + VERSION;
 const SHELL = [
@@ -12,15 +12,15 @@ const SHELL = [
   './assets/logo-oficial.webp', './assets/vinheta.mp4'
 ];
 
-const ART_REVISION = 'r1';
-const ART_PATH = /^assets\/design-system\/r1\/(Classic|Glass|Dark|Light)\/\d+\/([a-z0-9-]+)\.(png|webp)$/;
+const ART_REVISION = 'work-original';
+const ART_PATH = /^assets\/design-system\/work-original\/(Classic|Glass|Dark|Light)\/\d+\/([a-z0-9-]+)\.png$/;
 const ART_ROOT = './assets/design-system/' + ART_REVISION + '/';
 const DARK_STARTUP = [
-  'brush', 'brush-library', 'brush-sheet', 'brush-studio', 'close', 'color', 'eraser',
+  'brush', 'brush-edit', 'brush-library', 'brush-sheet', 'center', 'close', 'color', 'eraser',
   'exchange', 'eye', 'eyedropper', 'export', 'fill', 'focus', 'gallery', 'gradient', 'hand', 'help',
   'history', 'image', 'layer-add', 'layers', 'lock', 'more', 'nodes', 'panel', 'pattern-studio',
   'redo', 'rename', 'rotate-canvas', 'ruler', 'selection', 'settings', 'shape', 'star', 'sun',
-  'swap', 'tutorial', 'undo', 'zoom-in', 'zoom-out'
+  'swap', 'transform', 'tutorial', 'undo', 'zoom-in', 'zoom-out'
 ];
 
 async function artResponse(request, theme, id) {
@@ -35,7 +35,6 @@ async function artResponse(request, theme, id) {
       try { await art.put(request, response.clone()); } catch {}
       return response;
     }
-    if (response.status !== 404) return response;
   } catch {}
   return (await art.match(fallback)) ?? (await caches.match(fallback, { cacheName: CACHE })) ?? Response.error();
 }
@@ -48,7 +47,7 @@ self.addEventListener('install', (event) => {
 // Updates wait until all studio windows close so every session uses a consistent set of assets.
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(keys
-    .filter((key) => key.startsWith(PREFIX) && key !== CACHE)
+    .filter((key) => (key.startsWith(PREFIX) && key !== CACHE) || key.startsWith('lustero-art-r1-'))
     .map((key) => caches.delete(key)))).then(() => self.clients.claim()));
 });
 

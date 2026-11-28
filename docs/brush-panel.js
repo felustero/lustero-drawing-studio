@@ -309,6 +309,7 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
     $('#quick-brush span').textContent = toPaint ? 'Voltar ao pincel' : 'Ir para borracha';
     const quickIcon = $('#quick-brush i');
     quickIcon.dataset.icon = toPaint ? 'brush' : 'eraser';
+    quickIcon.dataset.art = quickIcon.dataset.icon;
     drawIcon(quickIcon);
     $('#brush-description').textContent = current ? describeBrush(current) : 'Selecione um pincel para ver a amostra e os ajustes.';
     preview.clearRect(0, 0, preview.canvas.width, preview.canvas.height);

@@ -2,11 +2,11 @@
 
 PWA da Lustero Entertainment para desenho manual. A versão 0.4.0 revisa os pincéis especiais e organiza os controles do Brush & Pattern Studio. Funciona em HTTPS no [GitHub Pages](https://felustero.github.io/lustero-drawing-studio/).
 
-## Candidata experimental 0.5.0-alpha.1
+## Candidata experimental 0.5.0-alpha.2
 
-Esta branch integra os quatro temas, mantém os desenhos e ajustes locais e acrescenta seleção composta e ajustes tonais. Use `npm run preview` para abrir o editor real em `http://localhost:3000/`. Abra **Configurações → Tema** para escolher, avaliar ou baixar uma coleção para uso offline. A produção continua na 0.4.0 enquanto a candidata aguarda avaliação.
+Esta branch usa os quatro temas dos volumes originais do Work. O editor experimental mantém os desenhos e ajustes locais, a seleção composta e os ajustes tonais. Use `npm run preview` para abrir o editor real em `http://localhost:3000/`. Abra **Configurações → Tema** para escolher, avaliar ou baixar uma coleção para uso offline. A produção continua na 0.4.0 enquanto a candidata aguarda avaliação.
 
-[Instruções da candidata e recuperação](design-system/CANDIDATA.md) · [Validação e desempenho](design-system/VALIDACAO.md)
+[Editor experimental](https://lustero-drawing-studio-homologacao.furrypaddock64.chatgpt.site/) · [Instruções da candidata e recuperação](design-system/CANDIDATA.md) · [Auditoria dos originais](design-system/AUDITORIA-WORK.md) · [Validação e desempenho](design-system/VALIDACAO.md)
 
 ## Desenhar
 
