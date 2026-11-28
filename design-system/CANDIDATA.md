@@ -4,7 +4,9 @@ Base funcional: `8883c52dd63f1f19fde1a6da6008d7868a938003` (0.4.0). Branch `deve
 
 ## Abrir e avaliar
 
-1. No checkout desta branch, rode `npm run preview` com Node.js e abra `http://localhost:3000/`. O servidor serve a PWA real de `docs/` sem build. HTTPS é necessário ao abrir de outro dispositivo para testar câmera e Service Worker. O localhost usa origem local segura.
+[Abrir o editor experimental no Safari](https://lustero-drawing-studio-homologacao.furrypaddock64.chatgpt.site/) · [Ver as quatro capturas](https://lustero-drawing-studio-homologacao.furrypaddock64.chatgpt.site/homologacao/index.html).
+
+1. No iPhone, abra o link no Safari e selecione **Continue with ChatGPT** com a conta proprietária deste projeto. O endereço HTTPS usa o Site privado de homologação, a partir dos arquivos de `docs/` do commit `cc04ab3d78c673127746668a2fa3b4bc275a6970`. Para desenvolvimento local, `npm run preview` serve os mesmos arquivos em `http://localhost:3000/`.
 2. Em **Configurações → Tema**, alterne Classic, Glass, Dark e Light enquanto há conteúdo no desenho. Verifique o papel, os pixels, as cores do documento, as camadas e o histórico.
 3. Use **Avaliar os ícones dos quatro temas** para abrir `review.html`. A prévia lista os 201 IDs por tema, com busca, tamanhos de 24/32/48/64 CSS px e estados Normal, Selecionado, Pressionado, Desabilitado e Foco.
 4. Em **Baixar tema para uso offline**, baixe os 201 PNGs de 96 px do tema selecionado. Aguarde a confirmação antes de desconectar. Após a primeira instalação do PWA, o Dark tem um subconjunto de inicialização disponível. Outros temas ainda não baixados usam os recursos já vistos no cache ou os glifos de fallback. Em alta densidade, o tema baixado pode usar a variante de 96 px na ausência de um tamanho mais fino.
@@ -43,7 +45,7 @@ Base funcional: `8883c52dd63f1f19fde1a6da6008d7868a938003` (0.4.0). Branch `deve
 
 ## Regra de recuperação
 
-Feche a prévia e reabra o endereço oficial para voltar à 0.4.0. Cada origem guarda seu próprio IndexedDB. Para transferir seu projeto, exporte o .lustero no endereço original, abra a Galeria da candidata e restaure o arquivo. Use uma cópia de avaliação. Ao atualizar a candidata, aguarde “Salvo neste dispositivo”, feche as páginas abertas da mesma origem e reabra. Nenhum comando de publicação faz parte da prévia.
+Feche a candidata e reabra o [endereço oficial](https://felustero.github.io/lustero-drawing-studio/) para voltar à 0.4.0. O navegador isola IndexedDB, preferências locais e Cache Storage por origem. Para testar um desenho existente, exporte uma cópia .lustero na origem original e importe na Galeria experimental. Ao atualizar a candidata, aguarde “Salvo neste dispositivo”, feche as páginas abertas da mesma origem e reabra.
 
 ## Roteiro físico curto para o iPhone
 

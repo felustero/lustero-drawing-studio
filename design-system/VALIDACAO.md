@@ -8,6 +8,16 @@
 - O cenário WebKit foi executado no Linux em viewport de iPhone, incluindo abrir e desenhar um documento, reabrir e alternar para Glass. Chromium testou viewport, DPR e gestos de toque simulados. Os testes não representam execução em aparelhos físicos.
 - Capturas reais foram geradas para 0.4.0 em desktop e iPhone emulado e para a candidata com quatro temas em desktop, Classic em iPhone e Glass em iPad, iPhone paisagem e Android. Elas foram obtidas do Canvas/editor real.
 
+## Publicação experimental para homologação
+
+- Em 28/11/2026, a publicação privada no ChatGPT Sites concluiu com sucesso. O conteúdo estático é idêntico a `docs/` de `cc04ab3d78c673127746668a2fa3b4bc275a6970`, da branch `development/visual-system-1.0`. A árvore empacotada foi verificada pelo Git. A hospedagem usa a capacidade incluída do Sites, sem contratação adicional.
+- A conexão HTTPS foi validada. O navegador exibiu a entrada **Continue with ChatGPT** quando acessado sem sessão. A verificação da interface inteira foi realizada na mesma versão dos arquivos, com Chromium e WebKit emulados. O teste autenticado no Safari de um iPhone físico aguarda a homologação.
+- A regressão foi reexecutada nesta entrega. Foram aprovados os 25 casos, com zero falhas e zero ignorados em 78,3 s. O código da suíte permaneceu igual.
+- `main` continua em `8883c52dd63f1f19fde1a6da6008d7868a938003` e o Service Worker do GitHub Pages ainda anuncia 0.4.0. A origem HTTPS distinta isola os dados da candidata e da versão oficial.
+- O Marco I aguarda a avaliação visual do proprietário.
+
+[Editor experimental](https://lustero-drawing-studio-homologacao.furrypaddock64.chatgpt.site/) · [Capturas Desktop dos quatro temas](https://lustero-drawing-studio-homologacao.furrypaddock64.chatgpt.site/homologacao/index.html) · [Capturas no GitHub](https://github.com/felustero/lustero-drawing-studio/tree/cc04ab3d78c673127746668a2fa3b4bc275a6970/docs/homologacao).
+
 ## Medição exploratória
 
 A bancada usou Chromium headless, iPhone 13 emulado, DPR 3, Canvas 960 × 1280, três traços de 44 movimentos de toque cada, cache inicialmente frio e servidor loopback. A coluna de rede é a soma observada do CDP para essa abertura curta e inclui overhead. Os quadros representam o tempo entre callbacks de `requestAnimationFrame` no teste de entrada, com ~153 amostras por cenário. São números da bancada, sujeitos a variação.
