@@ -7,6 +7,8 @@
 - A suíte passou pela atualização do Service Worker com recuperação de projeto, pelo download de tema completo e pela reabertura offline em outra densidade. A bancada visual também conferiu 28 controles em quatro temas. O cliente autenticado no Safari físico continua pendente.
 - As medições de desempenho abaixo correspondem à alpha.1. As amostras da revisão atual estão na [auditoria do Work](AUDITORIA-WORK.md).
 
+Em 28/11/2026, o Site privado de homologação confirmou a publicação da versão 2, empacotada a partir de `docs/` do commit `82797afc2fb15fddd3ee54020ab56ccfe5fc4e47` na branch de desenvolvimento. A conexão HTTPS foi validada e o acesso sem sessão continua protegido. A `main` permanece em `8883c52dd63f1f19fde1a6da6008d7868a938003` e o Service Worker da produção continua anunciando 0.4.0. Aguardamos a avaliação artística do Marco I. [Homologação](https://lustero-drawing-studio-homologacao.furrypaddock64.chatgpt.site/).
+
 ## Regressão inicial da alpha.1
 
 - Base 0.4.0: 19 testes aprovados antes das alterações.
