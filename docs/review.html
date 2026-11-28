@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="Dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revisão de ícones · Lustero Drawing Studio</title>
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./design-system.css">
+  <link rel="stylesheet" href="./review.css">
+</head>
+<body class="art-review">
+  <header class="review-head">
+    <a href="./" class="component-link">Voltar ao estúdio</a>
+    <h1>Ícones do Lustero</h1>
+  </header>
+  <main>
+    <div class="review-controls">
+      <label>Tema <select id="review-theme" aria-label="Tema"></select></label>
+      <label>Tamanho <select id="review-size" aria-label="Tamanho"></select></label>
+      <label>Estado <select id="review-state" aria-label="Estado">
+        <option value="normal">Normal</option><option value="active">Selecionado</option>
+        <option value="pressed">Pressionado</option><option value="disabled">Desabilitado</option>
+        <option value="focus">Foco</option>
+      </select></label>
+      <label>Buscar <input id="review-search" type="search"></label>
+    </div>
+    <p id="review-count" role="status"></p>
+    <ul id="review-list" class="review-list"></ul>
+  </main>
+  <script type="module" src="./review.js"></script>
+</body>
+</html>

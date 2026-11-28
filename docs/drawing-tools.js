@@ -1,7 +1,8 @@
+import { drawIcons } from './icons.js';
 import { decorativeMaterials, materialNames } from './materials.js';
 import { addPathNode, asPath, controlFor, distance, fromDrag, fromPoints, local, nearestOnGuide, nodesFor, pathData, recognize, refreshVector, shapeNames, svgShape, world } from './geometry.js';
 import { layerFor, makeCanvas, MAX_LAYERS } from './engine.js';
-import { flood, full, mutateRaster, pushRaster, regionPath, toneRaster } from './raster.js';
+import { combineSelection, flood, full, mutateRaster, pushRaster, regionPath, toneRaster } from './raster.js';
 
 const TAU = Math.PI * 2;
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -56,6 +57,8 @@ export function connectDrawingTools(host) {
   let shapeKind = 'ellipse';
   let gradientKind = 'linear';
   let selectionKind = 'rect';
+  let selectionOperation = 'replace';
+  let polygonPoints = [];
   let fillAll = false;
   let fillReference = false;
   let fillTolerance = 24;
@@ -88,11 +91,14 @@ export function connectDrawingTools(host) {
     guide = host.project()?.guide ? { ...host.project().guide } : null;
     placingGuide = false;
     bezier = [];
+    polygonPoints = [];
+    selectionOperation = 'replace';
     render();
   }
 
   function mode() {
     const tool = preferences.tool;
+    if (tool !== 'selecao') polygonPoints = [];
     const controls = [];
     if (draft) {
       const note = document.createElement('span');
@@ -122,7 +128,7 @@ export function connectDrawingTools(host) {
       const note = document.createElement('span');
       note.className = 'mode-note';
       note.textContent = 'Toque num objeto para editar';
-      controls.push(note, button('Liquefação', () => host.selectTool('liquify')));
+      controls.push(note, button('Liquefação', () => host.selectTool('liquify'), '', 'liquify'));
     } else if (tool === 'liquify') {
       controls.push(button('Liquefação · Ajustar', () => {
         const radius = field('range', { min: 12, max: 150, value: liquifyRadius });
@@ -136,13 +142,28 @@ export function connectDrawingTools(host) {
     } else if (tool === 'gradiente') {
       controls.push(picker('Tipo de gradiente', { linear: 'Linear', radial: 'Radial' }, gradientKind, (value) => { gradientKind = value; }));
     } else if (tool === 'balde') {
-      controls.push(button('Ajustes do balde', fillDialog));
+      controls.push(button('Ajustes do balde', fillDialog, '', 'fill-tolerance'));
     } else if (tool === 'selecao' || selection) {
-      if (tool === 'selecao') controls.push(picker('Tipo de seleção', { rect: 'Retângulo', ellipse: 'Elipse', lasso: 'Laço livre', wand: 'Varinha mágica', color: 'Selecionar por cor' }, selectionKind, (value) => { selectionKind = value; }));
-      if (selectionKind === 'wand' || selectionKind === 'color') controls.push(button('Tolerância', fillDialog));
-      if (selection || clipBoard) controls.push(button('Editar seleção', selectionDialog));
+      if (tool === 'selecao') {
+        controls.push(picker('Tipo de seleção', { rect: 'Retângulo', ellipse: 'Elipse', lasso: 'Laço livre', polygon: 'Laço poligonal', wand: 'Varinha mágica', color: 'Selecionar por cor' }, selectionKind, (value) => {
+          selectionKind = value;
+          polygonPoints = [];
+          render();
+        }));
+        if (selectionKind === 'polygon' && polygonPoints.length) {
+          const done = button('Fechar laço', closePolygon, 'primary');
+          done.disabled = polygonPoints.length < 3;
+          controls.push(done, button('Cancelar laço', () => { polygonPoints = []; render(); }));
+        } else if (selectionKind === 'wand' || selectionKind === 'color') controls.push(button('Tolerância', fillDialog));
+        if (selectionOperation !== 'replace') {
+          const label = selectionOperation === 'add' ? 'Adicionar à seleção' : 'Subtrair da seleção';
+          controls.push(Object.assign(document.createElement('span'), { className: 'mode-note', textContent: label }));
+        }
+      }
+      if (tool === 'selecao' || selection || clipBoard) controls.push(button('Editar seleção', selectionDialog, '', 'edit-select'));
     }
     bar.replaceChildren(...controls);
+    drawIcons(bar);
     bar.hidden = controls.length === 0;
   }
 
@@ -231,6 +252,12 @@ export function connectDrawingTools(host) {
     const selected = effectiveSelection();
     if (selected) {
       svg(boundary, 'path', { d: selectionData(selected), fill: '#a332901a', 'fill-rule': 'evenodd', class: 'outline' }).style.fill = '#a332901a';
+    }
+    if (polygonPoints.length && preferences.tool === 'selecao') {
+      svg(boundary, 'polyline', {
+        points: polygonPoints.map(({ x, y }) => `${x},${y}`).join(' '), fill: 'none', class: 'outline'
+      });
+      for (const point of polygonPoints) svg(boundary, 'circle', { cx: point.x, cy: point.y, r: 4 / host.scale(), class: 'handle' });
     }
     const model = draft ?? drawing?.model;
     if (model) {
@@ -508,6 +535,10 @@ export function connectDrawingTools(host) {
       return true;
     }
     if (tool === 'selecao') {
+      if (selectionKind === 'polygon') {
+        drawing = { type: 'polygon-vertex', start: point };
+        return true;
+      }
       if (selectionKind === 'wand' || selectionKind === 'color') {
         drawing = { type: 'color-selection', start: point };
         return true;
@@ -593,12 +624,19 @@ export function connectDrawingTools(host) {
     if (point) update(point);
     drawing = null;
     if (point && current.type === 'shape' && distance(point, current.start) > 4 / host.scale()) draft = current.model;
-    if (point && current.type === 'selection') selection = current.shape && (selectionKind !== 'lasso' || current.points.length > 2) ? current.shape : null;
+    if (point && current.type === 'selection' && current.shape && (selectionKind !== 'lasso' || current.points.length > 2)) {
+      applySelection(current.shape);
+    }
+    if (point && current.type === 'polygon-vertex' && distance(point, current.start) < 10 / host.scale()) {
+      if (polygonPoints.length >= 3 && distance(point, polygonPoints[0]) < 13 / host.scale()) closePolygon();
+      else if (polygonPoints.length < 128) polygonPoints.push(point);
+      else announce('Feche o laço antes de adicionar mais pontos.');
+    }
     if (point && current.type === 'color-selection') {
       try {
         const layer = host.layer();
         const path = regionPath(fillReference ? host.renderer().ctx : layer.ctx, current.start, fillTolerance, selectionKind === 'color');
-        if (path) selection = { path, inverted: false, shape: { x: current.start.x, y: current.start.y } };
+        if (path) applySelection({ path, inverted: false, shape: { x: current.start.x, y: current.start.y } });
       } catch (error) { announce(error.message); }
     }
     if (point && current.type === 'guide') rememberGuide();
@@ -693,9 +731,45 @@ export function connectDrawingTools(host) {
     announce('Seleção copiada para o estúdio.');
   }
 
+  function applySelection(value) {
+    if (selection && selectionOperation !== 'replace') {
+      const { width, height } = host.project();
+      try {
+        const path = combineSelection(width, height, selectionData(selection), selectionData(value), selectionOperation);
+        selection = path ? { path, shape: { x: width / 2, y: height / 2 } } : null;
+      } catch (error) { announce(error.message); }
+    } else selection = value;
+    selectionOperation = 'replace';
+  }
+
+  function closePolygon() {
+    if (polygonPoints.length < 3) return;
+    applySelection({ shape: fromPoints('polygon', polygonPoints, {}, true) });
+    polygonPoints = [];
+    render();
+  }
+
+  function selectAll() {
+    const { width, height } = host.project();
+    selection = { path: `M0 0H${width}V${height}H0Z`, shape: { x: width / 2, y: height / 2 } };
+    polygonPoints = [];
+    selectionOperation = 'replace';
+    render();
+  }
+
+  function selectOperation(operation) {
+    polygonPoints = [];
+    selectionOperation = operation;
+    host.close();
+    if (preferences.tool !== 'selecao') host.selectTool('selecao');
+    render();
+  }
+
   function selectionDialog() {
-    const controls = [];
+    const controls = [button('Selecionar tudo', () => { host.close(); selectAll(); }, 'outlined', 'select-all')];
     if (selection) {
+      controls.push(button('Adicionar à seleção', () => selectOperation('add'), 'outlined', 'select-add'),
+        button('Subtrair da seleção', () => selectOperation('subtract'), 'outlined', 'select-remove'));
       controls.push(button('Copiar', () => { copy(); selectionDialog(); }, 'outlined'),
         button('Recortar', () => {
           if (host.layer().alphaLock) { announce('Desbloqueie a transparência para recortar.'); return; }
@@ -703,8 +777,8 @@ export function connectDrawingTools(host) {
           rasterEdit((ctx) => { ctx.save(); applyClip(ctx); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); });
           host.close();
         }, 'outlined'), button('Inverter', () => { selection.inverted = !selection.inverted; host.close(); render(); }, 'outlined'),
-        button('Transformar pixels', transformDialog, 'outlined'),
-        button('Desmarcar', () => { selection = null; host.close(); render(); }, 'outlined'));
+        button('Transformar pixels', transformDialog, 'outlined', 'transform'),
+        button('Desmarcar', () => { selection = null; selectionOperation = 'replace'; polygonPoints = []; host.close(); render(); }, 'outlined', 'deselect'));
     }
     if (clipBoard) controls.push(button('Colar', () => { rasterEdit((ctx) => {
       ctx.save();
@@ -745,9 +819,20 @@ export function connectDrawingTools(host) {
   $('#guide-tool').onclick = guideDialog;
   function filterDialog() {
     const { canvas } = host.layer();
-    const names = { gray: 'Tons de cinza', sepia: 'Sépia', contrast: 'Contraste', invert: 'Inverter cores' };
-    const kind = picker('Filtro', names, 'gray', previewFilter);
+    const filters = {
+      gray: { label: 'Tons de cinza' }, sepia: { label: 'Sépia' },
+      contrast: { label: 'Contraste', signed: true }, invert: { label: 'Inverter cores' },
+      brightness: { label: 'Luminosidade da imagem', signed: true },
+      saturation: { label: 'Saturação da imagem', signed: true },
+      hue: { label: 'Matiz da imagem', signed: true }, temperature: { label: 'Temperatura de cor', signed: true },
+    };
+    const kind = picker('Filtro', Object.fromEntries(Object.entries(filters).map(([id, { label }]) => [id, label])), 'gray', (value) => {
+      amount.min = filters[value].signed ? '-100' : '0';
+      amount.value = filters[value].signed ? '0' : '100';
+      previewFilter();
+    });
     const amount = field('range', { min: 0, max: 100, value: 100 });
+    const displayed = document.createElement('output');
     const ratio = Math.min(1, 260 / Math.max(canvas.width, canvas.height));
     const preview = makeCanvas(Math.max(1, Math.round(canvas.width * ratio)), Math.max(1, Math.round(canvas.height * ratio)));
     preview.className = 'filter-preview';
@@ -755,6 +840,7 @@ export function connectDrawingTools(host) {
     preview.setAttribute('aria-label', 'Prévia do filtro');
     const previewCtx = preview.getContext('2d', { willReadFrequently: true });
     function previewFilter() {
+      displayed.value = kind.value === 'hue' ? Math.round(Number(amount.value) * 1.8) + '°' : amount.value + '%';
       previewCtx.clearRect(0, 0, preview.width, preview.height);
       previewCtx.drawImage(canvas, 0, 0, preview.width, preview.height);
       if (selection) {
@@ -765,13 +851,13 @@ export function connectDrawingTools(host) {
     }
     amount.oninput = previewFilter;
     open('Filtros da camada', formWith('Aplicar filtro', () => {
-      rasterEdit((ctx) => toneRaster(ctx, kind.value, Number(amount.value) / 100, clip()), undefined, names[kind.value]);
+      rasterEdit((ctx) => toneRaster(ctx, kind.value, Number(amount.value) / 100, clip()), undefined, filters[kind.value].label);
       host.close();
-    }, labelWith('Filtro', kind), labelWith('Intensidade (%)', amount), preview));
+    }, labelWith('Filtro', kind), labelWith('Intensidade do ajuste', amount), displayed, preview));
     previewFilter();
   }
 
   return { reset, render, mode, begin, update, end, cancel, observeStroke, filterDialog, stopTimer: () => clearTimeout(smartTimer),
-    clip, selectionPath: () => selectionData(selection), draft: () => draft, smartStyle: () => !draft && !placingGuide, snap, mirror,
-    hasGuide: () => Boolean(guide?.visible && guide.snap), forceSelectionsOff: () => { selection = null; render(); } };
+    clip, selectAll, selectionPath: () => selectionData(selection), draft: () => draft, smartStyle: () => !draft && !placingGuide, snap, mirror,
+    hasGuide: () => Boolean(guide?.visible && guide.snap), forceSelectionsOff: () => { selection = null; selectionOperation = 'replace'; polygonPoints = []; render(); } };
 }

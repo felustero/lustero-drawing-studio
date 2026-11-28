@@ -1,0 +1,17 @@
+body.art-review { height: auto; min-height: 100dvh; overflow: visible; background: var(--desk); }
+.art-review :is(.review-head, main) { width: min(1120px, 100% - 32px); margin: 0 auto; }
+.review-head { padding-top: 24px; }
+.review-head h1 { font: 600 clamp(1.8rem, 5vw, 3rem) Georgia, serif; margin: 12px 0; }
+.review-controls { background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 12px;
+  display: flex; gap: 8px; flex-wrap: wrap; }
+.review-controls label { flex: 1 1 125px; display: grid; gap: 4px; }
+.review-controls :is(select, input) { min-height: 44px; padding: 8px; border: 1px solid var(--edge);
+  border-radius: 6px; color: var(--ink); background: var(--surface); }
+.review-list { list-style: none; padding: 0 0 32px; display: grid; gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); }
+.review-list li { display: grid; gap: 3px; justify-items: center; text-align: center;
+  background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; padding: 8px 4px; }
+.review-list small, #review-count { color: var(--muted); }
+.review-list button { width: max-content; min-width: 44px; min-height: 44px; padding: 2px; }
+.review-list button[data-sample-state="pressed"] { transform: scale(.96); outline: 1px solid var(--accent); }
+.review-list button[data-sample-state="focus"] { outline: 3px solid var(--accent); outline-offset: 2px; }

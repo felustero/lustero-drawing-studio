@@ -9,12 +9,12 @@ import { chromium, devices } from 'playwright';
 const prefix = '/lustero-drawing-studio/';
 const types = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json',
-  '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4'
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4'
 };
 let browser;
 let server;
 let url;
-let workerVersion = '0.4.0';
+let workerVersion = '0.5.0-alpha.1';
 
 before(async () => {
   server = createServer(async (request, response) => {
@@ -23,7 +23,7 @@ before(async () => {
     const file = path.slice(prefix.length) || 'index.html';
     try {
       let body = await readFile(new URL('../docs/' + file, import.meta.url));
-      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.4.0'", `VERSION = '${workerVersion}'`);
+      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.1'", `VERSION = '${workerVersion}'`);
       response.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-store' }).end(body);
     } catch {
       response.writeHead(404).end();
@@ -274,7 +274,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     await ready(next);
     await next.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.includes('lustero-studio-0.4.1-test') && !keys.includes('lustero-studio-0.4.0');
+      return keys.includes('lustero-studio-0.4.1-test') && !keys.includes('lustero-studio-0.5.0-alpha.1');
     });
     assert.equal(await opaquePixels(next), connectedArt);
     assert.deepEqual(errors, []);
@@ -635,6 +635,11 @@ test('WebKit com viewport do iPhone reabre projetos e edita formas', { skip: !pr
     await stroke(page, [.20, .17], [.76, .22]);
     await ready(page);
     assert.ok(await opaquePixels(page) > withShape + 8000);
+    await page.getByRole('button', { name: 'Configurações', exact: true }).tap();
+    await page.getByRole('radio', { name: 'Glass', exact: true }).check();
+    await page.getByRole('button', { name: 'Fechar', exact: true }).tap();
+    await page.waitForFunction(() => document.querySelector('#brush-library-open picture[data-ready] img')?.currentSrc.includes('/Glass/'));
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'Glass');
     assert.deepEqual(errors, []);
     await context.close();
   } finally { await engine.close(); }
@@ -813,7 +818,7 @@ test('QR nativo offline exporta e importa configuração com prévia', async () 
   } finally { await context.close(); }
 });
 
-test('sete referências identificam 13 equivalentes IbisPen pela galeria', { skip: !process.env.STUDIO_IBIS_SAMPLES, timeout: 60000 }, async () => {
+test('sete referências identificam 14 equivalentes IbisPen pela galeria', { skip: !process.env.STUDIO_IBIS_SAMPLES, timeout: 60000 }, async () => {
   const { context, page, errors } = await open();
   try {
     page.setDefaultTimeout(10000);
@@ -969,6 +974,194 @@ test('fogo revisado forma um núcleo contínuo e mantém o fogo anterior em Lega
     assert.ok(strips.every(([revised]) => revised.gaps === 0 && revised.lowest >= 2), JSON.stringify(strips));
     assert.ok(strips.every(([a, b]) => a.lowest !== b.lowest || a.highest !== b.highest));
     assert.ok(strips[0][0].highest > strips[2][0].highest + 12);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('o acervo oferece 201 funções nos quatro temas, com densidades e revisão distintas', async () => {
+  const { catalog, iconAsset } = await import('../docs/design-system.js');
+  const ids = Object.keys(catalog.icons);
+  assert.equal(ids.length, 201);
+  assert.equal(catalog.controls.length, 17);
+  assert.equal(ids.filter((id) => catalog.icons[id].approved.includes('Classic')).length, 18);
+  assert.equal(iconAsset('unknown', 'Glass', 24, 3), null);
+  assert.equal(iconAsset('brush', 'Classic', 32, 2).size, 64);
+  assert.equal(iconAsset('brush', 'Dark', 64, 3).size, 192);
+  for (const theme of catalog.themes) {
+    const controlArt = await Promise.all(ids.map(async (id) => {
+      const path = new URL(iconAsset(id, theme, 32, 3).png);
+      const png = await readFile(path);
+      assert.equal(png.readUInt32BE(16), 96, path.pathname);
+      assert.equal(png.readUInt32BE(20), 96, path.pathname);
+      // PNG is RGBA or indexed with transparency, depending on its source.
+      assert.ok([3, 4, 6].includes(png[25]) || png.includes(Buffer.from('tRNS')));
+      return [id, png];
+    }));
+    const icons = new Map(controlArt);
+    assert.ok(!icons.get('sun').equals(icons.get('theme-light')));
+  }
+});
+
+test('quatro temas no editor, troca sem perder traços, preferência e Glass durante o desenho', async () => {
+  const { context, page, errors } = await open({ viewport: { width: 1366, height: 900 } });
+  try {
+    await stroke(page);
+    await ready(page);
+    const art = await opaquePixels(page);
+    assert.ok(art > 0);
+    const png = page.locator('#brush-library-open picture img');
+    const before = page.url();
+    for (const theme of ['Classic', 'Glass', 'Light', 'Dark']) {
+      await choose(page, 'Configurações');
+      await page.getByRole('radio', { name: theme, exact: true }).check();
+      await choose(page, 'Fechar');
+      assert.equal(page.url(), before);
+      assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+      await page.waitForFunction((name) => {
+        const image = document.querySelector('#brush-library-open picture img');
+        return image?.naturalWidth > 0 && image.currentSrc.includes('/' + name + '/');
+      }, theme);
+      assert.equal(await opaquePixels(page), art);
+      if (process.env.STUDIO_DESIGN_CAPTURES) {
+        await page.screenshot({ path: join(process.env.STUDIO_DESIGN_CAPTURES, theme.toLowerCase() + '-desktop.png') });
+      }
+    }
+    const bounds = await page.locator('#brush-library-open').boundingBox();
+    assert.ok(bounds.width >= 44 && bounds.height >= 44);
+    assert.ok((await png.getAttribute('src')).includes('/Dark/'));
+    await choose(page, 'Configurações');
+    await page.getByRole('radio', { name: 'Glass', exact: true }).check();
+    await choose(page, 'Fechar');
+    const paper = await page.locator('#paper').boundingBox();
+    await page.mouse.move(paper.x + paper.width * .35, paper.y + paper.height * .35);
+    await page.mouse.down();
+    await page.locator('html[data-stroking]').waitFor({ state: 'attached' });
+    assert.equal(await page.locator('.tools').evaluate((element) => getComputedStyle(element).backdropFilter), 'none');
+    assert.equal(await page.locator('#artwork').evaluate((element) => getComputedStyle(element).backdropFilter), 'none');
+    await page.mouse.up();
+    await ready(page);
+    await page.reload();
+    await ready(page);
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'Glass');
+    await choose(page, 'Configurações');
+    await page.getByRole('checkbox', { name: 'Reduzir transparência' }).check();
+    await choose(page, 'Fechar');
+    assert.equal(await page.locator('.inspector').evaluate((element) => getComputedStyle(element).backdropFilter), 'none');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('cache de tema completo, fallback de densidade offline e prévia navegável', async () => {
+  const { context, page, errors } = await open({ ...devices['iPhone 13'], defaultBrowserType: 'chromium', reducedMotion: 'reduce' });
+  try {
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await choose(page, 'Configurações');
+    await page.getByRole('radio', { name: 'Classic', exact: true }).check();
+    await choose(page, 'Baixar tema para uso offline');
+    await page.locator('.theme-offline [role=status]').getByText('Classic disponível offline', { exact: true }).waitFor({ timeout: 30000 });
+    const cacheItems = await page.evaluate(async () => {
+      const cache = await caches.open('lustero-art-r1-Classic');
+      return (await cache.keys()).filter((request) => request.url.includes('/Classic/96/') && request.url.endsWith('.png')).length;
+    });
+    assert.equal(cacheItems, 201);
+    await choose(page, 'Fechar');
+    await context.setOffline(true);
+    await page.reload();
+    await ready(page);
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'Classic');
+    await page.waitForFunction(() => document.querySelector('#brush-library-open picture[data-ready] img')?.naturalWidth > 0);
+    if (process.env.STUDIO_DESIGN_CAPTURES) {
+      await page.screenshot({ path: join(process.env.STUDIO_DESIGN_CAPTURES, 'classic-iphone.png') });
+    }
+    await page.goto(url + 'review.html?tema=Classic');
+    assert.equal(await page.locator('#review-list li').count(), 201);
+    await page.getByRole('searchbox', { name: 'Buscar' }).fill('Luminosidade');
+    assert.equal(await page.locator('#review-list li').count(), 1);
+    await page.getByLabel('Tamanho', { exact: true }).selectOption('64');
+    await page.waitForFunction(() => document.querySelector('#review-list i[data-icon="sun"] picture[data-ready] img')?.naturalWidth > 0);
+    await page.getByLabel('Estado', { exact: true }).selectOption('disabled');
+    assert.ok(await page.getByRole('button', { name: 'Luminosidade', exact: true }).isDisabled());
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('área de desenho e alvos essenciais em tablet, Android e iPhone paisagem', async () => {
+  for (const [name, viewport, density, touch] of [
+    ['ipad-retrato', { width: 820, height: 1180 }, 2, true],
+    ['ipad-paisagem', { width: 1180, height: 820 }, 2, true],
+    ['android', { width: 360, height: 800 }, 2.75, true],
+    ['iphone-paisagem', { width: 844, height: 390 }, 3, true],
+  ]) {
+    const { context, page, errors } = await open({ viewport, deviceScaleFactor: density, hasTouch: touch });
+    try {
+      await choose(page, 'Configurações');
+      await page.getByRole('radio', { name: 'Glass', exact: true }).check();
+      await choose(page, 'Fechar');
+      const size = await page.locator('#stage').boundingBox();
+      assert.ok(size.width > viewport.width * .63 && size.height > viewport.height * .55, name);
+      assert.ok((await page.locator('#brush-library-open').boundingBox()).height >= 44, name);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width, name);
+      if (process.env.STUDIO_DESIGN_CAPTURES) {
+        await page.waitForFunction(() => document.querySelector('#brush-library-open picture[data-ready] img')?.naturalWidth > 0);
+        await page.screenshot({ path: join(process.env.STUDIO_DESIGN_CAPTURES, 'glass-' + name + '.png') });
+      }
+      assert.deepEqual(errors, []);
+    } finally { await context.close(); }
+  }
+});
+
+test('laço poligonal e composição de seleção são usados por uma ferramenta real', async () => {
+  const { context, page, errors } = await open();
+  try {
+    const clickPaper = async (x, y) => {
+      const paper = await page.locator('#paper').boundingBox();
+      await page.mouse.click(paper.x + paper.width * x, paper.y + paper.height * y);
+    };
+    await choose(page, 'Seleção');
+    await page.getByLabel('Tipo de seleção', { exact: true }).selectOption('polygon');
+    for (const vertex of [[.24, .35], [.56, .31], [.41, .72]]) await clickPaper(...vertex);
+    await choose(page, 'Fechar laço');
+    await choose(page, 'Editar seleção');
+    await choose(page, 'Adicionar à seleção');
+    await page.getByLabel('Tipo de seleção', { exact: true }).selectOption('rect');
+    await stroke(page, [.36, .45], [.73, .63]);
+    await choose(page, 'Editar seleção');
+    await choose(page, 'Subtrair da seleção');
+    await stroke(page, [.45, .49], [.56, .58]);
+    await choose(page, 'Balde');
+    await clickPaper(.37, .42);
+    const alphaAt = (x, y) => page.locator('#artwork').evaluate((canvas, [x, y]) => canvas.getContext('2d')
+      .getImageData(Math.floor(x * canvas.width), Math.floor(y * canvas.height), 1, 1).data[3], [x, y]);
+    assert.equal(await alphaAt(.36, .43), 255, 'interior do laço');
+    assert.equal(await alphaAt(.40, .53), 255, 'união preserva interseção');
+    assert.equal(await alphaAt(.66, .52), 255, 'adição fora do laço');
+    assert.equal(await alphaAt(.49, .54), 0, 'furo subtraído');
+    assert.equal(await alphaAt(.75, .70), 0, 'fora da união');
+    await page.keyboard.press('Control+a');
+    await choose(page, 'Editar seleção');
+    await choose(page, 'Recortar');
+    assert.equal(await opaquePixels(page), 0);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('ajustes tonais preservam alfa e histórico; luminosidade é ajuste da imagem', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await stroke(page);
+    await ready(page);
+    const before = await sample(page, 0.5, 0.5);
+    await choose(page, 'Camadas');
+    await choose(page, 'Editar camada');
+    await choose(page, 'Filtros da camada');
+    await page.getByRole('combobox', { name: 'Filtro', exact: true }).selectOption('brightness');
+    await page.getByRole('slider', { name: 'Intensidade do ajuste', exact: true }).fill('55');
+    await choose(page, 'Aplicar filtro');
+    const lighter = await sample(page, 0.5, 0.5);
+    assert.ok(lighter[0] > before[0] + 60);
+    assert.equal(lighter[3], before[3]);
+    await choose(page, 'Desfazer');
+    assert.deepEqual(await sample(page, 0.5, 0.5), before);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

@@ -1,9 +1,9 @@
 // Change VERSION for every release that changes a cached file.
-const VERSION = '0.4.0';
+const VERSION = '0.5.0-alpha.1';
 const PREFIX = 'lustero-studio-';
 const CACHE = PREFIX + VERSION;
 const SHELL = [
-  './index.html', './studio.css', './interface-layout.css', './interface-tools.js', './studio.js', './engine.js', './projects.js',
+  './index.html', './studio.css', './design-system.css', './design-catalog.js', './design-system.js', './review.html', './review.js', './review.css', './interface-layout.css', './interface-tools.js', './studio.js', './engine.js', './projects.js',
   './materials.js', './material-revision.js', './brush-collection.js', './brush-exchange.js', './masks.js', './patterns.js', './pattern-panel.js',
   './vendor/jsqr.js', './vendor/qrcode.js', './vendor/fflate.js',
   './brushes.js', './brush-panel.js', './colors.js', './color-panel.js', './geometry.js', './drawing-tools.js', './raster.js',
@@ -12,9 +12,37 @@ const SHELL = [
   './assets/logo-oficial.webp', './assets/vinheta.mp4'
 ];
 
+const ART_REVISION = 'r1';
+const ART_PATH = /^assets\/design-system\/r1\/(Classic|Glass|Dark|Light)\/\d+\/([a-z0-9-]+)\.(png|webp)$/;
+const ART_ROOT = './assets/design-system/' + ART_REVISION + '/';
+const DARK_STARTUP = [
+  'brush', 'brush-library', 'brush-sheet', 'brush-studio', 'close', 'color', 'eraser',
+  'exchange', 'eye', 'eyedropper', 'export', 'fill', 'focus', 'gallery', 'gradient', 'hand', 'help',
+  'history', 'image', 'layer-add', 'layers', 'lock', 'more', 'nodes', 'panel', 'pattern-studio',
+  'redo', 'rename', 'rotate-canvas', 'ruler', 'selection', 'settings', 'shape', 'star', 'sun',
+  'swap', 'tutorial', 'undo', 'zoom-in', 'zoom-out'
+];
+
+async function artResponse(request, theme, id) {
+  const art = await caches.open('lustero-art-' + ART_REVISION + '-' + theme);
+  const cached = await art.match(request);
+  if (cached) return cached;
+  const fallback = new URL(ART_ROOT + theme + '/96/' + id + '.png', self.registration.scope);
+  try {
+    const response = await fetch(request);
+    if (response.ok && response.headers.get('content-type')?.startsWith('image/')) {
+      // A full cache or a denied disk write must not discard a valid response.
+      try { await art.put(request, response.clone()); } catch {}
+      return response;
+    }
+    if (response.status !== 404) return response;
+  } catch {}
+  return (await art.match(fallback)) ?? (await caches.match(fallback, { cacheName: CACHE })) ?? Response.error();
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) =>
-    cache.addAll(SHELL.map((path) => new Request(path, { cache: 'reload' })))));
+    cache.addAll([...SHELL, ...DARK_STARTUP.map((id) => ART_ROOT + 'Dark/96/' + id + '.png')].map((path) => new Request(path, { cache: 'reload' })))));
 });
 
 // Updates wait until all studio windows close so every session uses a consistent set of assets.
@@ -28,6 +56,11 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || !url.href.startsWith(self.registration.scope)) return;
+  const art = ART_PATH.exec(url.href.slice(self.registration.scope.length).split('?')[0]);
+  if (art) {
+    event.respondWith(artResponse(request, art[1], art[2]));
+    return;
+  }
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     if (request.mode === 'navigate' && (url.pathname === new URL('./', self.location).pathname ||

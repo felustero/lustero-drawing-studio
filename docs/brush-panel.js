@@ -1,3 +1,4 @@
+import { drawIcon } from './icons.js';
 import { collectionCategories, describeBrush, legacyReferencePresets, referenceColor, referencePresets } from './brush-collection.js';
 import { cleanBrush, connectExchange, studioFields } from './brush-exchange.js';
 import { materialNames } from './materials.js';
@@ -304,7 +305,11 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
       $('#' + key).disabled = !current;
       $('#' + key + '-output').value = current ? value + (key === 'size' ? ' px' : '%') : '—';
     }
-    $('#quick-brush span').textContent = current?.erase || !current ? 'Voltar ao pincel' : 'Ir para borracha';
+    const toPaint = current?.erase || !current;
+    $('#quick-brush span').textContent = toPaint ? 'Voltar ao pincel' : 'Ir para borracha';
+    const quickIcon = $('#quick-brush i');
+    quickIcon.dataset.icon = toPaint ? 'brush' : 'eraser';
+    drawIcon(quickIcon);
     $('#brush-description').textContent = current ? describeBrush(current) : 'Selecione um pincel para ver a amostra e os ajustes.';
     preview.clearRect(0, 0, preview.canvas.width, preview.canvas.height);
     if (current) trace(preview, { ...current, smoothing: values.smoothing }, preferences.color, preferences.secondary);
@@ -400,7 +405,7 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
       ...booleans.map(({ name, input }) => labelWith(name, input, true)),
       ...textureControls, ...details.map(({ label, input }) => labelWith(label, input)));
     form.classList.add('compact-form');
-    open('Brush Studio', pad.canvas, actions(button('Limpar teste', pad.clean, 'outlined'), button('Duplicar pincel', () => saveBrush(true), 'outlined')), form);
+    open('Brush Studio', pad.canvas, actions(button('Limpar teste', pad.clean, 'outlined', 'clear-test'), button('Duplicar pincel', () => saveBrush(true), 'outlined', 'duplicate-brush')), form);
   }
 
   function addPattern(label, value) {

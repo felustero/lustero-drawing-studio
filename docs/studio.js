@@ -10,6 +10,7 @@ import { connectDrawingTools } from './drawing-tools.js';
 import { distance, refreshVector, svgShape } from './geometry.js';
 import { blendModes, canvasBlob, databaseRequest, download, exportBackup, loadImage, openDatabase, projectRecord, readPreference, restoreProject, saveProject, writePreference } from './projects.js';
 import { drawIcons } from './icons.js';
+import { catalog, downloadTheme, normalizeTheme, themeIsOffline } from './design-system.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const stage = $('#stage');
@@ -19,11 +20,14 @@ const inspector = $('#inspector');
 const narrow = matchMedia('(max-width: 850px)');
 const renderer = new Renderer($('#artwork'));
 const defaultPreferences = {
-  theme: 'escuro', hand: 'direita', color: '#121014', secondary: '#f5e4c6', customPalettes: [], colorHistory: [], colorFavorites: [],
+  theme: 'Dark', solidTheme: false, economyTheme: false, precisionOffset: 27, hand: 'direita', color: '#121014', secondary: '#f5e4c6', customPalettes: [], colorHistory: [], colorFavorites: [],
   tool: 'caneta', toolBrushes: {}, brushValues: {}, customBrushes: {}, favoriteBrushes: [], rotate: true, precision: false,
   velocity: false, intro: true, smart: false, undoTouch: false, workspaceMode: 'professional', recentBrushes: []
 };
 const preferences = { ...defaultPreferences, ...readPreference('editor', {}) };
+preferences.theme = normalizeTheme(preferences.theme);
+preferences.precisionOffset = Number.isFinite(preferences.precisionOffset) ? clamp(preferences.precisionOffset, 0, 72) : 27;
+let downloadingTheme = null;
 if (!Object.hasOwn(paintTools, preferences.tool)) preferences.tool = preferences.tool === 'cobertura' ? 'tinta' : 'caneta';
 if (!Object.keys(preferences.toolBrushes).length) {
   for (const [key, tool] of Object.entries(paintTools)) {
@@ -93,7 +97,9 @@ function announce(message) {
 }
 
 function setStatus(message) {
-  $('#save-status').textContent = message;
+  const status = $('#save-status');
+  status.textContent = message;
+  status.dataset.status = message === 'Salvo neste dispositivo' ? 'saved' : (message === 'Salvando…' ? 'pending' : 'error');
 }
 
 function savePreferences() {
@@ -101,9 +107,14 @@ function savePreferences() {
 }
 
 function setTheme() {
-  document.documentElement.dataset.theme = preferences.theme;
-  setInterfaceProfile(document.documentElement, preferences.workspaceMode);
-  document.documentElement.dataset.hand = preferences.hand;
+  const root = document.documentElement;
+  root.dataset.theme = preferences.theme;
+  root.dataset.hand = preferences.hand;
+  root.toggleAttribute('data-solid', preferences.solidTheme);
+  root.toggleAttribute('data-economy', preferences.economyTheme);
+  document.querySelector('meta[name="theme-color"]').content = catalog.tokens[preferences.theme].ground;
+  setInterfaceProfile(root, preferences.workspaceMode);
+  drawIcons(document);
 }
 
 function changed() {
@@ -365,7 +376,7 @@ function clientPoint(event) {
 }
 
 function canvasPoint(point, precision = true) {
-  const offset = precision && preferences.precision && point.type === 'touch' ? 27 : 0;
+  const offset = precision && preferences.precision && point.type === 'touch' ? preferences.precisionOffset : 0;
   const center = viewCenter();
   const x = (point.x - center.x - view.x) / view.scale;
   const y = (point.y - offset - center.y - view.y) / view.scale;
@@ -387,7 +398,7 @@ function cursorAt(point) {
   const cursor = $('#cursor');
   cursor.hidden = !preferences.precision || point.type !== 'touch';
   cursor.style.left = point.x + 'px';
-  cursor.style.top = (point.y - 27) + 'px';
+  cursor.style.top = (point.y - preferences.precisionOffset) + 'px';
 }
 
 function gesture() {
@@ -405,6 +416,7 @@ function startPointer(event) {
   if (pointers.size && event.pointerType !== 'touch') return;
   const client = clientPoint(event);
   pointers.set(event.pointerId, client);
+  document.documentElement.setAttribute('data-stroking', '');
   stage.setPointerCapture(event.pointerId);
   if (pointers.size > 1) {
     drawingTools.stopTimer();
@@ -521,6 +533,7 @@ function endPointer(event) {
     if (interaction?.type === 'pinch' && interaction.tap && event.timeStamp - interaction.start < 285 && !$('#undo').disabled) undoRedo('undo');
     interaction = null;
     delete stage.dataset.panning;
+    document.documentElement.removeAttribute('data-stroking');
   }
 }
 
@@ -624,7 +637,7 @@ function layerMenu() {
   const alphaLock = field('checkbox', { checked: !!layer.alphaLock, disabled: !!layer.objects || !!layer.pattern });
   alphaLock.onchange = () => editLayer(layer, 'alphaLock', alphaLock.checked);
   const extra = [];
-  if (!layer.objects && !layer.pattern && !layer.locked && layer.visible) extra.push(button('Filtros da camada', drawingTools.filterDialog, 'outlined'));
+  if (!layer.objects && !layer.pattern && !layer.locked && layer.visible) extra.push(button('Filtros da camada', drawingTools.filterDialog, 'outlined', 'filter'));
   if (layer.objects) {
     extra.push(button('Rasterizar objetos', () => {
       const objects = layer.objects;
@@ -702,8 +715,8 @@ function newProjectDialog() {
 function openGallery() {
   return work(async () => {
     if (database) await flush();
-    const toolbar = actions(button('Novo desenho', newProjectDialog, 'primary', 'plus'),
-      button('Restaurar backup', () => $('#backup-file').click(), 'outlined'));
+    const toolbar = actions(button('Novo desenho', newProjectDialog, 'primary', 'project-new'),
+      button('Restaurar backup', () => $('#backup-file').click(), 'outlined', 'backup-restore'));
     const rows = document.createElement('div');
     rows.className = 'gallery-list';
     if (!database) {
@@ -758,11 +771,11 @@ function exportDialog() {
       { type: 'image/svg+xml' }), filename('svg'));
     dialog.close();
   }, 'outlined');
-  const commands = [button('PNG transparente', () => exportPng(false), 'primary'), button('PNG com papel', () => exportPng(true), 'outlined'),
+  const commands = [button('PNG transparente', () => exportPng(false), 'primary', 'export-png'), button('PNG com papel', () => exportPng(true), 'outlined', 'png-paper'),
     button('Backup editável', () => work(async () => {
       download(await exportBackup(project), filename('lustero'));
       dialog.close();
-    }), 'outlined')];
+    }), 'outlined', 'export-project')];
   if (vectors.length) commands.push(exportSvg);
   openDialog('Exportar desenho', actions(...commands), paragraph('O backup editável preserva camadas raster e objetos vetoriais. Restaure pela Galeria.'));
 }
@@ -786,27 +799,93 @@ function historyDialog() {
     checkpoint.name = project.name.slice(0, 60) + ' · Ponto de controle';
     await saveProject(database, checkpoint, 0);
     announce('Ponto de controle salvo na Galeria.');
-  }), 'outlined');
+  }), 'outlined', 'checkpoint');
   openDialog('Histórico', paragraph(`${history.undoStack.length} ações nesta sessão · ${history.redoStack.length} disponíveis para refazer`),
     actions(undo, redo, snapshot), list);
+}
+
+function themeSettings() {
+  const box = document.createElement('fieldset');
+  box.append(Object.assign(document.createElement('legend'), { textContent: 'Tema' }));
+  const options = document.createElement('div');
+  options.className = 'theme-options';
+  const download = button('Baixar tema para uso offline', async () => {
+    const theme = preferences.theme;
+    downloadingTheme = theme;
+    download.disabled = true;
+    try {
+      await downloadTheme(theme, (count, total) => {
+        if (preferences.theme === theme) info.textContent = `Baixando ${theme} · ${count}/${total}`;
+      });
+      announce(`Tema ${theme} disponível offline.`);
+    } catch {
+      announce('Não foi possível baixar o tema. Verifique a conexão e o espaço disponível.');
+    } finally {
+      downloadingTheme = null;
+      document.dispatchEvent(new Event('art-cache-change'));
+    }
+  }, 'outlined');
+  const info = paragraph('');
+  info.setAttribute('role', 'status');
+  async function updateOfflineStatus() {
+    const theme = preferences.theme;
+    const cached = await themeIsOffline(theme).catch(() => false);
+    if (theme !== preferences.theme) return;
+    download.disabled = cached || !!downloadingTheme;
+    info.textContent = cached ? `${theme} disponível offline` :
+      downloadingTheme ? `Baixando ${downloadingTheme}…` : `Baixe ${theme} para usar toda a coleção sem conexão.`;
+  }
+  for (const theme of catalog.themes) {
+    const label = document.createElement('label');
+    const radio = field('radio', { name: 'studio-theme', value: theme, checked: theme === preferences.theme });
+    radio.setAttribute('aria-label', theme);
+    radio.onchange = () => {
+      preferences.theme = theme;
+      savePreferences();
+      setTheme();
+      review.href = './review.html?tema=' + preferences.theme;
+      updateOfflineStatus();
+    };
+    label.append(radio, icon('theme-' + theme.toLowerCase()), document.createTextNode(theme));
+    options.append(label);
+  }
+  const row = actions(download, info);
+  row.classList.add('theme-offline');
+  for (const [key, title] of [['solidTheme', 'Reduzir transparência'], ['economyTheme', 'Economizar efeitos visuais']]) {
+    const input = field('checkbox', { checked: preferences[key] });
+    input.onchange = () => { preferences[key] = input.checked; savePreferences(); setTheme(); };
+    row.append(labelWith(title, input, true));
+  }
+  const review = Object.assign(document.createElement('a'), {
+    href: './review.html?tema=' + preferences.theme, className: 'component-link', textContent: 'Avaliar os ícones dos quatro temas',
+    target: '_blank', rel: 'noopener'
+  });
+  // Reopening the dialog while a download is running must still report completion.
+  document.addEventListener('art-cache-change', updateOfflineStatus, { once: true });
+  dialog.addEventListener('close', () => document.removeEventListener('art-cache-change', updateOfflineStatus), { once: true });
+  box.append(options, row, review);
+  updateOfflineStatus();
+  return box;
 }
 
 function settingsDialog() {
   const fields = document.createElement('fieldset');
   fields.append(Object.assign(document.createElement('legend'), { textContent: 'Desenho e navegação' }));
-  const settings = [['rotate', 'Rotação com dois dedos'], ['precision', 'Cursor 27 px acima do dedo'],
+  const settings = [['rotate', 'Rotação com dois dedos'], ['precision', 'Cursor deslocado do dedo'],
     ['undoTouch', 'Anular com toque de dois dedos'], ['velocity', 'Variar espessura em todos os pincéis'], ['smart', 'Corrigir forma ao manter o dedo pressionado'], ['intro', 'Exibir vinheta na abertura']];
   for (const [key, label] of settings) {
     const checkbox = field('checkbox', { checked: preferences[key] });
     checkbox.addEventListener('change', () => { preferences[key] = checkbox.checked; savePreferences(); brushPanel.render(); drawingTools.mode(); });
     fields.append(labelWith(label, checkbox, true));
   }
-  const theme = document.createElement('select');
-  for (const name of ['claro', 'escuro']) theme.append(new Option(name === 'claro' ? 'Claro' : 'Escuro', name));
-  theme.value = preferences.theme;
-  theme.addEventListener('change', () => { preferences.theme = theme.value; savePreferences(); setTheme(); });
-  const themeLabel = labelWith('Tema', theme);
-  themeLabel.className = 'range';
+  const offset = field('range', { value: preferences.precisionOffset, min: '0', max: '72' });
+  const distanceLabel = labelWith('Deslocamento do cursor (px)', offset);
+  const distanceOutput = Object.assign(document.createElement('output'), { value: offset.value + ' px' });
+  offset.oninput = () => {
+    preferences.precisionOffset = Number(offset.value); distanceOutput.value = offset.value + ' px'; savePreferences();
+  };
+  distanceLabel.classList.add('range');
+  fields.append(distanceLabel, distanceOutput);
   const hand = document.createElement('select');
   hand.append(new Option('Destro', 'direita'), new Option('Canhoto', 'esquerda'));
   hand.value = preferences.hand;
@@ -818,14 +897,14 @@ function settingsDialog() {
     preferences.workspaceMode = profile.value; savePreferences(); setTheme();
     if (preferences.workspaceMode === 'beginner' && preferences.tool === 'gradiente') selectTool('caneta');
   };
-  openDialog('Configurações', themeLabel, labelWith('Modo de trabalho', profile), labelWith('Posição das ferramentas', hand), fields, button('Sobre o estúdio', aboutDialog, 'outlined'));
+  openDialog('Configurações', themeSettings(), labelWith('Modo de trabalho', profile), labelWith('Posição das ferramentas', hand), fields, button('Sobre o estúdio', aboutDialog, 'outlined'));
 }
 
 function aboutDialog() {
   const logo = Object.assign(document.createElement('img'), {
     src: './assets/logo-oficial.webp', alt: 'Lustero Entertainment', className: 'about-logo', width: 160, height: 160
   });
-  openDialog('Sobre o estúdio', logo, paragraph('Lustero Drawing Studio · 0.4.0'),
+  openDialog('Sobre o estúdio', logo, paragraph('Lustero Drawing Studio · 0.5.0-alpha.1'),
     paragraph('Estúdio de desenho manual da Lustero Entertainment. Seus projetos ficam neste dispositivo.'));
 }
 
@@ -835,7 +914,7 @@ function helpDialog() {
     paragraph('No computador, use a roda para ampliar e segure Espaço para arrastar o papel.'),
     paragraph('No iPhone, abra no Safari. Toque em Compartilhar e em Adicionar à Tela de Início. Ative Abrir como App da Web se a opção aparecer e toque em Adicionar.'),
     paragraph('O Safari pode apagar dados locais. Guarde backups editáveis no app Arquivos.'), actions(
-      button('Histórico', historyDialog, 'outlined', 'more'), button('Comparar pincéis especiais', () => work(async () => {
+      button('Histórico', historyDialog, 'outlined', 'history'), button('Comparar pincéis especiais', () => work(async () => {
         download(await canvasBlob(createMaterialComparison()), 'lustero-comparacao-pinceis.png');
       }), 'outlined', 'export')));
 }
@@ -1039,6 +1118,10 @@ window.addEventListener('keydown', (event) => {
   } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
     event.preventDefault();
     if (!$('#redo').disabled) undoRedo('redo');
+  } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+    event.preventDefault();
+    selectTool('selecao');
+    drawingTools.selectAll();
   } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
     if (event.code === 'Space' && !event.target.closest('button')) { spaceHeld = true; event.preventDefault(); }
     const tool = Object.entries(paintTools).find(([, value]) => value.key === event.key.toLowerCase());
@@ -1048,7 +1131,11 @@ window.addEventListener('keydown', (event) => {
   }
 });
 window.addEventListener('keyup', (event) => { if (event.code === 'Space') spaceHeld = false; });
-window.addEventListener('blur', () => { spaceHeld = false; });
+window.addEventListener('blur', () => {
+  spaceHeld = false;
+  document.documentElement.removeAttribute('data-stroking');
+});
+window.addEventListener('resize', () => drawIcons(document));
 
 async function start() {
   const studio = $('.studio');

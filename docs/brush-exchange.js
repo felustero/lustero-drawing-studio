@@ -365,7 +365,7 @@ export function connectExchange({ $, button, actions, field, open, close, notify
     const video = document.createElement('video');
     video.className = 'brush-scan';
     video.muted = video.playsInline = true;
-    open('Ler QR com a câmera', video, button('Encerrar câmera', show, 'outlined'));
+    open('Ler QR com a câmera', video, button('Encerrar câmera', show, 'outlined', 'stop-scan'));
     try {
       const media = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' } } });
       if (cameraSession !== session) { media.getTracks().forEach((track) => track.stop()); return; }
@@ -408,7 +408,7 @@ export function connectExchange({ $, button, actions, field, open, close, notify
         else await imageImport(item);
       } catch (error) { notify(error.message); }
     };
-    const options = [button('Importar arquivo ou imagem', () => file.click(), 'primary'), button('Ler com a câmera', fromCamera, 'outlined')];
+    const options = [button('Importar arquivo ou imagem', () => file.click(), 'primary', 'brush-import'), button('Ler com a câmera', fromCamera, 'outlined', 'scan')];
     if (brush) {
       const share = button('Exportar .lustbrush', () => {
         try { download(new Blob([JSON.stringify(record(brush))], { type: 'application/json' }), fileName(brush) + '.lustbrush'); }

@@ -1,3 +1,5 @@
+import { catalog, iconAsset, normalizeTheme } from './design-system.js';
+
 const paths = {
   layers: '<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
   color: '<circle cx="12" cy="12" r="9"/><path d="m12 4 7 12H5z"/><circle cx="12" cy="12" r="1"/>',
@@ -36,9 +38,51 @@ const paths = {
   close: '<path d="m6 6 12 12M18 6 6 18"/>'
 };
 
-export function drawIcons(root) {
-  for (const node of root.querySelectorAll('i[data-icon]')) {
-    node.setAttribute('aria-hidden', 'true');
-    node.innerHTML = `<svg viewBox="0 0 24 24" focusable="false">${paths[node.dataset.icon] ?? ''}</svg>`;
+export function drawIcon(node, theme = normalizeTheme(document.documentElement.dataset.theme)) {
+  const legacy = node.dataset.icon;
+  const id = node.dataset.art || catalog.legacy[legacy] || legacy;
+  const size = Number(node.dataset.iconSize) || (node.closest('.tools, .document-actions, .mast-actions') ? 32 : 24);
+  const asset = iconAsset(id, theme, size, window.devicePixelRatio || 1);
+  const stamp = [id, legacy, size, theme, asset?.size].join(':');
+  if (node.dataset.renderedIcon === stamp) return;
+  node.dataset.renderedIcon = stamp;
+  node.setAttribute('aria-hidden', 'true');
+  node.style.setProperty('--studio-icon-size', size + 'px');
+  const fallback = paths[legacy] ?? paths[id];
+  node.innerHTML = fallback ? `<svg viewBox="0 0 24 24" focusable="false">${fallback}</svg>` : '';
+  node.removeAttribute('data-art-ready');
+  if (!asset) return;
+  const picture = document.createElement('picture');
+  const image = document.createElement('img');
+  image.width = image.height = size;
+  image.alt = '';
+  image.decoding = 'async';
+  image.loading = 'lazy';
+  image.addEventListener('load', () => {
+    if (picture.parentNode !== node) return;
+    picture.dataset.ready = '';
+    node.dataset.artReady = '';
+  });
+  if (asset.webp) {
+    const source = document.createElement('source');
+    source.type = 'image/webp';
+    source.srcset = asset.webp;
+    picture.append(source);
+    image.addEventListener('error', () => source.remove(), { once: true });
   }
+  image.src = asset.png;
+  picture.append(image);
+  node.append(picture);
+}
+
+export function drawIcons(root) {
+  for (const [id, selectors] of Object.entries(catalog.selectors)) {
+    for (const selector of selectors) {
+      for (const control of root.querySelectorAll(selector)) {
+        const node = control.querySelector(':scope > i[data-icon]');
+        if (node && !node.dataset.art) node.dataset.art = id;
+      }
+    }
+  }
+  for (const node of root.querySelectorAll('i[data-icon]')) drawIcon(node);
 }

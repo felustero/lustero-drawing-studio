@@ -24,6 +24,13 @@ export function toneRaster(ctx, effect, intensity, clip = null) {
   const pixels = ctx.getImageData(0, 0, width, height);
   const { data } = pixels;
   let altered = false;
+  const turn = intensity * Math.PI;
+  const c = Math.cos(turn), h = Math.sin(turn);
+  const hue = effect === 'hue' ? [
+    .213 + .787 * c - .213 * h, .715 - .715 * c - .715 * h, .072 - .072 * c + .928 * h,
+    .213 - .213 * c + .143 * h, .715 + .285 * c + .140 * h, .072 - .072 * c - .283 * h,
+    .213 - .213 * c - .787 * h, .715 - .715 * c + .715 * h, .072 + .928 * c + .072 * h,
+  ] : null;
   for (let i = 0; i < data.length; i += 4) {
     if (!data[i + 3]) continue;
     const r = data[i], g = data[i + 1], b = data[i + 2];
@@ -40,6 +47,23 @@ export function toneRaster(ctx, effect, intensity, clip = null) {
       data[i] = r + (255 - 2 * r) * intensity;
       data[i + 1] = g + (255 - 2 * g) * intensity;
       data[i + 2] = b + (255 - 2 * b) * intensity;
+    } else if (effect === 'brightness') {
+      const shift = intensity * 128;
+      data[i] = r + shift;
+      data[i + 1] = g + shift;
+      data[i + 2] = b + shift;
+    } else if (effect === 'saturation') {
+      data[i] = r + (r - gray) * intensity;
+      data[i + 1] = g + (g - gray) * intensity;
+      data[i + 2] = b + (b - gray) * intensity;
+    } else if (effect === 'temperature') {
+      data[i] = r + intensity * 58;
+      data[i + 1] = g + intensity * 9;
+      data[i + 2] = b - intensity * 58;
+    } else if (hue) {
+      data[i] = r * hue[0] + g * hue[1] + b * hue[2];
+      data[i + 1] = r * hue[3] + g * hue[4] + b * hue[5];
+      data[i + 2] = r * hue[6] + g * hue[7] + b * hue[8];
     } else {
       data[i] = r + (r - 128) * intensity * .75;
       data[i + 1] = g + (g - 128) * intensity * .75;
@@ -182,15 +206,34 @@ export function regionPath(sample, point, tolerance, matchAll) {
   const region = sampleRegion(sample, point, tolerance, matchAll);
   if (!region?.count) return '';
   const { width, height, visited } = region;
+  return traceSelection(width, height, (index) => visited[index] === 1);
+}
+
+/** Combine even-odd paths at document-pixel resolution, preserving true overlaps. */
+export function combineSelection(width, height, first, second, operation) {
+  const scratch = makeCanvas(width, height);
+  try {
+    const ctx = scratch.getContext('2d', { willReadFrequently: true });
+    ctx.fill(new Path2D(first), 'evenodd');
+    ctx.globalCompositeOperation = operation === 'subtract' ? 'destination-out' : 'source-over';
+    ctx.fill(new Path2D(second), 'evenodd');
+    const { data } = ctx.getImageData(0, 0, width, height);
+    return traceSelection(width, height, (index) => data[index * 4 + 3] >= 128);
+  } finally {
+    scratch.width = scratch.height = 1;
+  }
+}
+
+function traceSelection(width, height, includes) {
   let active = new Map();
   const rectangles = [];
   for (let y = 0; y < height; y++) {
     const next = new Map();
     let x = 0;
     while (x < width) {
-      if (visited[y * width + x] !== 1) { x++; continue; }
+      if (!includes(y * width + x)) { x++; continue; }
       const begin = x;
-      while (x < width && visited[y * width + x] === 1) x++;
+      while (x < width && includes(y * width + x)) x++;
       const key = begin * (width + 1) + x;
       const run = active.get(key) ?? [begin, y, x, y];
       run[3] = y + 1;
@@ -198,7 +241,7 @@ export function regionPath(sample, point, tolerance, matchAll) {
       next.set(key, run);
     }
     rectangles.push(...active.values());
-    if (rectangles.length > 18000) throw new Error('A seleção por cor é muito fragmentada. Ajuste a tolerância.');
+    if (rectangles.length + next.size > 18000) throw new Error('A seleção é muito fragmentada. Tente uma área menor ou ajuste a tolerância.');
     active = next;
   }
   rectangles.push(...active.values());

@@ -42,6 +42,4 @@ export function describeTool(tool) {
 
 export function setInterfaceProfile(top, value) {
   top.dataset.workspaceMode = value === 'beginner' ? 'beginner' : 'professional';
-  // These semantic presentation hooks preserve the existing light/dark settings.
-  top.dataset.appearance = top.dataset.theme === 'claro' ? 'light' : 'dark';
 }
