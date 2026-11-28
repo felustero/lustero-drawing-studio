@@ -2,9 +2,15 @@
 
 A revisão 0.4.0 partiu de `fd4222abd5ca5d97051f2dabdfe316c354321a56`, a versão 0.3.0 em `main:/docs`. O trabalho funcional foi desenvolvido na branch `release/materials-interface`. O catálogo dos quatro temas, os arquivos oficiais e o pacote de integração ficam no Google Drive, na pasta LUSTERO DRAWING STUDIO — DESIGN SYSTEM.
 
-## Estado funcional
+## Candidata visual após a 0.4.0
 
-- A. Revisão de 22 pincéis especiais com variantes Legacy. As sete imagens de referência foram verificadas na importação de QR. Somente 13 correspondências IbisPen identificadas foram confirmadas. A comparação dos renderizadores está em **Ajuda → Comparar pincéis especiais**.
+`development/visual-system-1.0` parte do commit publicado `8883c52dd63f1f19fde1a6da6008d7868a938003`. A produção permanece na revisão 0.4.0. A candidata 0.5.0-alpha.1 integra o acervo oficial r1, seleção por tema sem recarga, prévia navegável, cache por tema, avanço pontual de seleção e novos ajustes em Camadas. O marco segue sujeito a aprovação conjunta e validação física.
+
+[Candidata, matriz e roteiro físico](design-system/CANDIDATA.md) · [Relatório de regressão e medição](design-system/VALIDACAO.md)
+
+## Base 0.4.0
+
+- A. Revisão de 22 pincéis especiais com variantes Legacy. As sete imagens de referência foram verificadas na importação de QR. Os 14 equivalentes IbisPen das sete referências foram confirmados. A comparação dos renderizadores está em **Ajuda → Comparar pincéis especiais**.
 - B. Acesso único à biblioteca, busca, categorias, recentes, favoritos, descrições, troca com borracha e tutorial contextual. **Configurações → Modo de trabalho** alterna perfis. O modo concentração continua no cabeçalho.
 - C. Gesto opcional para anular com dois dedos, histórico da sessão e ponto de controle persistente na Galeria. A estabilização, as réguas e as formas inteligentes continuam cobertas pela suíte. Ajustes adicionais de traço devem ser medidos em iPhone físico.
 - D. Liquefação raster de empurrar com raio e força, disponível em **Objetos e nós → Liquefação**. Aceita seleções e uma etapa de anular por gesto. Refinamento de contorno de seleção, grupos e máscaras de camada ainda estão pendentes.

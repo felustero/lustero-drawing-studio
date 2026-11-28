@@ -2,6 +2,12 @@
 
 PWA da Lustero Entertainment para desenho manual. A versão 0.4.0 revisa os pincéis especiais e organiza os controles do Brush & Pattern Studio. Funciona em HTTPS no [GitHub Pages](https://felustero.github.io/lustero-drawing-studio/).
 
+## Candidata experimental 0.5.0-alpha.1
+
+Esta branch integra os quatro temas, mantém os desenhos e ajustes locais e acrescenta seleção composta e ajustes tonais. Use `npm run preview` para abrir o editor real em `http://localhost:3000/`. Abra **Configurações → Tema** para escolher, avaliar ou baixar uma coleção para uso offline. A produção continua na 0.4.0 enquanto a candidata aguarda avaliação.
+
+[Instruções da candidata e recuperação](design-system/CANDIDATA.md) · [Validação e desempenho](design-system/VALIDACAO.md)
+
 ## Desenhar
 
 - Abra **Biblioteca de pincéis** na barra lateral. Escolha uma categoria ou filtre por pesquisa, Favoritos, Recentes ou Personalizados. A biblioteca tem 125 presets, incluindo 22 variantes Legacy, com amostras renderizadas pelo motor. A estrela favorita. **Editar pincel** ajusta a ponta, suavização, dureza, tamanho, inclinação, velocidade, opacidade, fluxo, espaçamento, granulação e dispersão. Alterações em presets de fábrica são salvas como novos pincéis. [Prancha de 25 amostras](examples/prancha-pinceis-0.2.webp)
@@ -22,7 +28,7 @@ PWA da Lustero Entertainment para desenho manual. A versão 0.4.0 revisa os pinc
 - Em **Editar pincel**, desenhe na mesa de teste antes de salvar. Ajuste material, fluxo, rotação, partículas ou pigmento. Use **Ponta PNG**, **Ponta PNG alternada** e **Textura de papel PNG** para incorporar seus recursos. Pincéis de fábrica podem ser duplicados.
 - Em **Pattern Studio**, configure retículas, hachuras, pontilhismo, xadrez, papel, tecido ou uma imagem PNG repetível. Aplique em camada editável, limite a pintura à seleção ou salve um padrão procedural como pincel. Reabra os parâmetros pelo menu da camada. A seleção funciona como máscara da camada de padrão.
 - Em uma forma ou caminho, escolha **Ajustar → Contorno → Contorno decorativo**. Ajuste escala, alternância, espaçamento e orientação. O contorno continua editável e acompanha a exportação SVG.
-- Em **Brush Exchange**, escolha um arquivo, uma imagem QR ou a câmera. A prévia indica a recriação disponível para os 13 IbisPen verificados. QR nativo, `.lustbrush` e ZIP compartilham os pincéis da Lustero. [Formato aberto](BRUSH-FORMAT.md)
+- Em **Brush Exchange**, escolha um arquivo, uma imagem QR ou a câmera. A prévia indica a recriação disponível para os 14 equivalentes IbisPen verificados. QR nativo, `.lustbrush` e ZIP compartilham os pincéis da Lustero. [Formato aberto](BRUSH-FORMAT.md)
 
 As texturas e pigmentos são simulados. Em **Ajuda → Comparar pincéis especiais**, exporte amostras da revisão ao lado das versões Legacy. Presets IbisPen sem correspondência são identificados como desconhecidos. A câmera foi testada em navegador com vídeo simulado. A resposta do traço e a câmera física no iPhone precisam de ensaio no aparelho.
 
@@ -34,7 +40,7 @@ Os projetos são gravados no IndexedDB neste dispositivo. A cópia instalada pod
 
 ## Desenvolvimento
 
-Rode `python3 -m http.server 8000 --directory docs` e abra `http://localhost:8000/`. O editor não exige build, biblioteca de produção, CDN, conta ou backend. No desenvolvimento, use `npm install`, `npx playwright install chromium` e `npm test`. Para usar um Chromium existente, execute `CHROMIUM_EXECUTABLE=/caminho/para/chromium npm test`. Defina `STUDIO_BRUSH_SHEET=/caminho/prancha.png` para salvar a prancha durante os testes.
+Rode `python3 -m http.server 8000 --directory docs` e abra `http://localhost:8000/`. O editor é estático. As bibliotecas locais de QR e ZIP acompanham a PWA. O uso não exige build, CDN, conta ou backend. No desenvolvimento, use `npm install`, `npx playwright install chromium` e `npm test`. Para usar um Chromium existente, execute `CHROMIUM_EXECUTABLE=/caminho/para/chromium npm test`. Defina `STUDIO_BRUSH_SHEET=/caminho/prancha.png` para salvar a prancha durante os testes.
 
 A origem do GitHub Pages é `main:/docs`. Incremente a versão em `docs/sw.js` quando atualizar arquivos que fazem parte do cache. O Service Worker mantém a versão em uso até a última janela controlada ser fechada. A [0.1.0](https://github.com/felustero/lustero-drawing-studio/tree/06184b341bb3b6ec9e756ffd3ff09d0c4a583ab7) e a [0.2.0 aprovada](https://github.com/felustero/lustero-drawing-studio/tree/4edb9b270e957d830aab177ca5b7366e8a259c62) estão preservadas para recuperação e comparação.
 
