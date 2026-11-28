@@ -1,0 +1,10 @@
+:root { font: 16px/1.5 system-ui, sans-serif; background: #121014; color: #f5e4c6; }
+main { width: min(1240px, calc(100% - 32px)); margin: 24px auto 40px; }
+h1 { font: 600 clamp(1.65rem, 5vw, 2.5rem) Georgia, serif; margin: 20px 0 6px; }
+p { margin: 0 0 20px; }
+a { color: #ffc1ee; }
+a:focus-visible { outline: 3px solid #ffc1ee; outline-offset: 3px; }
+.capturas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; }
+figure { margin: 0; padding: 10px; background: #211c24; border: 1px solid #76556f; border-radius: 10px; }
+figcaption { margin-bottom: 6px; font-weight: 600; }
+img { display: block; width: 100%; height: auto; border-radius: 4px; }
