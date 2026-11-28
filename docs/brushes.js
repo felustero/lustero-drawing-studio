@@ -1,6 +1,6 @@
 import { maskPixels, sampleMask } from './masks.js';
 import { studioPresets } from './brush-collection.js';
-import { decorativeMaterials, makeMaterialPainter, noise } from './materials.js';
+import { decorativeMaterials, followsRibbon, makeMaterialPainter, noise } from './materials.js';
 
 const preset = (label, category, tip, size, opacity, parameters = {}) => ({
   label, category, tip, size, opacity, spacing: 16, flow: 72, hardness: 80, scatter: 0,
@@ -46,6 +46,7 @@ export const paintTools = {
   objetos: { label: 'Objetos e nós', icon: 'nodes', key: 'v' },
   gradiente: { label: 'Gradiente', icon: 'gradient', key: 'g' },
   selecao: { label: 'Seleção', icon: 'selection', key: 'm' },
+  liquify: { label: 'Liquefação', icon: 'nodes', key: 'q' },
   balde: { label: 'Balde', icon: 'fill', key: 'f' },
   cor: { label: 'Conta-gotas', icon: 'eyedropper', key: 'k' },
   mao: { label: 'Mão', icon: 'hand', key: 'h' }
@@ -126,7 +127,8 @@ export class Dabs {
     this.pickup = null;
     this.smudgeCanvas = brush.smudge ? document.createElement('canvas') : null;
     this.painter = brush.material ? makeMaterialPainter(ctx, brush, settings.color) : null;
-    this.oriented = this.painter && (decorativeMaterials.has(brush.material) || brush.material.startsWith('metal-') || brush.follows);
+    this.ribbon = followsRibbon(brush);
+    this.oriented = this.painter && (this.ribbon || decorativeMaterials.has(brush.material) || brush.material.startsWith('metal-') || brush.follows);
     this.stamp = this.painter ? null : stampFor(brush, settings.color);
     this.alternateStamp = this.painter || !brush.altTip ? null : stampFor({ ...brush, customTip: brush.altTip }, settings.color);
     this.paper = maskPixels(brush.paperTip);
@@ -174,11 +176,16 @@ export class Dabs {
     ctx.restore();
   }
 
+  step(size) {
+    const spacing = this.ribbon ? Math.min(11, this.brush.spacing * .24) : this.brush.spacing;
+    return Math.max(.52, size * spacing / 100);
+  }
+
   move(point, size, velocity = 0) {
     if (!this.previous) {
       if (!this.oriented) this.dab(point, size, 0);
       this.previous = { ...point, size };
-      this.remaining = Math.max(.52, size * this.brush.spacing / 100);
+      this.remaining = this.step(size);
       return;
     }
     const dx = point.x - this.previous.x;
@@ -192,7 +199,7 @@ export class Dabs {
       const fraction = traveled / distance;
       const diameter = this.previous.size + (size - this.previous.size) * fraction;
       this.dab({ x: this.previous.x + dx * fraction, y: this.previous.y + dy * fraction }, diameter, angle, this.traveled + traveled, velocity);
-      traveled += Math.max(.52, diameter * this.brush.spacing / 100);
+      traveled += this.step(diameter);
     }
     this.traveled += distance;
     this.angle = angle;
@@ -202,8 +209,8 @@ export class Dabs {
 
   finish() {
     if (!this.painter || !this.previous) return;
-    const isMetal = this.brush.material.startsWith('metal-');
-    if (this.index === 0 || isMetal && this.traveled > .02) {
+    const endpoint = this.ribbon || this.brush.material.startsWith('metal-');
+    if (this.index === 0 || endpoint && this.traveled > .02) {
       this.dab(this.previous, this.previous.size, this.angle ?? 0, this.traveled);
     }
     this.painter.finish();

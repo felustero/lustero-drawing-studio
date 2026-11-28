@@ -1,10 +1,10 @@
 # Lustero Drawing Studio
 
-PWA da Lustero Entertainment para desenho manual. A versão 0.3.0 expande o editor aprovado com o Brush & Pattern Studio. Funciona em HTTPS no [GitHub Pages](https://felustero.github.io/lustero-drawing-studio/).
+PWA da Lustero Entertainment para desenho manual. A versão 0.4.0 revisa os pincéis especiais e organiza os controles do Brush & Pattern Studio. Funciona em HTTPS no [GitHub Pages](https://felustero.github.io/lustero-drawing-studio/).
 
 ## Desenhar
 
-- A barra lateral alterna ferramentas. No painel **Pincéis**, escolha Esboço, Contorno, Pintura, Acabamento, Favoritos ou Personalizados. A biblioteca tem 103 presets com amostras renderizadas pelo motor. A estrela favorita. **Editar pincel** ajusta a ponta, suavização, dureza, tamanho, inclinação, velocidade, opacidade, fluxo, espaçamento, granulação e dispersão. Alterações em presets de fábrica são salvas como novos pincéis. [Prancha de 25 amostras](examples/prancha-pinceis-0.2.webp)
+- Abra **Biblioteca de pincéis** na barra lateral. Escolha uma categoria ou filtre por pesquisa, Favoritos, Recentes ou Personalizados. A biblioteca tem 125 presets, incluindo 22 variantes Legacy, com amostras renderizadas pelo motor. A estrela favorita. **Editar pincel** ajusta a ponta, suavização, dureza, tamanho, inclinação, velocidade, opacidade, fluxo, espaçamento, granulação e dispersão. Alterações em presets de fábrica são salvas como novos pincéis. [Prancha de 25 amostras](examples/prancha-pinceis-0.2.webp)
 - Em **Cor**, toque na roda de matiz e no quadrado de saturação e luminosidade, ou use HEX, RGB e HSV. O alfa é independente da opacidade do pincel. Ajuste as cores primária e secundária, troque com as setas ou com **X**, use o conta-gotas ou pinte um gradiente entre elas. Gerencie paletas JSON e salve cores favoritas. As oito paletas iniciais incluem tons de pele, pastéis, cinema vintage e Technicolor.
 - Em **Formas**, selecione a geometria e arraste na tela. Na opção **Caneta Bézier**, toque para adicionar nós e arraste para definir a tangente. Em **Ajustar**, controle posição, dimensões, rotação, contorno, preenchimento e fechamento. Arraste as alças para redimensionar, girar ou mover nós e tangentes. Em **Objetos e nós**, toque numa forma salva para voltar a editar. **SVG vetorial** exporta os objetos das camadas visíveis.
 - Para reconhecer formas livres, habilite a correção em **Formas** ou **Configurações**. Selecione um pincel, desenhe e mantenha o dedo parado por aproximadamente meio segundo. Ajuste a geometria e toque em **Aplicar**. A correção trabalha com os pontos do gesto e permanece desligada por padrão.
@@ -13,21 +13,24 @@ PWA da Lustero Entertainment para desenho manual. A versão 0.3.0 expande o edit
 - **Camadas** permite editar o nome, a opacidade, o modo de mesclagem, o bloqueio e a visibilidade. Camadas raster têm bloqueio alfa e podem ser mescladas com a camada normal imediatamente abaixo. Imagens entram como referência bloqueada. Escolha **Rasterizar objetos** se quiser converter uma camada vetorial em pixels.
 - Um dedo desenha e dois movem, ampliam ou giram. Toque no percentual de zoom para reenquadrar. Em Configurações, escolha entre interface destra e canhota. Use o botão de quatro cantos para entrar no modo de concentração. No desktop, a roda amplia e Espaço permite arrastar o papel.
 
+- Nas configurações, ative **Anular com toque de dois dedos**. Um toque breve parado anula a última edição. Pinça e rotação continuam disponíveis. O perfil iniciante reduz os controles expostos.
+- Em **Objetos e nós → Liquefação**, arraste para empurrar pixels. O raio e a força podem ser ajustados e a deformação respeita a seleção ativa. Em **Editar camada → Filtros da camada**, escolha cinza, sépia, contraste ou inversão e veja a prévia. Use **Referência flutuante** no painel **Camadas** para consultar uma imagem sem incorporá-la à arte.
+
 ## Brush & Pattern Studio
 
-- Abra **Pincéis**, pesquise por nome ou filtre por categoria. As novas famílias incluem estrelas, metal, aquarela, fogo, spray, texturas orgânicas, materiais, padrões e Rubber Hose 1930. O botão de exportar ao lado de **Editar pincel** gera a prancha pelo motor de desenho. [Prancha das referências](examples/prancha-referencias-0.3.webp) · [Catálogo completo](examples/catalogo-pinceis-0.3.webp)
+- Abra **Biblioteca de pincéis**, pesquise por nome ou filtre por categoria. As novas famílias incluem estrelas, metal, aquarela, fogo, spray, texturas orgânicas, materiais, padrões e Rubber Hose 1930. O botão de exportar ao lado de **Editar pincel** gera a prancha pelo motor de desenho. [Prancha das referências](examples/prancha-referencias-0.3.webp) · [Catálogo completo](examples/catalogo-pinceis-0.3.webp)
 - Em **Editar pincel**, desenhe na mesa de teste antes de salvar. Ajuste material, fluxo, rotação, partículas ou pigmento. Use **Ponta PNG**, **Ponta PNG alternada** e **Textura de papel PNG** para incorporar seus recursos. Pincéis de fábrica podem ser duplicados.
 - Em **Pattern Studio**, configure retículas, hachuras, pontilhismo, xadrez, papel, tecido ou uma imagem PNG repetível. Aplique em camada editável, limite a pintura à seleção ou salve um padrão procedural como pincel. Reabra os parâmetros pelo menu da camada. A seleção funciona como máscara da camada de padrão.
 - Em uma forma ou caminho, escolha **Ajustar → Contorno → Contorno decorativo**. Ajuste escala, alternância, espaçamento e orientação. O contorno continua editável e acompanha a exportação SVG.
 - Em **Brush Exchange**, escolha um arquivo, uma imagem QR ou a câmera. A prévia indica a recriação disponível para os 13 IbisPen verificados. QR nativo, `.lustbrush` e ZIP compartilham os pincéis da Lustero. [Formato aberto](BRUSH-FORMAT.md)
 
-As texturas e pigmentos são simulados. Presets IbisPen sem correspondência são identificados como desconhecidos. A câmera foi testada em navegador com vídeo simulado. A resposta do traço e a câmera física no iPhone precisam de ensaio no aparelho.
+As texturas e pigmentos são simulados. Em **Ajuda → Comparar pincéis especiais**, exporte amostras da revisão ao lado das versões Legacy. Presets IbisPen sem correspondência são identificados como desconhecidos. A câmera foi testada em navegador com vídeo simulado. A resposta do traço e a câmera física no iPhone precisam de ensaio no aparelho.
 
 ## Instalar no iPhone
 
 Abra [o estúdio no Safari](https://felustero.github.io/lustero-drawing-studio/). Toque em **Compartilhar → Adicionar à Tela de Início**, ative **Abrir como App da Web** se aparecer e toque em **Adicionar**. Abra pelo ícone enquanto estiver online para carregar os recursos. Para receber uma atualização, feche as janelas do estúdio depois que o desenho for salvo e abra o app novamente. [Manual da Apple](https://support.apple.com/pt-br/guide/iphone/iphea86e5236/ios)
 
-Os projetos são gravados no IndexedDB neste dispositivo. A cópia instalada pode ter armazenamento próprio. Exporte um **Backup editável** e restaure pela **Galeria** para transferir um projeto. Guarde a cópia no app Arquivos. O histórico de desfazer fica na sessão aberta.
+Os projetos são gravados no IndexedDB neste dispositivo. A cópia instalada pode ter armazenamento próprio. Exporte um **Backup editável** e restaure pela **Galeria** para transferir um projeto. Guarde a cópia no app Arquivos. O histórico de desfazer fica na sessão aberta. Em **Histórico → Salvar ponto de controle**, crie uma cópia editável na Galeria. No iPhone, abra o histórico pelo menu **Ajuda**.
 
 ## Desenvolvimento
 
@@ -49,4 +52,4 @@ A tela tem até 1.600 px por lado e 12 camadas. A revisão inclui uma guia ativa
 
 As próximas prioridades são calibrar a resposta em iPhone físico, ampliar casos de reconhecimento, desenvolver refinamento de borda da seleção e concluir grupos, máscaras e operações booleanas entre objetos. O módulo de animação fica após a validação da experiência de desenho.
 
-[Referências e decisões técnicas](RESEARCH.md)
+[Referências e decisões técnicas](RESEARCH.md) · [Registro de retomada](RETOMADA.md)

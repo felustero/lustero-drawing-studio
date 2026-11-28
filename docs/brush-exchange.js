@@ -66,6 +66,10 @@ export function cleanBrush(raw) {
     if (!Number.isFinite(raw[key]) || raw[key] < min || raw[key] > max) throw new Error('Parâmetro inválido: ' + key);
     next[key] = raw[key];
   }
+  if (raw.renderVersion !== undefined) {
+    if (![1, 2].includes(raw.renderVersion)) throw new Error('Versão de material incompatível.');
+    next.renderVersion = raw.renderVersion;
+  }
   for (const key of ['follows', 'smudge', 'erase', 'natural', 'double']) {
     if (raw[key] !== undefined) next[key] = raw[key] === true;
   }
