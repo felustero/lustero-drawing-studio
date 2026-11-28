@@ -1,0 +1,202 @@
+ID,Função,Situação no código,Classic,Glass / Dark / Light,Referência
+brush,Pincel,ícone existente,arte de origem aprovada,produzido para validação visual,docs/icons.js#brush
+brush-library,Biblioteca de pincéis,controle localizado,arte de origem aprovada,produzido para validação visual,docs/index.html
+pencil,Lápis,ícone existente,arte de origem aprovada,produzido para validação visual,docs/icons.js#pencil
+pen,Caneta,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#pen
+ink,Nanquim,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+eraser,Borracha,ícone existente,arte de origem aprovada,produzido para validação visual,docs/icons.js#eraser
+fill,Balde de preenchimento,ícone existente,arte de origem aprovada,produzido para validação visual,docs/icons.js#fill
+eyedropper,Conta-gotas,ícone existente,arte de origem aprovada,produzido para validação visual,docs/icons.js#eyedropper
+airbrush,Aerógrafo,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+spray,Spray,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+smudge,Esfumador,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+blur,Desfoque,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+text,Texto,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+shape,Formas,ícone existente,arte de origem aprovada,produzido para validação visual,docs/icons.js#shape
+line,Linha reta,controle localizado,produzido para validação visual,produzido para validação visual,docs/geometry.js#shapeNames.line
+circle,Círculo,controle localizado,produzido para validação visual,produzido para validação visual,docs/geometry.js#shapeNames.circle
+oval,Oval,controle localizado,produzido para validação visual,produzido para validação visual,docs/geometry.js#shapeNames.oval
+ellipse,Elipse,controle localizado,produzido para validação visual,produzido para validação visual,docs/geometry.js#shapeNames.ellipse
+rect,Retângulo,controle localizado,produzido para validação visual,produzido para validação visual,docs/geometry.js#shapeNames.rect
+roundrect,Retângulo arredondado,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+triangle,Triângulo,controle localizado,produzido para validação visual,produzido para validação visual,docs/geometry.js#shapeNames.triangle
+polygon,Polígono,controle localizado,produzido para validação visual,produzido para validação visual,docs/geometry.js#shapeNames.polygon
+arc,Arco,controle localizado,produzido para validação visual,produzido para validação visual,docs/geometry.js#shapeNames.arc
+bezier,Curvas Bézier,controle localizado,arte de origem aprovada,produzido para validação visual,docs/geometry.js#shapeNames.bezier
+nodes,Edição de nós,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#nodes
+node-add,Adicionar nó,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:356
+node-remove,Excluir nó,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:360
+ruler,Régua reta,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#ruler
+french-ruler,Régua francesa,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js#guideNames.french
+ellipse-ruler,Régua elíptica,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js#guideNames.ellipse
+radial,Régua radial,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js#guideNames.radial
+perspective,Perspectiva,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js#guideNames.perspective
+symmetry,Simetria,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js#guideNames.symmetry
+grid,Grade,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js#guideNames.grid
+magnet,Encaixe magnético,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+selection,Seleção retangular,ícone existente,arte de origem aprovada,produzido para validação visual,docs/icons.js#selection
+ellipse-select,Seleção elíptica,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+lasso,Laço,controle localizado,arte de origem aprovada,produzido para validação visual,docs/drawing-tools.js
+polygon-lasso,Laço poligonal,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+wand,Varinha mágica,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js
+select-all,Selecionar tudo,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+invert-select,Inverter seleção,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:666
+select-add,Adicionar à seleção,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+select-remove,Subtrair seleção,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+deselect,Cancelar seleção,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:668
+move,Mover,escopo solicitado; ligação a verificar,arte de origem aprovada,produzido para validação visual,
+transform,Transformar,controle localizado,arte de origem aprovada,produzido para validação visual,docs/drawing-tools.js:667
+resize,Redimensionar,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+rotate,Girar,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#rotate
+flip-h,Espelhar horizontalmente,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+flip-v,Espelhar verticalmente,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+distort,Distorcer,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+mesh,Deformação por malha,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+liquify,Liquefazer,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+grow,Expandir seleção,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+shrink,Contrair seleção,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+cut,Recortar,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:661
+copy,Copiar,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:660
+paste,Colar,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:670
+duplicate,Duplicar,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:564
+layers,Camadas,ícone existente,arte de origem aprovada,produzido para validação visual,docs/icons.js#layers
+layer-add,Adicionar camada,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+layer-copy,Duplicar camada,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+layer-delete,Excluir camada,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:587
+merge,Mesclar camadas,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:625
+group,Agrupar,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+ungroup,Desagrupar,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+layer-up,Subir camada,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:583
+layer-down,Descer camada,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:585
+eye,Mostrar camada,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#eye
+hidden,Ocultar camada,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#hidden
+lock,Bloquear,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#lock
+unlock,Desbloquear,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+alpha-lock,Bloqueio alfa,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+clip-mask,Máscara de recorte,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+layer-mask,Máscara de camada,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+vector-layer,Camada vetorial,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+reference-layer,Camada de referência,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+adjust-layer,Camada de ajuste,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+blend,Modos de mesclagem,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+palette,Paleta,controle localizado,arte de origem aprovada,produzido para validação visual,docs/index.html
+color,Círculo cromático,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#color
+gradient,Gradiente,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#gradient
+checker,Transparência,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+opacity,Opacidade,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+saturation,Saturação,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+sun,Luminosidade,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+swap,Trocar cores,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#swap
+primary,Cor primária,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+secondary,Cor secundária,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+favorite-colors,Cores favoritas,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+undo,Anular,ícone existente,arte de origem aprovada,produzido para validação visual,docs/icons.js#undo
+redo,Refazer,ícone existente,arte de origem aprovada,produzido para validação visual,docs/icons.js#redo
+history,Histórico,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+restore,Restaurar,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+checkpoint,Checkpoint,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+brush-studio,Brush Studio,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+pattern-studio,Pattern Studio,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+texture,Texturas,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+dots,Pontilhismo,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+hatch,Hachuras,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+crosshatch,Hachuras cruzadas,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+halftone,Retículas,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+pattern,Padrões,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+border,Contornos decorativos,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+filter,Filtros,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+spark,Efeitos especiais,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+grain,Granulação,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+star,Favoritos,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#star
+recent-brush,Pincéis recentes,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+brush-import,Importar pincel,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+brush-export,Exportar pincel,controle localizado,produzido para validação visual,produzido para validação visual,docs/brush-exchange.js:409
+qr,QR Code,controle localizado,produzido para validação visual,produzido para validação visual,docs/brush-exchange.js:413
+brush-new,Criar pincel,controle localizado,produzido para validação visual,produzido para validação visual,docs/pattern-panel.js:78
+brush-edit,Editar pincel,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+project-new,Novo projeto,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:679
+open,Abrir,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+save,Salvar,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+save-as,Salvar como,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+import,Importar,controle localizado,produzido para validação visual,produzido para validação visual,docs/brush-exchange.js:323
+export,Exportar,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#export
+export-png,Exportar PNG,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:735
+export-project,Exportar projeto editável,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+gallery,Galeria,ícone existente,arte de origem aprovada,produzido para validação visual,docs/icons.js#gallery
+folder,Pasta,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+backup,Backup,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:736
+backup-restore,Restaurar backup,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:680
+rename,Renomear,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+reference,Referência visual,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+hand,Mão,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#hand
+zoom,Zoom,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+zoom-in,Aumentar zoom,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+zoom-out,Diminuir zoom,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+center,Centralizar,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+rotate-canvas,Rotacionar tela,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+mirror-view,Espelhar visualização,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+fullscreen,Tela cheia,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+focus,Modo concentração,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#focus
+panel,Painel lateral,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#panel
+float-window,Janela flutuante,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+back,Voltar,controle localizado,produzido para validação visual,produzido para validação visual,docs/brush-exchange.js:326
+forward,Avançar,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+chevron,Expandir painel,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#chevron
+collapse,Recolher,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+close,Fechar,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#close
+confirm,Confirmar,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:101
+cancel,Cancelar,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:99
+plus,Adicionar,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#plus
+minus,Remover,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#minus
+more,Mais opções,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#more
+search,Pesquisa,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+settings,Configurações,ícone existente,arte de origem aprovada,produzido para validação visual,docs/icons.js#settings
+help,Ajuda,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#help
+tutorial,Tutorial,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+gestures,Gestos,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+shortcuts,Atalhos,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+access,Acessibilidade,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+beginner,Modo iniciante,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+professional,Modo profissional,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+right-hand,Modo destro,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+left-hand,Modo canhoto,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+theme-classic,Tema Classic,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+theme-glass,Tema Glass,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+theme-dark,Tema Dark,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+theme-light,Tema Light,escopo solicitado; ligação a verificar,produzido para validação visual,produzido para validação visual,
+sketch,Esboço,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#sketch
+image,Importar imagem como camada,ícone existente,produzido para validação visual,produzido para validação visual,docs/icons.js#image
+size,Espessura,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+smoothing,Estabilização,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+exchange,Brush Exchange,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+brush-sheet,Prancha de pincéis PNG,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+skip,Pular abertura,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+rasterize,Rasterizar objetos,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:603
+raster-pattern,Rasterizar padrão,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:615
+to-path,Converter em caminho,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:340
+corner-node,Nó angular,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:342
+smooth-node,Nó suave,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:347
+duplicate-brush,Duplicar pincel,controle localizado,produzido para validação visual,produzido para validação visual,docs/brush-panel.js:343
+palette-new,Criar paleta,controle localizado,produzido para validação visual,produzido para validação visual,docs/color-panel.js:131
+palette-export,Exportar paletas,controle localizado,produzido para validação visual,produzido para validação visual,docs/color-panel.js:133
+scan,Ler com a câmera,controle localizado,produzido para validação visual,produzido para validação visual,docs/brush-exchange.js:407
+zip-export,Exportar pacote ZIP,controle localizado,produzido para validação visual,produzido para validação visual,docs/brush-exchange.js:423
+fill-tolerance,Tolerância do balde,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:127
+delete-object,Excluir objeto,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:329
+edit-pattern,Editar padrão,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:614
+png-paper,PNG com papel,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:735
+save-qr,Salvar QR PNG,controle localizado,produzido para validação visual,produzido para validação visual,docs/brush-exchange.js:416
+export-svg,Exportar SVG vetorial,controle localizado,produzido para validação visual,produzido para validação visual,docs/studio.js:725
+clear-test,Limpar teste,controle localizado,produzido para validação visual,produzido para validação visual,docs/brush-panel.js:343
+square,Quadrado,controle localizado,produzido para validação visual,produzido para validação visual,docs/geometry.js#shapeNames.square
+smooth-curve,Curva suavizada,controle localizado,produzido para validação visual,produzido para validação visual,docs/geometry.js#shapeNames.curve
+radial-gradient,Gradiente radial,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js
+select-color,Selecionar por cor,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js
+circle-ruler,Régua circular,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js#guideNames.circle
+hose-guide,Guia Rubber Hose,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js#guideNames.lab
+perspective-2,Perspectiva de dois pontos,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js#guideNames.perspective2
+perspective-3,Perspectiva de três pontos,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js#guideNames.perspective3
+edit-select,Editar seleção,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:131
+adjust-ruler,Ajustar régua,controle localizado,produzido para validação visual,produzido para validação visual,docs/drawing-tools.js:101
+manage-palettes,Gerenciar paletas,controle localizado,produzido para validação visual,produzido para validação visual,docs/index.html
+stop-scan,Encerrar câmera,controle localizado,produzido para validação visual,produzido para validação visual,docs/brush-exchange.js:364

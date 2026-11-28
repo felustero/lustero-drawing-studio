@@ -1,0 +1,125 @@
+{
+  "versao": "0.4.0",
+  "commit_funcional": "77f973e323a32a188dba16a9516f943f83794d33",
+  "controles": [
+    {
+      "id": "biblioteca",
+      "nome_pt": "Biblioteca de pincéis",
+      "codigo": "#brush-library-open",
+      "simbolo_manifesto": "brush-library",
+      "integracao": "candidato_do_acervo"
+    },
+    {
+      "id": "recentes",
+      "nome_pt": "Pincéis recentes",
+      "codigo": "connectBrushes → categoria Recentes",
+      "simbolo_manifesto": "recent-brush",
+      "integracao": "candidato_do_acervo"
+    },
+    {
+      "id": "pincel-borracha",
+      "nome_pt": "Alternar pincel e borracha",
+      "codigo": "#quick-brush",
+      "simbolo_manifesto": "brush",
+      "integracao": "candidato_do_acervo"
+    },
+    {
+      "id": "tutorial",
+      "nome_pt": "Tutorial da ferramenta",
+      "codigo": "#tool-guide",
+      "simbolo_manifesto": "tutorial",
+      "integracao": "candidato_do_acervo"
+    },
+    {
+      "id": "historico",
+      "nome_pt": "Histórico",
+      "codigo": "#history-open / Ajuda → Histórico",
+      "simbolo_manifesto": "history",
+      "integracao": "candidato_do_acervo"
+    },
+    {
+      "id": "ponto-controle",
+      "nome_pt": "Salvar ponto de controle",
+      "codigo": "historyDialog → Salvar ponto de controle",
+      "simbolo_manifesto": "checkpoint",
+      "integracao": "candidato_do_acervo"
+    },
+    {
+      "id": "liquefacao",
+      "nome_pt": "Liquefação",
+      "codigo": "connectDrawingTools → modo liquify",
+      "simbolo_manifesto": "liquify",
+      "integracao": "candidato_do_acervo"
+    },
+    {
+      "id": "filtros",
+      "nome_pt": "Filtros da camada",
+      "codigo": "layerMenu → filterDialog",
+      "simbolo_manifesto": "filter",
+      "integracao": "candidato_do_acervo"
+    },
+    {
+      "id": "referencia-flutuante",
+      "nome_pt": "Referência flutuante",
+      "codigo": "#open-reference / #floating-reference",
+      "simbolo_manifesto": "float-window",
+      "integracao": "candidato_do_acervo"
+    },
+    {
+      "id": "lado-referencia",
+      "nome_pt": "Trocar lado da referência",
+      "codigo": "#reference-side",
+      "simbolo_manifesto": null,
+      "integracao": "manter_rotulo_controle_atual"
+    },
+    {
+      "id": "fechar-referencia",
+      "nome_pt": "Fechar referência",
+      "codigo": "#reference-close",
+      "simbolo_manifesto": "close",
+      "integracao": "candidato_do_acervo"
+    },
+    {
+      "id": "tamanho-referencia",
+      "nome_pt": "Tamanho da referência",
+      "codigo": "#reference-size",
+      "simbolo_manifesto": null,
+      "integracao": "manter_rotulo_controle_atual"
+    },
+    {
+      "id": "modo-iniciante",
+      "nome_pt": "Modo iniciante",
+      "codigo": "settingsDialog → workspaceMode: beginner",
+      "simbolo_manifesto": "beginner",
+      "integracao": "candidato_do_acervo"
+    },
+    {
+      "id": "modo-profissional",
+      "nome_pt": "Modo profissional",
+      "codigo": "settingsDialog → workspaceMode: professional",
+      "simbolo_manifesto": "professional",
+      "integracao": "candidato_do_acervo"
+    },
+    {
+      "id": "nome-ferramenta",
+      "nome_pt": "Nome da ferramenta ativa",
+      "codigo": "#active-tool",
+      "simbolo_manifesto": null,
+      "integracao": "manter_rotulo_controle_atual"
+    },
+    {
+      "id": "comparar-pinceis",
+      "nome_pt": "Comparar pincéis especiais",
+      "codigo": "helpDialog → Comparar pincéis especiais",
+      "simbolo_manifesto": null,
+      "integracao": "manter_rotulo_controle_atual"
+    },
+    {
+      "id": "anular-toque",
+      "nome_pt": "Anular com toque de dois dedos",
+      "codigo": "settingsDialog → undoTouch",
+      "simbolo_manifesto": null,
+      "integracao": "manter_rotulo_controle_atual"
+    }
+  ]
+}

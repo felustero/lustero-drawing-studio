@@ -1,0 +1,22 @@
+[data-theme="Classic"]{--ground:#210e20;--surface:#35142e;--text:#f5e4c6;--accent:#ffd493;--edge:#91613e;}
+[data-theme="Glass"]{--ground:#261d29;--surface:#452d42;--text:#fff4fa;--accent:#ffc1ee;--edge:#966c89;}
+[data-theme="Dark"]{--ground:#121014;--surface:#211c24;--text:#f5e4c6;--accent:#ef9edb;--edge:#76556f;}
+[data-theme="Light"]{--ground:#f5e4c6;--surface:#fff6e7;--text:#35172d;--accent:#762162;--edge:#a57b91;}
+.ls{background:var(--ground);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+.ls :is(button,select,input){font:inherit;color:inherit;accent-color:var(--accent)}
+.ls :is(button,select,input:not([type=range],[type=color]),.surface){border:1px solid var(--edge);border-radius:.65rem;background:var(--surface)}
+.ls :is(button,select,input){min-height:44px;box-sizing:border-box;padding:.4rem .65rem}
+.ls button{cursor:pointer;min-width:44px;transition:transform .1s ease,outline-color .1s ease}
+.ls button:active,.ls .pressed{transform:scale(.96);box-shadow:inset 0 2px 5px #0005}
+.ls [aria-pressed=true],.ls [aria-selected=true]{outline:2px solid var(--accent);outline-offset:-2px}
+.ls :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ls button:disabled{opacity:.52;cursor:default}
+.ls .surface{padding:1rem}
+.ls .tools,.ls .tabs{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.ls .tools img{display:block}.ls .status{color:var(--accent)}
+.ls[data-theme=Classic] .surface{border-color:#bb8f68;background:linear-gradient(150deg,#49193d,#291021)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+.ls[data-theme=Glass] .glass-panel{background:linear-gradient(145deg,#704260ed,#392738e8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px #ffffff55}}
+.ls[data-stroking] .glass-panel,.ls[data-economy] .glass-panel,.ls[data-solid] .glass-panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}
+@media(prefers-reduced-transparency:reduce){.ls .glass-panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--surface)!important}}
+@media(prefers-reduced-motion:reduce){.ls *{transition:none!important;animation:none!important}.ls button:active,.ls .pressed{transform:none}}

@@ -1,0 +1,165 @@
+{
+  "legado": {
+    "layers": "layers",
+    "color": "color",
+    "focus": "focus",
+    "shape": "shape",
+    "nodes": "nodes",
+    "ruler": "ruler",
+    "gradient": "gradient",
+    "selection": "selection",
+    "swap": "swap",
+    "star": "star",
+    "gallery": "gallery",
+    "settings": "settings",
+    "export": "export",
+    "undo": "undo",
+    "redo": "redo",
+    "panel": "panel",
+    "chevron": "chevron",
+    "sketch": "sketch",
+    "pencil": "pencil",
+    "pen": "pen",
+    "brush": "brush",
+    "fill": "fill",
+    "eraser": "eraser",
+    "eyedropper": "eyedropper",
+    "hand": "hand",
+    "minus": "minus",
+    "plus": "plus",
+    "rotate": "rotate",
+    "eye": "eye",
+    "hidden": "hidden",
+    "lock": "lock",
+    "more": "more",
+    "image": "image",
+    "help": "help",
+    "close": "close"
+  },
+  "controles": {
+    "brush-library": [
+      "#brush-library-open",
+      "#brush-category",
+      "#brush-search"
+    ],
+    "color": [
+      "#color-wheel",
+      "[data-pane=color]"
+    ],
+    "layers": [
+      "[data-pane=layers]",
+      "#layer-list"
+    ],
+    "focus": [
+      "#focus-mode"
+    ],
+    "undo": [
+      "#undo"
+    ],
+    "redo": [
+      "#redo"
+    ],
+    "gallery": [
+      "#gallery"
+    ],
+    "help": [
+      "#help"
+    ],
+    "settings": [
+      "#settings"
+    ],
+    "pattern-studio": [
+      "#pattern-studio"
+    ],
+    "exchange": [
+      "#brush-exchange"
+    ],
+    "brush-sheet": [
+      "#brush-sheet"
+    ],
+    "brush-studio": [
+      "#edit-brush"
+    ],
+    "eyedropper": [
+      "[data-tool=cor]"
+    ],
+    "pen": [
+      "[data-tool=caneta]"
+    ],
+    "shape": [
+      "[data-tool=formas]"
+    ],
+    "nodes": [
+      "[data-tool=objetos]"
+    ],
+    "fill": [
+      "[data-tool=balde]"
+    ],
+    "selection": [
+      "[data-tool=selecao]"
+    ],
+    "eraser": [
+      "[data-tool=borracha]"
+    ],
+    "hand": [
+      "[data-tool=mao]"
+    ],
+    "ruler": [
+      "#guide-tool"
+    ],
+    "image": [
+      "#import-image"
+    ],
+    "panel": [
+      "#toggle-inspector"
+    ],
+    "size": [
+      "#size"
+    ],
+    "smoothing": [
+      "#smoothing"
+    ],
+    "opacity": [
+      "#opacity",
+      "#layer-opacity"
+    ],
+    "gradient": [
+      "[data-tool=gradiente]"
+    ],
+    "swap": [
+      "#swap-colors"
+    ],
+    "primary": [
+      "#primary-color"
+    ],
+    "secondary": [
+      "#secondary-color"
+    ],
+    "rename": [
+      "#rename"
+    ],
+    "export": [
+      "#export"
+    ],
+    "zoom-in": [
+      "#zoom-in"
+    ],
+    "zoom-out": [
+      "#zoom-out"
+    ],
+    "rotate-canvas": [
+      "#rotate"
+    ],
+    "center": [
+      "#fit"
+    ],
+    "close": [
+      "#close-dialog"
+    ],
+    "skip": [
+      "#skip-intro"
+    ]
+  },
+  "entrada": "08_OTIMIZADOS/{tema}/{tamanho}/{id}.png",
+  "fallback": "docs/icons.js"
+}

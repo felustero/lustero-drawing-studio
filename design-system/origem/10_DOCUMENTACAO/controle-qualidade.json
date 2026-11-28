@@ -1,0 +1,43 @@
+{
+  "checks": [
+    "alpha verdadeiro",
+    "cantos transparentes",
+    "área útil dentro da margem",
+    "lista igual nos quatro temas",
+    "correspondência código atual"
+  ],
+  "minimos": {
+    "toque_css_px": 44,
+    "contraste_texto": 4.5,
+    "contraste_grafico": 3
+  },
+  "aprovados_classic_unicos": 18,
+  "arquivos_aprovados_preservados": 20,
+  "temas": [
+    {
+      "tema": "Classic",
+      "quantidade": 201,
+      "masters_96_distintos": 201,
+      "masters_iguais": 0
+    },
+    {
+      "tema": "Glass",
+      "quantidade": 201,
+      "masters_96_distintos": 201,
+      "masters_iguais": 0
+    },
+    {
+      "tema": "Dark",
+      "quantidade": 201,
+      "masters_96_distintos": 201,
+      "masters_iguais": 0
+    },
+    {
+      "tema": "Light",
+      "quantidade": 201,
+      "masters_96_distintos": 201,
+      "masters_iguais": 0
+    }
+  ],
+  "itens_com_aprovacao_pendente": 786
+}

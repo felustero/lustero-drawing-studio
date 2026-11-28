@@ -1,0 +1,805 @@
+﻿ID,Nome,Tema,Controle,Aprovação,Original,Dimensões
+stop-scan,Encerrar câmera,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/stop-scan.png,96×96
+manage-palettes,Gerenciar paletas,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/manage-palettes.png,96×96
+adjust-ruler,Ajustar régua,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/adjust-ruler.png,96×96
+edit-select,Editar seleção,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/edit-select.png,96×96
+perspective-3,Perspectiva de três pontos,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/perspective-3.png,96×96
+perspective-2,Perspectiva de dois pontos,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/perspective-2.png,96×96
+hose-guide,Guia Rubber Hose,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/hose-guide.png,96×96
+circle-ruler,Régua circular,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/circle-ruler.png,96×96
+select-color,Selecionar por cor,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/select-color.png,96×96
+radial-gradient,Gradiente radial,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/radial-gradient.png,96×96
+smooth-curve,Curva suavizada,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/smooth-curve.png,96×96
+square,Quadrado,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/square.png,96×96
+clear-test,Limpar teste,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/clear-test.png,96×96
+export-svg,Exportar SVG vetorial,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/export-svg.png,96×96
+save-qr,Salvar QR PNG,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/save-qr.png,96×96
+png-paper,PNG com papel,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/png-paper.png,96×96
+edit-pattern,Editar padrão,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/edit-pattern.png,96×96
+delete-object,Excluir objeto,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/delete-object.png,96×96
+fill-tolerance,Tolerância do balde,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/fill-tolerance.png,96×96
+zip-export,Exportar pacote ZIP,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/zip-export.png,96×96
+scan,Ler com a câmera,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/scan.png,96×96
+palette-export,Exportar paletas,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/palette-export.png,96×96
+palette-new,Criar paleta,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/palette-new.png,96×96
+duplicate-brush,Duplicar pincel,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/duplicate-brush.png,96×96
+smooth-node,Nó suave,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/smooth-node.png,96×96
+corner-node,Nó angular,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/corner-node.png,96×96
+to-path,Converter em caminho,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/to-path.png,96×96
+raster-pattern,Rasterizar padrão,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/raster-pattern.png,96×96
+rasterize,Rasterizar objetos,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/rasterize.png,96×96
+skip,Pular abertura,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/skip.png,96×96
+brush-sheet,Prancha de pincéis PNG,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/brush-sheet.png,96×96
+exchange,Brush Exchange,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/exchange.png,96×96
+smoothing,Estabilização,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/smoothing.png,96×96
+size,Espessura,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/size.png,96×96
+image,Importar imagem como camada,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/image.png,96×96
+sketch,Esboço,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/sketch.png,96×96
+theme-light,Tema Light,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/theme-light.png,96×96
+theme-dark,Tema Dark,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/theme-dark.png,96×96
+theme-glass,Tema Glass,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/theme-glass.png,96×96
+theme-classic,Tema Classic,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/theme-classic.png,96×96
+left-hand,Modo canhoto,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/left-hand.png,96×96
+right-hand,Modo destro,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/right-hand.png,96×96
+professional,Modo profissional,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/professional.png,96×96
+beginner,Modo iniciante,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/beginner.png,96×96
+access,Acessibilidade,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/access.png,96×96
+shortcuts,Atalhos,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/shortcuts.png,96×96
+gestures,Gestos,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/gestures.png,96×96
+tutorial,Tutorial,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/tutorial.png,96×96
+help,Ajuda,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/help.png,96×96
+settings,Configurações,Classic,icone_atual,aprovado_origem,07_ORIGINAIS/Classic/refs/settings.png,1254×1254
+search,Pesquisa,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/search.png,96×96
+more,Mais opções,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/more.png,96×96
+minus,Remover,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/minus.png,96×96
+plus,Adicionar,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/plus.png,96×96
+cancel,Cancelar,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/cancel.png,96×96
+confirm,Confirmar,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/confirm.png,96×96
+close,Fechar,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/close.png,96×96
+collapse,Recolher,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/collapse.png,96×96
+chevron,Expandir painel,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/chevron.png,96×96
+forward,Avançar,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/forward.png,96×96
+back,Voltar,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/back.png,96×96
+float-window,Janela flutuante,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/float-window.png,96×96
+panel,Painel lateral,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/panel.png,96×96
+focus,Modo concentração,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/focus.png,96×96
+fullscreen,Tela cheia,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/fullscreen.png,96×96
+mirror-view,Espelhar visualização,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/mirror-view.png,96×96
+rotate-canvas,Rotacionar tela,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/rotate-canvas.png,96×96
+center,Centralizar,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/center.png,96×96
+zoom-out,Diminuir zoom,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/zoom-out.png,96×96
+zoom-in,Aumentar zoom,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/zoom-in.png,96×96
+zoom,Zoom,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/zoom.png,96×96
+hand,Mão,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/hand.png,96×96
+reference,Referência visual,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/reference.png,96×96
+rename,Renomear,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/rename.png,96×96
+backup-restore,Restaurar backup,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/backup-restore.png,96×96
+backup,Backup,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/backup.png,96×96
+folder,Pasta,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/folder.png,96×96
+gallery,Galeria,Classic,icone_atual,aprovado_origem,07_ORIGINAIS/Classic/refs/gallery.png,1254×1254
+export-project,Exportar projeto editável,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/export-project.png,96×96
+export-png,Exportar PNG,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/export-png.png,96×96
+export,Exportar,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/export.png,96×96
+import,Importar,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/import.png,96×96
+save-as,Salvar como,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/save-as.png,96×96
+save,Salvar,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/save.png,96×96
+open,Abrir,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/open.png,96×96
+project-new,Novo projeto,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/project-new.png,96×96
+brush-edit,Editar pincel,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/brush-edit.png,96×96
+brush-new,Criar pincel,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/brush-new.png,96×96
+qr,QR Code,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/qr.png,96×96
+brush-export,Exportar pincel,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/brush-export.png,96×96
+brush-import,Importar pincel,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/brush-import.png,96×96
+recent-brush,Pincéis recentes,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/recent-brush.png,96×96
+star,Favoritos,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/star.png,96×96
+grain,Granulação,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/grain.png,96×96
+spark,Efeitos especiais,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/spark.png,96×96
+filter,Filtros,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/filter.png,96×96
+border,Contornos decorativos,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/border.png,96×96
+pattern,Padrões,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/pattern.png,96×96
+halftone,Retículas,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/halftone.png,96×96
+crosshatch,Hachuras cruzadas,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/crosshatch.png,96×96
+hatch,Hachuras,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/hatch.png,96×96
+dots,Pontilhismo,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/dots.png,96×96
+texture,Texturas,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/texture.png,96×96
+pattern-studio,Pattern Studio,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/pattern-studio.png,96×96
+brush-studio,Brush Studio,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/brush-studio.png,96×96
+checkpoint,Checkpoint,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/checkpoint.png,96×96
+restore,Restaurar,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/restore.png,96×96
+history,Histórico,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/history.png,96×96
+redo,Refazer,Classic,icone_atual,aprovado_origem,07_ORIGINAIS/Classic/refs/redo.png,1254×1254
+undo,Anular,Classic,icone_atual,aprovado_origem,07_ORIGINAIS/Classic/refs/undo.png,1254×1254
+favorite-colors,Cores favoritas,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/favorite-colors.png,96×96
+secondary,Cor secundária,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/secondary.png,96×96
+primary,Cor primária,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/primary.png,96×96
+swap,Trocar cores,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/swap.png,96×96
+sun,Luminosidade,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/refinamento/sun-512.png,512×512
+saturation,Saturação,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/saturation.png,96×96
+opacity,Opacidade,Classic,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/opacity.png,96×96
+checker,Transparência,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/checker.png,96×96
+gradient,Gradiente,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/gradient.png,96×96
+color,Círculo cromático,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/color.png,96×96
+palette,Paleta,Classic,controle_a_confirmar,aprovado_origem,07_ORIGINAIS/Classic/first/palette.png,1254×1254
+blend,Modos de mesclagem,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/blend.png,96×96
+adjust-layer,Camada de ajuste,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/adjust-layer.png,96×96
+reference-layer,Camada de referência,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/reference-layer.png,96×96
+vector-layer,Camada vetorial,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/vector-layer.png,96×96
+layer-mask,Máscara de camada,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/layer-mask.png,96×96
+clip-mask,Máscara de recorte,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/clip-mask.png,96×96
+alpha-lock,Bloqueio alfa,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/alpha-lock.png,96×96
+unlock,Desbloquear,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/unlock.png,96×96
+lock,Bloquear,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/lock.png,96×96
+hidden,Ocultar camada,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/hidden.png,96×96
+eye,Mostrar camada,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/eye.png,96×96
+layer-down,Descer camada,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/layer-down.png,96×96
+layer-up,Subir camada,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/layer-up.png,96×96
+ungroup,Desagrupar,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/ungroup.png,96×96
+group,Agrupar,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/group.png,96×96
+merge,Mesclar camadas,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/merge.png,96×96
+layer-delete,Excluir camada,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/layer-delete.png,96×96
+layer-copy,Duplicar camada,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/layer-copy.png,96×96
+layer-add,Adicionar camada,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/layer-add.png,96×96
+layers,Camadas,Classic,icone_atual,aprovado_origem,07_ORIGINAIS/Classic/refs/layers.png,1254×1254
+duplicate,Duplicar,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/duplicate.png,96×96
+paste,Colar,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/paste.png,96×96
+copy,Copiar,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/copy.png,96×96
+cut,Recortar,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/cut.png,96×96
+shrink,Contrair seleção,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/shrink.png,96×96
+grow,Expandir seleção,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/grow.png,96×96
+liquify,Liquefazer,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/liquify.png,96×96
+mesh,Deformação por malha,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/mesh.png,96×96
+distort,Distorcer,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/distort.png,96×96
+flip-v,Espelhar verticalmente,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/flip-v.png,96×96
+flip-h,Espelhar horizontalmente,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/flip-h.png,96×96
+rotate,Girar,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/rotate.png,96×96
+resize,Redimensionar,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/resize.png,96×96
+transform,Transformar,Classic,controle_a_confirmar,aprovado_origem,07_ORIGINAIS/Classic/refs/transform.png,1254×1254
+move,Mover,Classic,planejado_ou_a_confirmar,aprovado_origem,07_ORIGINAIS/Classic/refs/move.png,1254×1254
+deselect,Cancelar seleção,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/deselect.png,96×96
+select-remove,Subtrair seleção,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/select-remove.png,96×96
+select-add,Adicionar à seleção,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/select-add.png,96×96
+invert-select,Inverter seleção,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/invert-select.png,96×96
+select-all,Selecionar tudo,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/select-all.png,96×96
+wand,Varinha mágica,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/wand.png,96×96
+polygon-lasso,Laço poligonal,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/polygon-lasso.png,96×96
+lasso,Laço,Classic,controle_a_confirmar,aprovado_origem,07_ORIGINAIS/Classic/refs/lasso.png,1254×1254
+ellipse-select,Seleção elíptica,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/ellipse-select.png,96×96
+selection,Seleção retangular,Classic,icone_atual,aprovado_origem,07_ORIGINAIS/Classic/first/selection.png,1254×1254
+magnet,Encaixe magnético,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/magnet.png,96×96
+grid,Grade,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/grid.png,96×96
+symmetry,Simetria,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/symmetry.png,96×96
+perspective,Perspectiva,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/perspective.png,96×96
+radial,Régua radial,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/radial.png,96×96
+ellipse-ruler,Régua elíptica,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/ellipse-ruler.png,96×96
+french-ruler,Régua francesa,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/french-ruler.png,96×96
+ruler,Régua reta,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/ruler.png,96×96
+node-remove,Excluir nó,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/node-remove.png,96×96
+node-add,Adicionar nó,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/node-add.png,96×96
+nodes,Edição de nós,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/nodes.png,96×96
+bezier,Curvas Bézier,Classic,controle_a_confirmar,aprovado_origem,07_ORIGINAIS/Classic/first/bezier.png,1254×1254
+arc,Arco,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/arc.png,96×96
+polygon,Polígono,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/polygon.png,96×96
+triangle,Triângulo,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/triangle.png,96×96
+roundrect,Retângulo arredondado,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/roundrect.png,96×96
+rect,Retângulo,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/rect.png,96×96
+ellipse,Elipse,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/ellipse.png,96×96
+oval,Oval,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/oval.png,96×96
+circle,Círculo,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/circle.png,96×96
+line,Linha reta,Classic,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/line.png,96×96
+shape,Formas,Classic,icone_atual,aprovado_origem,07_ORIGINAIS/Classic/first/shape.png,1254×1254
+text,Texto,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/text.png,96×96
+blur,Desfoque,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/blur.png,96×96
+smudge,Esfumador,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/smudge.png,96×96
+spray,Spray,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/spray.png,96×96
+airbrush,Aerógrafo,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/airbrush.png,96×96
+eyedropper,Conta-gotas,Classic,icone_atual,aprovado_origem,07_ORIGINAIS/Classic/first/eyedropper.png,1254×1254
+fill,Balde de preenchimento,Classic,icone_atual,aprovado_origem,07_ORIGINAIS/Classic/first/fill.png,1254×1254
+eraser,Borracha,Classic,icone_atual,aprovado_origem,07_ORIGINAIS/Classic/first/eraser.png,1254×1254
+ink,Nanquim,Classic,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/ink.png,96×96
+pen,Caneta,Classic,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Classic/acervo/pen.png,96×96
+pencil,Lápis,Classic,icone_atual,aprovado_origem,07_ORIGINAIS/Classic/refs/pencil.png,1254×1254
+brush-library,Biblioteca de pincéis,Classic,controle_ativo,aprovado_origem,07_ORIGINAIS/Classic/refs/brush-library.png,1254×1254
+brush,Pincel,Classic,icone_atual,aprovado_origem,07_ORIGINAIS/Classic/first/brush.png,1254×1254
+stop-scan,Encerrar câmera,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/stop-scan.png,96×96
+manage-palettes,Gerenciar paletas,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/manage-palettes.png,96×96
+adjust-ruler,Ajustar régua,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/adjust-ruler.png,96×96
+edit-select,Editar seleção,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/edit-select.png,96×96
+perspective-3,Perspectiva de três pontos,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/perspective-3.png,96×96
+perspective-2,Perspectiva de dois pontos,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/perspective-2.png,96×96
+hose-guide,Guia Rubber Hose,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/hose-guide.png,96×96
+circle-ruler,Régua circular,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/circle-ruler.png,96×96
+select-color,Selecionar por cor,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/select-color.png,96×96
+radial-gradient,Gradiente radial,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/radial-gradient.png,96×96
+smooth-curve,Curva suavizada,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/smooth-curve.png,96×96
+square,Quadrado,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/square.png,96×96
+clear-test,Limpar teste,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/clear-test.png,96×96
+export-svg,Exportar SVG vetorial,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/export-svg.png,96×96
+save-qr,Salvar QR PNG,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/save-qr.png,96×96
+png-paper,PNG com papel,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/png-paper.png,96×96
+edit-pattern,Editar padrão,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/edit-pattern.png,96×96
+delete-object,Excluir objeto,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/delete-object.png,96×96
+fill-tolerance,Tolerância do balde,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/fill-tolerance.png,96×96
+zip-export,Exportar pacote ZIP,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/zip-export.png,96×96
+scan,Ler com a câmera,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/scan.png,96×96
+palette-export,Exportar paletas,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/palette-export.png,96×96
+palette-new,Criar paleta,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/palette-new.png,96×96
+duplicate-brush,Duplicar pincel,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/duplicate-brush.png,96×96
+smooth-node,Nó suave,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/smooth-node.png,96×96
+corner-node,Nó angular,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/corner-node.png,96×96
+to-path,Converter em caminho,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/to-path.png,96×96
+raster-pattern,Rasterizar padrão,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/raster-pattern.png,96×96
+rasterize,Rasterizar objetos,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/rasterize.png,96×96
+skip,Pular abertura,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/skip.png,96×96
+brush-sheet,Prancha de pincéis PNG,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/brush-sheet.png,96×96
+exchange,Brush Exchange,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/exchange.png,96×96
+smoothing,Estabilização,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/smoothing.png,96×96
+size,Espessura,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/size.png,96×96
+image,Importar imagem como camada,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/image.png,96×96
+sketch,Esboço,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/sketch.png,96×96
+theme-light,Tema Light,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/theme-light.png,96×96
+theme-dark,Tema Dark,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/theme-dark.png,96×96
+theme-glass,Tema Glass,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/theme-glass.png,96×96
+theme-classic,Tema Classic,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/theme-classic.png,96×96
+left-hand,Modo canhoto,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/left-hand.png,96×96
+right-hand,Modo destro,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/right-hand.png,96×96
+professional,Modo profissional,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/professional.png,96×96
+beginner,Modo iniciante,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/beginner.png,96×96
+access,Acessibilidade,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/access.png,96×96
+shortcuts,Atalhos,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/shortcuts.png,96×96
+gestures,Gestos,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/gestures.png,96×96
+tutorial,Tutorial,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/tutorial.png,96×96
+help,Ajuda,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/help.png,96×96
+settings,Configurações,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/settings.png,96×96
+search,Pesquisa,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/search.png,96×96
+more,Mais opções,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/more.png,96×96
+minus,Remover,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/minus.png,96×96
+plus,Adicionar,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/plus.png,96×96
+cancel,Cancelar,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/cancel.png,96×96
+confirm,Confirmar,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/confirm.png,96×96
+close,Fechar,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/close.png,96×96
+collapse,Recolher,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/collapse.png,96×96
+chevron,Expandir painel,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/chevron.png,96×96
+forward,Avançar,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/forward.png,96×96
+back,Voltar,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/back.png,96×96
+float-window,Janela flutuante,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/float-window.png,96×96
+panel,Painel lateral,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/panel.png,96×96
+focus,Modo concentração,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/focus.png,96×96
+fullscreen,Tela cheia,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/fullscreen.png,96×96
+mirror-view,Espelhar visualização,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/mirror-view.png,96×96
+rotate-canvas,Rotacionar tela,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/rotate-canvas.png,96×96
+center,Centralizar,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/center.png,96×96
+zoom-out,Diminuir zoom,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/zoom-out.png,96×96
+zoom-in,Aumentar zoom,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/zoom-in.png,96×96
+zoom,Zoom,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/zoom.png,96×96
+hand,Mão,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/hand.png,96×96
+reference,Referência visual,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/reference.png,96×96
+rename,Renomear,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/rename.png,96×96
+backup-restore,Restaurar backup,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/backup-restore.png,96×96
+backup,Backup,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/backup.png,96×96
+folder,Pasta,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/folder.png,96×96
+gallery,Galeria,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/gallery.png,96×96
+export-project,Exportar projeto editável,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/export-project.png,96×96
+export-png,Exportar PNG,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/export-png.png,96×96
+export,Exportar,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/export.png,96×96
+import,Importar,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/import.png,96×96
+save-as,Salvar como,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/save-as.png,96×96
+save,Salvar,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/save.png,96×96
+open,Abrir,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/open.png,96×96
+project-new,Novo projeto,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/project-new.png,96×96
+brush-edit,Editar pincel,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/brush-edit.png,96×96
+brush-new,Criar pincel,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/brush-new.png,96×96
+qr,QR Code,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/qr.png,96×96
+brush-export,Exportar pincel,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/brush-export.png,96×96
+brush-import,Importar pincel,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/brush-import.png,96×96
+recent-brush,Pincéis recentes,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/recent-brush.png,96×96
+star,Favoritos,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/star.png,96×96
+grain,Granulação,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/grain.png,96×96
+spark,Efeitos especiais,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/spark.png,96×96
+filter,Filtros,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/filter.png,96×96
+border,Contornos decorativos,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/border.png,96×96
+pattern,Padrões,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/pattern.png,96×96
+halftone,Retículas,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/halftone.png,96×96
+crosshatch,Hachuras cruzadas,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/crosshatch.png,96×96
+hatch,Hachuras,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/hatch.png,96×96
+dots,Pontilhismo,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/dots.png,96×96
+texture,Texturas,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/texture.png,96×96
+pattern-studio,Pattern Studio,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/pattern-studio.png,96×96
+brush-studio,Brush Studio,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/brush-studio.png,96×96
+checkpoint,Checkpoint,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/checkpoint.png,96×96
+restore,Restaurar,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/restore.png,96×96
+history,Histórico,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/history.png,96×96
+redo,Refazer,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/redo.png,96×96
+undo,Anular,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/undo.png,96×96
+favorite-colors,Cores favoritas,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/favorite-colors.png,96×96
+secondary,Cor secundária,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/secondary.png,96×96
+primary,Cor primária,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/primary.png,96×96
+swap,Trocar cores,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/swap.png,96×96
+sun,Luminosidade,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/refinamento/sun-512.png,512×512
+saturation,Saturação,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/saturation.png,96×96
+opacity,Opacidade,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/opacity.png,96×96
+checker,Transparência,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/checker.png,96×96
+gradient,Gradiente,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/gradient.png,96×96
+color,Círculo cromático,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/color.png,96×96
+palette,Paleta,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/palette.png,96×96
+blend,Modos de mesclagem,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/blend.png,96×96
+adjust-layer,Camada de ajuste,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/adjust-layer.png,96×96
+reference-layer,Camada de referência,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/reference-layer.png,96×96
+vector-layer,Camada vetorial,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/vector-layer.png,96×96
+layer-mask,Máscara de camada,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/layer-mask.png,96×96
+clip-mask,Máscara de recorte,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/clip-mask.png,96×96
+alpha-lock,Bloqueio alfa,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/alpha-lock.png,96×96
+unlock,Desbloquear,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/unlock.png,96×96
+lock,Bloquear,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/lock.png,96×96
+hidden,Ocultar camada,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/hidden.png,96×96
+eye,Mostrar camada,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/eye.png,96×96
+layer-down,Descer camada,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/layer-down.png,96×96
+layer-up,Subir camada,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/layer-up.png,96×96
+ungroup,Desagrupar,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/ungroup.png,96×96
+group,Agrupar,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/group.png,96×96
+merge,Mesclar camadas,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/merge.png,96×96
+layer-delete,Excluir camada,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/layer-delete.png,96×96
+layer-copy,Duplicar camada,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/layer-copy.png,96×96
+layer-add,Adicionar camada,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/layer-add.png,96×96
+layers,Camadas,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/layers.png,96×96
+duplicate,Duplicar,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/duplicate.png,96×96
+paste,Colar,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/paste.png,96×96
+copy,Copiar,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/copy.png,96×96
+cut,Recortar,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/cut.png,96×96
+shrink,Contrair seleção,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/shrink.png,96×96
+grow,Expandir seleção,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/grow.png,96×96
+liquify,Liquefazer,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/liquify.png,96×96
+mesh,Deformação por malha,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/mesh.png,96×96
+distort,Distorcer,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/distort.png,96×96
+flip-v,Espelhar verticalmente,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/flip-v.png,96×96
+flip-h,Espelhar horizontalmente,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/flip-h.png,96×96
+rotate,Girar,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/rotate.png,96×96
+resize,Redimensionar,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/resize.png,96×96
+transform,Transformar,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/transform.png,96×96
+move,Mover,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/move.png,96×96
+deselect,Cancelar seleção,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/deselect.png,96×96
+select-remove,Subtrair seleção,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/select-remove.png,96×96
+select-add,Adicionar à seleção,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/select-add.png,96×96
+invert-select,Inverter seleção,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/invert-select.png,96×96
+select-all,Selecionar tudo,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/select-all.png,96×96
+wand,Varinha mágica,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/wand.png,96×96
+polygon-lasso,Laço poligonal,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/polygon-lasso.png,96×96
+lasso,Laço,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/lasso.png,96×96
+ellipse-select,Seleção elíptica,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/ellipse-select.png,96×96
+selection,Seleção retangular,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/selection.png,96×96
+magnet,Encaixe magnético,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/magnet.png,96×96
+grid,Grade,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/grid.png,96×96
+symmetry,Simetria,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/symmetry.png,96×96
+perspective,Perspectiva,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/perspective.png,96×96
+radial,Régua radial,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/radial.png,96×96
+ellipse-ruler,Régua elíptica,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/ellipse-ruler.png,96×96
+french-ruler,Régua francesa,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/french-ruler.png,96×96
+ruler,Régua reta,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/ruler.png,96×96
+node-remove,Excluir nó,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/node-remove.png,96×96
+node-add,Adicionar nó,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/node-add.png,96×96
+nodes,Edição de nós,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/nodes.png,96×96
+bezier,Curvas Bézier,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/bezier.png,96×96
+arc,Arco,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/arc.png,96×96
+polygon,Polígono,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/polygon.png,96×96
+triangle,Triângulo,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/triangle.png,96×96
+roundrect,Retângulo arredondado,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/roundrect.png,96×96
+rect,Retângulo,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/rect.png,96×96
+ellipse,Elipse,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/ellipse.png,96×96
+oval,Oval,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/oval.png,96×96
+circle,Círculo,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/circle.png,96×96
+line,Linha reta,Glass,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/line.png,96×96
+shape,Formas,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/shape.png,96×96
+text,Texto,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/text.png,96×96
+blur,Desfoque,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/blur.png,96×96
+smudge,Esfumador,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/smudge.png,96×96
+spray,Spray,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/spray.png,96×96
+airbrush,Aerógrafo,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/airbrush.png,96×96
+eyedropper,Conta-gotas,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/eyedropper.png,96×96
+fill,Balde de preenchimento,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/fill.png,96×96
+eraser,Borracha,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/eraser.png,96×96
+ink,Nanquim,Glass,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/ink.png,96×96
+pen,Caneta,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/pen.png,96×96
+pencil,Lápis,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/pencil.png,96×96
+brush-library,Biblioteca de pincéis,Glass,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/brush-library.png,96×96
+brush,Pincel,Glass,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Glass/acervo/brush.png,96×96
+stop-scan,Encerrar câmera,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/stop-scan.png,96×96
+manage-palettes,Gerenciar paletas,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/manage-palettes.png,96×96
+adjust-ruler,Ajustar régua,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/adjust-ruler.png,96×96
+edit-select,Editar seleção,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/edit-select.png,96×96
+perspective-3,Perspectiva de três pontos,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/perspective-3.png,96×96
+perspective-2,Perspectiva de dois pontos,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/perspective-2.png,96×96
+hose-guide,Guia Rubber Hose,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/hose-guide.png,96×96
+circle-ruler,Régua circular,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/circle-ruler.png,96×96
+select-color,Selecionar por cor,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/select-color.png,96×96
+radial-gradient,Gradiente radial,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/radial-gradient.png,96×96
+smooth-curve,Curva suavizada,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/smooth-curve.png,96×96
+square,Quadrado,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/square.png,96×96
+clear-test,Limpar teste,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/clear-test.png,96×96
+export-svg,Exportar SVG vetorial,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/export-svg.png,96×96
+save-qr,Salvar QR PNG,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/save-qr.png,96×96
+png-paper,PNG com papel,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/png-paper.png,96×96
+edit-pattern,Editar padrão,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/edit-pattern.png,96×96
+delete-object,Excluir objeto,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/delete-object.png,96×96
+fill-tolerance,Tolerância do balde,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/fill-tolerance.png,96×96
+zip-export,Exportar pacote ZIP,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/zip-export.png,96×96
+scan,Ler com a câmera,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/scan.png,96×96
+palette-export,Exportar paletas,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/palette-export.png,96×96
+palette-new,Criar paleta,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/palette-new.png,96×96
+duplicate-brush,Duplicar pincel,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/duplicate-brush.png,96×96
+smooth-node,Nó suave,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/smooth-node.png,96×96
+corner-node,Nó angular,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/corner-node.png,96×96
+to-path,Converter em caminho,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/to-path.png,96×96
+raster-pattern,Rasterizar padrão,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/raster-pattern.png,96×96
+rasterize,Rasterizar objetos,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/rasterize.png,96×96
+skip,Pular abertura,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/skip.png,96×96
+brush-sheet,Prancha de pincéis PNG,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/brush-sheet.png,96×96
+exchange,Brush Exchange,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/exchange.png,96×96
+smoothing,Estabilização,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/smoothing.png,96×96
+size,Espessura,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/size.png,96×96
+image,Importar imagem como camada,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/image.png,96×96
+sketch,Esboço,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/sketch.png,96×96
+theme-light,Tema Light,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/theme-light.png,96×96
+theme-dark,Tema Dark,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/theme-dark.png,96×96
+theme-glass,Tema Glass,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/theme-glass.png,96×96
+theme-classic,Tema Classic,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/theme-classic.png,96×96
+left-hand,Modo canhoto,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/left-hand.png,96×96
+right-hand,Modo destro,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/right-hand.png,96×96
+professional,Modo profissional,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/professional.png,96×96
+beginner,Modo iniciante,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/beginner.png,96×96
+access,Acessibilidade,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/access.png,96×96
+shortcuts,Atalhos,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/shortcuts.png,96×96
+gestures,Gestos,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/gestures.png,96×96
+tutorial,Tutorial,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/tutorial.png,96×96
+help,Ajuda,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/help.png,96×96
+settings,Configurações,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/settings.png,96×96
+search,Pesquisa,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/search.png,96×96
+more,Mais opções,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/more.png,96×96
+minus,Remover,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/minus.png,96×96
+plus,Adicionar,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/plus.png,96×96
+cancel,Cancelar,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/cancel.png,96×96
+confirm,Confirmar,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/confirm.png,96×96
+close,Fechar,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/close.png,96×96
+collapse,Recolher,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/collapse.png,96×96
+chevron,Expandir painel,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/chevron.png,96×96
+forward,Avançar,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/forward.png,96×96
+back,Voltar,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/back.png,96×96
+float-window,Janela flutuante,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/float-window.png,96×96
+panel,Painel lateral,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/panel.png,96×96
+focus,Modo concentração,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/focus.png,96×96
+fullscreen,Tela cheia,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/fullscreen.png,96×96
+mirror-view,Espelhar visualização,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/mirror-view.png,96×96
+rotate-canvas,Rotacionar tela,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/rotate-canvas.png,96×96
+center,Centralizar,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/center.png,96×96
+zoom-out,Diminuir zoom,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/zoom-out.png,96×96
+zoom-in,Aumentar zoom,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/zoom-in.png,96×96
+zoom,Zoom,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/zoom.png,96×96
+hand,Mão,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/hand.png,96×96
+reference,Referência visual,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/reference.png,96×96
+rename,Renomear,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/rename.png,96×96
+backup-restore,Restaurar backup,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/backup-restore.png,96×96
+backup,Backup,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/backup.png,96×96
+folder,Pasta,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/folder.png,96×96
+gallery,Galeria,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/gallery.png,96×96
+export-project,Exportar projeto editável,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/export-project.png,96×96
+export-png,Exportar PNG,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/export-png.png,96×96
+export,Exportar,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/export.png,96×96
+import,Importar,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/import.png,96×96
+save-as,Salvar como,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/save-as.png,96×96
+save,Salvar,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/save.png,96×96
+open,Abrir,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/open.png,96×96
+project-new,Novo projeto,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/project-new.png,96×96
+brush-edit,Editar pincel,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/brush-edit.png,96×96
+brush-new,Criar pincel,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/brush-new.png,96×96
+qr,QR Code,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/qr.png,96×96
+brush-export,Exportar pincel,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/brush-export.png,96×96
+brush-import,Importar pincel,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/brush-import.png,96×96
+recent-brush,Pincéis recentes,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/recent-brush.png,96×96
+star,Favoritos,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/star.png,96×96
+grain,Granulação,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/grain.png,96×96
+spark,Efeitos especiais,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/spark.png,96×96
+filter,Filtros,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/filter.png,96×96
+border,Contornos decorativos,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/border.png,96×96
+pattern,Padrões,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/pattern.png,96×96
+halftone,Retículas,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/halftone.png,96×96
+crosshatch,Hachuras cruzadas,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/crosshatch.png,96×96
+hatch,Hachuras,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/hatch.png,96×96
+dots,Pontilhismo,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/dots.png,96×96
+texture,Texturas,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/texture.png,96×96
+pattern-studio,Pattern Studio,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/pattern-studio.png,96×96
+brush-studio,Brush Studio,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/brush-studio.png,96×96
+checkpoint,Checkpoint,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/checkpoint.png,96×96
+restore,Restaurar,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/restore.png,96×96
+history,Histórico,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/history.png,96×96
+redo,Refazer,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/redo.png,96×96
+undo,Anular,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/undo.png,96×96
+favorite-colors,Cores favoritas,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/favorite-colors.png,96×96
+secondary,Cor secundária,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/secondary.png,96×96
+primary,Cor primária,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/primary.png,96×96
+swap,Trocar cores,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/swap.png,96×96
+sun,Luminosidade,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/refinamento/sun-512.png,512×512
+saturation,Saturação,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/saturation.png,96×96
+opacity,Opacidade,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/opacity.png,96×96
+checker,Transparência,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/checker.png,96×96
+gradient,Gradiente,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/gradient.png,96×96
+color,Círculo cromático,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/color.png,96×96
+palette,Paleta,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/palette.png,96×96
+blend,Modos de mesclagem,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/blend.png,96×96
+adjust-layer,Camada de ajuste,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/adjust-layer.png,96×96
+reference-layer,Camada de referência,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/reference-layer.png,96×96
+vector-layer,Camada vetorial,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/vector-layer.png,96×96
+layer-mask,Máscara de camada,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/layer-mask.png,96×96
+clip-mask,Máscara de recorte,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/clip-mask.png,96×96
+alpha-lock,Bloqueio alfa,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/alpha-lock.png,96×96
+unlock,Desbloquear,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/unlock.png,96×96
+lock,Bloquear,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/lock.png,96×96
+hidden,Ocultar camada,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/hidden.png,96×96
+eye,Mostrar camada,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/eye.png,96×96
+layer-down,Descer camada,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/layer-down.png,96×96
+layer-up,Subir camada,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/layer-up.png,96×96
+ungroup,Desagrupar,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/ungroup.png,96×96
+group,Agrupar,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/group.png,96×96
+merge,Mesclar camadas,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/merge.png,96×96
+layer-delete,Excluir camada,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/layer-delete.png,96×96
+layer-copy,Duplicar camada,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/layer-copy.png,96×96
+layer-add,Adicionar camada,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/layer-add.png,96×96
+layers,Camadas,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/layers.png,96×96
+duplicate,Duplicar,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/duplicate.png,96×96
+paste,Colar,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/paste.png,96×96
+copy,Copiar,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/copy.png,96×96
+cut,Recortar,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/cut.png,96×96
+shrink,Contrair seleção,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/shrink.png,96×96
+grow,Expandir seleção,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/grow.png,96×96
+liquify,Liquefazer,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/liquify.png,96×96
+mesh,Deformação por malha,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/mesh.png,96×96
+distort,Distorcer,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/distort.png,96×96
+flip-v,Espelhar verticalmente,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/flip-v.png,96×96
+flip-h,Espelhar horizontalmente,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/flip-h.png,96×96
+rotate,Girar,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/rotate.png,96×96
+resize,Redimensionar,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/resize.png,96×96
+transform,Transformar,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/transform.png,96×96
+move,Mover,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/move.png,96×96
+deselect,Cancelar seleção,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/deselect.png,96×96
+select-remove,Subtrair seleção,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/select-remove.png,96×96
+select-add,Adicionar à seleção,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/select-add.png,96×96
+invert-select,Inverter seleção,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/invert-select.png,96×96
+select-all,Selecionar tudo,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/select-all.png,96×96
+wand,Varinha mágica,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/wand.png,96×96
+polygon-lasso,Laço poligonal,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/polygon-lasso.png,96×96
+lasso,Laço,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/lasso.png,96×96
+ellipse-select,Seleção elíptica,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/ellipse-select.png,96×96
+selection,Seleção retangular,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/selection.png,96×96
+magnet,Encaixe magnético,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/magnet.png,96×96
+grid,Grade,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/grid.png,96×96
+symmetry,Simetria,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/symmetry.png,96×96
+perspective,Perspectiva,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/perspective.png,96×96
+radial,Régua radial,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/radial.png,96×96
+ellipse-ruler,Régua elíptica,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/ellipse-ruler.png,96×96
+french-ruler,Régua francesa,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/french-ruler.png,96×96
+ruler,Régua reta,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/ruler.png,96×96
+node-remove,Excluir nó,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/node-remove.png,96×96
+node-add,Adicionar nó,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/node-add.png,96×96
+nodes,Edição de nós,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/nodes.png,96×96
+bezier,Curvas Bézier,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/bezier.png,96×96
+arc,Arco,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/arc.png,96×96
+polygon,Polígono,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/polygon.png,96×96
+triangle,Triângulo,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/triangle.png,96×96
+roundrect,Retângulo arredondado,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/roundrect.png,96×96
+rect,Retângulo,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/rect.png,96×96
+ellipse,Elipse,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/ellipse.png,96×96
+oval,Oval,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/oval.png,96×96
+circle,Círculo,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/circle.png,96×96
+line,Linha reta,Dark,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/line.png,96×96
+shape,Formas,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/shape.png,96×96
+text,Texto,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/text.png,96×96
+blur,Desfoque,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/blur.png,96×96
+smudge,Esfumador,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/smudge.png,96×96
+spray,Spray,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/spray.png,96×96
+airbrush,Aerógrafo,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/airbrush.png,96×96
+eyedropper,Conta-gotas,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/eyedropper.png,96×96
+fill,Balde de preenchimento,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/fill.png,96×96
+eraser,Borracha,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/eraser.png,96×96
+ink,Nanquim,Dark,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/ink.png,96×96
+pen,Caneta,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/pen.png,96×96
+pencil,Lápis,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/pencil.png,96×96
+brush-library,Biblioteca de pincéis,Dark,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/brush-library.png,96×96
+brush,Pincel,Dark,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Dark/acervo/brush.png,96×96
+stop-scan,Encerrar câmera,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/stop-scan.png,96×96
+manage-palettes,Gerenciar paletas,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/manage-palettes.png,96×96
+adjust-ruler,Ajustar régua,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/adjust-ruler.png,96×96
+edit-select,Editar seleção,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/edit-select.png,96×96
+perspective-3,Perspectiva de três pontos,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/perspective-3.png,96×96
+perspective-2,Perspectiva de dois pontos,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/perspective-2.png,96×96
+hose-guide,Guia Rubber Hose,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/hose-guide.png,96×96
+circle-ruler,Régua circular,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/circle-ruler.png,96×96
+select-color,Selecionar por cor,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/select-color.png,96×96
+radial-gradient,Gradiente radial,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/radial-gradient.png,96×96
+smooth-curve,Curva suavizada,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/smooth-curve.png,96×96
+square,Quadrado,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/square.png,96×96
+clear-test,Limpar teste,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/clear-test.png,96×96
+export-svg,Exportar SVG vetorial,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/export-svg.png,96×96
+save-qr,Salvar QR PNG,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/save-qr.png,96×96
+png-paper,PNG com papel,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/png-paper.png,96×96
+edit-pattern,Editar padrão,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/edit-pattern.png,96×96
+delete-object,Excluir objeto,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/delete-object.png,96×96
+fill-tolerance,Tolerância do balde,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/fill-tolerance.png,96×96
+zip-export,Exportar pacote ZIP,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/zip-export.png,96×96
+scan,Ler com a câmera,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/scan.png,96×96
+palette-export,Exportar paletas,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/palette-export.png,96×96
+palette-new,Criar paleta,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/palette-new.png,96×96
+duplicate-brush,Duplicar pincel,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/duplicate-brush.png,96×96
+smooth-node,Nó suave,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/smooth-node.png,96×96
+corner-node,Nó angular,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/corner-node.png,96×96
+to-path,Converter em caminho,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/to-path.png,96×96
+raster-pattern,Rasterizar padrão,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/raster-pattern.png,96×96
+rasterize,Rasterizar objetos,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/rasterize.png,96×96
+skip,Pular abertura,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/skip.png,96×96
+brush-sheet,Prancha de pincéis PNG,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/brush-sheet.png,96×96
+exchange,Brush Exchange,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/exchange.png,96×96
+smoothing,Estabilização,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/smoothing.png,96×96
+size,Espessura,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/size.png,96×96
+image,Importar imagem como camada,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/image.png,96×96
+sketch,Esboço,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/sketch.png,96×96
+theme-light,Tema Light,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/theme-light.png,96×96
+theme-dark,Tema Dark,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/theme-dark.png,96×96
+theme-glass,Tema Glass,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/theme-glass.png,96×96
+theme-classic,Tema Classic,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/theme-classic.png,96×96
+left-hand,Modo canhoto,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/left-hand.png,96×96
+right-hand,Modo destro,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/right-hand.png,96×96
+professional,Modo profissional,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/professional.png,96×96
+beginner,Modo iniciante,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/beginner.png,96×96
+access,Acessibilidade,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/access.png,96×96
+shortcuts,Atalhos,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/shortcuts.png,96×96
+gestures,Gestos,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/gestures.png,96×96
+tutorial,Tutorial,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/tutorial.png,96×96
+help,Ajuda,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/help.png,96×96
+settings,Configurações,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/settings.png,96×96
+search,Pesquisa,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/search.png,96×96
+more,Mais opções,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/more.png,96×96
+minus,Remover,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/minus.png,96×96
+plus,Adicionar,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/plus.png,96×96
+cancel,Cancelar,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/cancel.png,96×96
+confirm,Confirmar,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/confirm.png,96×96
+close,Fechar,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/close.png,96×96
+collapse,Recolher,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/collapse.png,96×96
+chevron,Expandir painel,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/chevron.png,96×96
+forward,Avançar,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/forward.png,96×96
+back,Voltar,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/back.png,96×96
+float-window,Janela flutuante,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/float-window.png,96×96
+panel,Painel lateral,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/panel.png,96×96
+focus,Modo concentração,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/focus.png,96×96
+fullscreen,Tela cheia,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/fullscreen.png,96×96
+mirror-view,Espelhar visualização,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/mirror-view.png,96×96
+rotate-canvas,Rotacionar tela,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/rotate-canvas.png,96×96
+center,Centralizar,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/center.png,96×96
+zoom-out,Diminuir zoom,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/zoom-out.png,96×96
+zoom-in,Aumentar zoom,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/zoom-in.png,96×96
+zoom,Zoom,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/zoom.png,96×96
+hand,Mão,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/hand.png,96×96
+reference,Referência visual,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/reference.png,96×96
+rename,Renomear,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/rename.png,96×96
+backup-restore,Restaurar backup,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/backup-restore.png,96×96
+backup,Backup,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/backup.png,96×96
+folder,Pasta,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/folder.png,96×96
+gallery,Galeria,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/gallery.png,96×96
+export-project,Exportar projeto editável,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/export-project.png,96×96
+export-png,Exportar PNG,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/export-png.png,96×96
+export,Exportar,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/export.png,96×96
+import,Importar,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/import.png,96×96
+save-as,Salvar como,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/save-as.png,96×96
+save,Salvar,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/save.png,96×96
+open,Abrir,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/open.png,96×96
+project-new,Novo projeto,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/project-new.png,96×96
+brush-edit,Editar pincel,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/brush-edit.png,96×96
+brush-new,Criar pincel,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/brush-new.png,96×96
+qr,QR Code,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/qr.png,96×96
+brush-export,Exportar pincel,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/brush-export.png,96×96
+brush-import,Importar pincel,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/brush-import.png,96×96
+recent-brush,Pincéis recentes,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/recent-brush.png,96×96
+star,Favoritos,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/star.png,96×96
+grain,Granulação,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/grain.png,96×96
+spark,Efeitos especiais,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/spark.png,96×96
+filter,Filtros,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/filter.png,96×96
+border,Contornos decorativos,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/border.png,96×96
+pattern,Padrões,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/pattern.png,96×96
+halftone,Retículas,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/halftone.png,96×96
+crosshatch,Hachuras cruzadas,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/crosshatch.png,96×96
+hatch,Hachuras,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/hatch.png,96×96
+dots,Pontilhismo,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/dots.png,96×96
+texture,Texturas,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/texture.png,96×96
+pattern-studio,Pattern Studio,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/pattern-studio.png,96×96
+brush-studio,Brush Studio,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/brush-studio.png,96×96
+checkpoint,Checkpoint,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/checkpoint.png,96×96
+restore,Restaurar,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/restore.png,96×96
+history,Histórico,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/history.png,96×96
+redo,Refazer,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/redo.png,96×96
+undo,Anular,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/undo.png,96×96
+favorite-colors,Cores favoritas,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/favorite-colors.png,96×96
+secondary,Cor secundária,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/secondary.png,96×96
+primary,Cor primária,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/primary.png,96×96
+swap,Trocar cores,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/swap.png,96×96
+sun,Luminosidade,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/refinamento/sun-512.png,512×512
+saturation,Saturação,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/saturation.png,96×96
+opacity,Opacidade,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/opacity.png,96×96
+checker,Transparência,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/checker.png,96×96
+gradient,Gradiente,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/gradient.png,96×96
+color,Círculo cromático,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/color.png,96×96
+palette,Paleta,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/palette.png,96×96
+blend,Modos de mesclagem,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/blend.png,96×96
+adjust-layer,Camada de ajuste,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/adjust-layer.png,96×96
+reference-layer,Camada de referência,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/reference-layer.png,96×96
+vector-layer,Camada vetorial,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/vector-layer.png,96×96
+layer-mask,Máscara de camada,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/layer-mask.png,96×96
+clip-mask,Máscara de recorte,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/clip-mask.png,96×96
+alpha-lock,Bloqueio alfa,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/alpha-lock.png,96×96
+unlock,Desbloquear,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/unlock.png,96×96
+lock,Bloquear,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/lock.png,96×96
+hidden,Ocultar camada,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/hidden.png,96×96
+eye,Mostrar camada,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/eye.png,96×96
+layer-down,Descer camada,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/layer-down.png,96×96
+layer-up,Subir camada,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/layer-up.png,96×96
+ungroup,Desagrupar,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/ungroup.png,96×96
+group,Agrupar,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/group.png,96×96
+merge,Mesclar camadas,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/merge.png,96×96
+layer-delete,Excluir camada,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/layer-delete.png,96×96
+layer-copy,Duplicar camada,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/layer-copy.png,96×96
+layer-add,Adicionar camada,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/layer-add.png,96×96
+layers,Camadas,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/layers.png,96×96
+duplicate,Duplicar,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/duplicate.png,96×96
+paste,Colar,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/paste.png,96×96
+copy,Copiar,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/copy.png,96×96
+cut,Recortar,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/cut.png,96×96
+shrink,Contrair seleção,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/shrink.png,96×96
+grow,Expandir seleção,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/grow.png,96×96
+liquify,Liquefazer,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/liquify.png,96×96
+mesh,Deformação por malha,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/mesh.png,96×96
+distort,Distorcer,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/distort.png,96×96
+flip-v,Espelhar verticalmente,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/flip-v.png,96×96
+flip-h,Espelhar horizontalmente,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/flip-h.png,96×96
+rotate,Girar,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/rotate.png,96×96
+resize,Redimensionar,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/resize.png,96×96
+transform,Transformar,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/transform.png,96×96
+move,Mover,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/move.png,96×96
+deselect,Cancelar seleção,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/deselect.png,96×96
+select-remove,Subtrair seleção,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/select-remove.png,96×96
+select-add,Adicionar à seleção,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/select-add.png,96×96
+invert-select,Inverter seleção,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/invert-select.png,96×96
+select-all,Selecionar tudo,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/select-all.png,96×96
+wand,Varinha mágica,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/wand.png,96×96
+polygon-lasso,Laço poligonal,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/polygon-lasso.png,96×96
+lasso,Laço,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/lasso.png,96×96
+ellipse-select,Seleção elíptica,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/ellipse-select.png,96×96
+selection,Seleção retangular,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/selection.png,96×96
+magnet,Encaixe magnético,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/magnet.png,96×96
+grid,Grade,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/grid.png,96×96
+symmetry,Simetria,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/symmetry.png,96×96
+perspective,Perspectiva,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/perspective.png,96×96
+radial,Régua radial,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/radial.png,96×96
+ellipse-ruler,Régua elíptica,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/ellipse-ruler.png,96×96
+french-ruler,Régua francesa,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/french-ruler.png,96×96
+ruler,Régua reta,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/ruler.png,96×96
+node-remove,Excluir nó,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/node-remove.png,96×96
+node-add,Adicionar nó,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/node-add.png,96×96
+nodes,Edição de nós,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/nodes.png,96×96
+bezier,Curvas Bézier,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/bezier.png,96×96
+arc,Arco,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/arc.png,96×96
+polygon,Polígono,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/polygon.png,96×96
+triangle,Triângulo,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/triangle.png,96×96
+roundrect,Retângulo arredondado,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/roundrect.png,96×96
+rect,Retângulo,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/rect.png,96×96
+ellipse,Elipse,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/ellipse.png,96×96
+oval,Oval,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/oval.png,96×96
+circle,Círculo,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/circle.png,96×96
+line,Linha reta,Light,controle_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/line.png,96×96
+shape,Formas,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/shape.png,96×96
+text,Texto,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/text.png,96×96
+blur,Desfoque,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/blur.png,96×96
+smudge,Esfumador,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/smudge.png,96×96
+spray,Spray,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/spray.png,96×96
+airbrush,Aerógrafo,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/airbrush.png,96×96
+eyedropper,Conta-gotas,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/eyedropper.png,96×96
+fill,Balde de preenchimento,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/fill.png,96×96
+eraser,Borracha,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/eraser.png,96×96
+ink,Nanquim,Light,planejado_ou_a_confirmar,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/ink.png,96×96
+pen,Caneta,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/pen.png,96×96
+pencil,Lápis,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/pencil.png,96×96
+brush-library,Biblioteca de pincéis,Light,controle_ativo,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/brush-library.png,96×96
+brush,Pincel,Light,icone_atual,aguardando_validacao_visual,07_ORIGINAIS/Light/acervo/brush.png,96×96
