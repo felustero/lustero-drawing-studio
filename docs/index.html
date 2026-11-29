@@ -6,11 +6,12 @@
   <meta name="theme-color" content="#121014">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Lustero">
+  <meta name="apple-mobile-web-app-title" content="Lustero DS">
+  <meta name="author" content="Lustero Company">
   <meta name="description" content="Estúdio de desenho manual, do primeiro esboço à tinta.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./assets/icone-32.png" sizes="32x32">
-  <link rel="apple-touch-icon" href="./assets/icone-180.png" sizes="180x180">
+  <link rel="icon" href="./assets/logo-ds-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="./assets/logo-ds-180.png" sizes="180x180">
   <link rel="stylesheet" href="./studio.css">
   <link rel="stylesheet" href="./interface-layout.css">
   <link rel="stylesheet" href="./design-system.css">
@@ -18,28 +19,28 @@
 </head>
 <body>
   <header class="masthead">
-    <div class="brand"><img src="./assets/simbolo.webp" alt="" width="44" height="44"><div><span class="brand-caption">LUSTERO ENTERTAINMENT</span><span class="brand-name">Lustero Drawing Studio</span></div></div>
-    <div class="mast-actions">
-      <button id="gallery" class="quiet" aria-label="Galeria" title="Galeria"><i data-icon="gallery"></i><span>Galeria</span></button>
-      <button id="settings" class="square" title="Configurações" aria-label="Configurações"><i data-icon="settings"></i></button>
-      <button id="export" class="primary" aria-label="Exportar" title="Exportar"><i data-icon="export"></i><span>Exportar</span></button>
+    <div class="brand" title="Lustero Drawing Studio · Lustero Company"><img src="./assets/logo-ds-192.png" alt="Lustero Drawing Studio" width="38" height="38"><span class="brand-name" aria-hidden="true">Lustero Drawing Studio</span></div>
+    <div class="document-info">
+      <button id="rename" class="document-name" title="Renomear desenho"><span id="project-name">Sem título</span><i data-icon="rename" data-icon-size="16"></i></button>
+      <span id="save-status" role="status">Abrindo estúdio…</span><span id="active-tool" class="active-tool">Pintura</span>
     </div>
-  </header>
-  <main class="studio">
-    <header class="document-bar">
-      <div class="document-info">
-        <button id="rename" class="document-name" title="Renomear desenho"><span id="project-name">Sem título</span><i data-icon="chevron" data-art="rename"></i></button>
-        <span id="save-status" role="status">Abrindo estúdio…</span><span id="active-tool" class="active-tool">Pintura</span>
-      </div>
+    <div class="mast-actions" aria-label="Ações do desenho">
       <div class="document-actions">
         <button id="undo" class="square" title="Desfazer (Ctrl/⌘ Z)" aria-label="Desfazer" disabled><i data-icon="undo"></i></button>
         <button id="redo" class="square" title="Refazer (Ctrl/⌘ Shift Z)" aria-label="Refazer" disabled><i data-icon="redo"></i></button>
-        <button id="history-open" class="square" aria-label="Histórico" title="Histórico"><i data-icon="more" data-art="history"></i></button>
-        <span class="divider"></span>
-        <button id="focus-mode" class="square" title="Modo de concentração" aria-label="Modo de concentração" aria-pressed="false"><i data-icon="focus"></i></button>
         <button id="toggle-inspector" class="square" title="Ajustes e camadas" aria-label="Ajustes e camadas" aria-controls="inspector"><i data-icon="panel"></i></button>
+        <button id="settings" class="square" title="Configurações" aria-label="Configurações"><i data-icon="settings"></i></button>
+        <button id="header-more" class="square" aria-label="Mais ações do desenho" aria-controls="header-extra" aria-expanded="false"><i data-icon="more"></i></button>
       </div>
-    </header>
+      <div id="header-extra" class="header-extra">
+        <button id="gallery" class="quiet" aria-label="Galeria" title="Galeria"><i data-icon="gallery"></i><span>Galeria</span></button>
+        <button id="history-open" class="square" aria-label="Histórico" title="Histórico"><i data-icon="history"></i><span>Histórico</span></button>
+        <button id="focus-mode" class="square" title="Modo de concentração" aria-label="Modo de concentração" aria-pressed="false"><i data-icon="focus"></i><span>Concentração</span></button>
+        <button id="export" class="primary" aria-label="Exportar" title="Exportar"><i data-icon="export"></i><span>Exportar</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="studio">
     <nav class="tools" aria-label="Ferramentas de desenho">
       <button id="brush-library-open" class="square" aria-label="Biblioteca de pincéis" title="Biblioteca de pincéis" aria-controls="inspector"><i data-icon="brush" data-art="brush-library"></i></button>
       <div id="tools" class="tool-list"></div>
@@ -58,6 +59,7 @@
         <header><span id="reference-name">Referência</span><button id="reference-side" class="square" aria-label="Trocar lado da referência"><i data-icon="swap"></i></button><button id="reference-close" class="square" aria-label="Fechar referência"><i data-icon="close"></i></button></header>
         <canvas id="reference-preview" role="img" aria-labelledby="reference-name" width="1" height="1"></canvas>
         <label class="range"><span>Tamanho da referência</span><input id="reference-size" type="range" min="20" max="48" value="30"></label>
+        <label class="range"><span>Opacidade da referência</span><input id="reference-opacity" type="range" min="10" max="100" value="100"></label>
       </aside>
       <div id="cursor" class="cursor" hidden></div>
       <div class="view-controls" aria-label="Visualização">
@@ -124,6 +126,7 @@
     <footer class="status-bar">
       <span id="dimensions">1280 × 960 px</span>
       <button id="quick-brush" class="quiet" aria-label="Alternar entre pincel e borracha"><i data-icon="brush"></i><span>Alternar pincel</span></button>
+      <button id="quick-settings" class="quiet" aria-label="Ajustes rápidos do pincel"><i data-icon="size"></i><span>Ajustes</span></button>
       <button id="tool-guide" class="quiet" aria-label="Tutorial da ferramenta"><i data-icon="help" data-art="tutorial"></i><span>Tutorial</span></button>
       <span class="gesture-hint">Um dedo desenha · Dois dedos movem, ampliam e giram</span>
       <button id="help" class="quiet"><i data-icon="help"></i><span>Ajuda</span></button>
@@ -139,8 +142,8 @@
   </dialog>
   <div id="notice" class="notice" role="status" hidden></div>
   <div class="splash" id="splash" role="dialog" aria-modal="true" aria-label="Abertura do estúdio" hidden>
-    <video id="intro" src="./assets/vinheta.mp4" poster="./assets/logo-oficial.webp" playsinline muted preload="none" aria-hidden="true"></video>
-    <p>Lustero Drawing Studio</p>
+    <img src="./assets/logo-ds-512.png" width="512" height="512" alt="Lustero Drawing Studio">
+    <p>Lustero Company</p>
     <button id="skip-intro" class="outlined">Pular abertura</button>
   </div>
   <script type="module" src="./studio.js"></script>

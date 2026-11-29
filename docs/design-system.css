@@ -168,3 +168,82 @@ dialog { width: min(510px, calc(100% - 24px)); }
   #save-status { overflow: hidden; text-overflow: ellipsis; }
   .document-actions { flex: none; }
 }
+
+/* Compact controls keep the stage available in portrait and landscape. */
+.masthead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  position: relative;
+  z-index: 6;
+  min-height: calc(48px + env(safe-area-inset-top));
+  padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+}
+.brand img { border-radius: 6px; }
+.brand-name { white-space: nowrap; }
+.document-info { overflow: hidden; }
+.document-name { padding-inline: 6px; }
+.mast-actions, .document-actions, .header-extra { display: flex; align-items: center; gap: 2px; }
+.header-extra button { min-height: 44px; min-width: 44px; }
+.header-extra :is(#history-open, #focus-mode) > span,
+#header-more { display: none; }
+.studio { grid-template-rows: 0 minmax(0, 1fr) auto; }
+.inspector { scroll-padding-top: 56px; }
+.splash { background: #080709; }
+.splash img { inline-size: min(74vw, 430px, 55dvh); block-size: auto; }
+.about-marks { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.about-marks img { object-fit: contain; border-radius: 8px; }
+.settings-category { border-bottom: 1px solid var(--edge); }
+.settings-category summary { cursor: pointer; min-height: 44px; padding: .7rem .35rem; font-weight: 650; }
+.settings-category > div { display: grid; gap: .6rem; padding: 0 .35rem .75rem; }
+.settings-category fieldset { margin: 0; min-width: 0; }
+.quick-brush-sliders { display: grid; gap: .5rem; }
+.quick-brush-sliders .range {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: .6rem;
+}
+.quick-brush-sliders input { grid-row: 2; grid-column: 1 / -1; }
+.quick-brush-sliders output { grid-row: 1; grid-column: 2; }
+#quick-settings { min-height: 44px; min-width: 44px; }
+:root:not([data-desk-grid]) .stage { background: var(--desk); }
+:root[data-theme="Classic"] .masthead { background: linear-gradient(95deg, #271222, #491c40 66%, #281327); }
+:root[data-theme="Glass"] .masthead { background: linear-gradient(130deg, #3f2b40, #2d2230 65%); }
+:root[data-theme="Light"] .masthead { background: linear-gradient(110deg, #fff8ec, #f4e4ce); }
+:root[data-theme="Dark"] .masthead { box-shadow: 0 1px 9px #0a080d62; }
+button:has(> i[data-art-ready]):not(.primary)[aria-pressed="true"] { box-shadow: inset 0 -2px var(--accent); }
+#brush-library-open:has(i[data-art-ready]) { border-color: transparent; }
+
+@media (max-width: 850px) {
+  .inspector { top: 0; bottom: calc(44px + env(safe-area-inset-bottom)); }
+  .brand-name { display: none; }
+  .masthead .document-info { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+  .masthead .document-name { min-height: 28px; max-width: 100%; }
+  .masthead .document-name i { display: none; }
+  .masthead #save-status { max-width: 100%; padding-inline-start: 6px; font-size: 10px; }
+  .masthead .active-tool, .status-bar #dimensions { display: none; }
+  #header-more { display: inline-flex; }
+  .header-extra {
+    display: none;
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-end: max(6px, env(safe-area-inset-right));
+    min-width: 164px;
+    padding: 5px;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: var(--panel-radius);
+    box-shadow: 0 9px 22px var(--sheet-shadow);
+  }
+  .header-extra[data-open] { display: grid; }
+  .header-extra.header-extra button { width: auto; justify-content: flex-start; padding-inline: 9px; }
+  .header-extra.header-extra button > span { display: inline; }
+  .status-bar { justify-content: space-between; gap: 0; }
+  .status-bar button { min-width: 44px; }
+  .view-controls { bottom: 6px; }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .masthead { min-height: calc(44px + env(safe-area-inset-top)); }
+  .view-controls { left: auto; right: 6px; transform: none; }
+}
+@media (max-height: 490px) and (max-width: 850px) and (orientation: landscape) {
+  .studio:not(.inspector-hidden) .view-controls { left: 6px; right: auto; }
+  :root[data-hand="esquerda"] .studio:not(.inspector-hidden) .view-controls { left: auto; right: 6px; }
+}

@@ -22,7 +22,8 @@ const renderer = new Renderer($('#artwork'));
 const defaultPreferences = {
   theme: 'Dark', solidTheme: false, economyTheme: false, precisionOffset: 27, hand: 'direita', color: '#121014', secondary: '#f5e4c6', customPalettes: [], colorHistory: [], colorFavorites: [],
   tool: 'caneta', toolBrushes: {}, brushValues: {}, customBrushes: {}, favoriteBrushes: [], rotate: true, precision: false,
-  velocity: false, intro: true, smart: false, undoTouch: false, workspaceMode: 'professional', recentBrushes: []
+  velocity: false, intro: true, smart: false, undoTouch: false, workspaceMode: 'professional', recentBrushes: [],
+  deskGrid: false
 };
 const preferences = { ...defaultPreferences, ...readPreference('editor', {}) };
 preferences.theme = normalizeTheme(preferences.theme);
@@ -112,6 +113,7 @@ function setTheme() {
   root.dataset.hand = preferences.hand;
   root.toggleAttribute('data-solid', preferences.solidTheme);
   root.toggleAttribute('data-economy', preferences.economyTheme);
+  root.toggleAttribute('data-desk-grid', preferences.deskGrid);
   document.querySelector('meta[name="theme-color"]').content = catalog.tokens[preferences.theme].ground;
   setInterfaceProfile(root, preferences.workspaceMode);
   drawIcons(document);
@@ -193,6 +195,7 @@ function updateActiveTool() {
   const active = $('#active-tool');
   active.textContent = label;
   active.title = style.hint;
+  $('#quick-settings').disabled = !brushOptions();
 }
 
 function contextHelp() {
@@ -538,10 +541,43 @@ function endPointer(event) {
 }
 
 function openDialog(title, ...children) {
+  setHeaderExtras(false);
   $('#dialog-title').textContent = title;
   content.replaceChildren(...children);
   drawIcons(content);
   if (!dialog.open) dialog.showModal();
+}
+
+function setHeaderExtras(open) {
+  $('#header-more').setAttribute('aria-expanded', String(open));
+  $('#header-extra').toggleAttribute('data-open', open);
+}
+
+function quickBrushSettings() {
+  const brush = brushPanel.brush();
+  if (!brush) return;
+  const items = [['size', 'Espessura', 'px'], ['opacity', 'Opacidade', '%'], ['smoothing', 'Estabilização', '%']];
+  const list = document.createElement('div');
+  list.className = 'quick-brush-sliders';
+  for (const [id, title, unit] of items) {
+    const original = $('#' + id);
+    const slider = field('range', { min: original.min, max: original.max, value: original.value });
+    const value = document.createElement('output');
+    value.value = slider.value + unit;
+    const label = labelWith(title + ' do pincel', slider);
+    label.className = 'range';
+    label.append(value);
+    slider.oninput = () => {
+      original.value = slider.value;
+      original.dispatchEvent(new Event('input'));
+      value.value = slider.value + unit;
+    };
+    list.append(label);
+  }
+  openDialog('Ajustes rápidos', paragraph(brush.label), list, button('Abrir painel de cor', () => {
+    dialog.close();
+    showPane('color', true);
+  }, 'outlined', 'color'));
 }
 
 function actions(...buttons) {
@@ -735,30 +771,44 @@ function openGallery() {
       };
       return { result: output };
     });
-    records.sort((first, second) => second.updated - first.updated);
-    for (const record of records) {
-      const current = record.id === project.id;
-      const element = button(record.name, () => current ? dialog.close() :
-        switchProject(async () => restoreProject(await databaseRequest(database, 'readonly', (store) => store.get(record.id)))), 'outlined');
-      element.append(Object.assign(document.createElement('small'), {
-        textContent: current ? 'Aberto' : `${record.width} × ${record.height}`
+    const filter = field('search', { placeholder: 'Buscar desenhos', autocomplete: 'off' });
+    const sort = document.createElement('select');
+    sort.append(new Option('Editados recentemente', 'recent'), new Option('Nome (A–Z)', 'name'));
+    sort.value = readPreference('gallery-order', 'recent');
+    const normalize = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR');
+    function renderRecords() {
+      const term = normalize(filter.value.trim());
+      const order = sort.value === 'name' ?
+        (a, b) => a.name.localeCompare(b.name, 'pt-BR') : (a, b) => b.updated - a.updated;
+      const matching = records.filter((record) => normalize(record.name).includes(term)).sort(order);
+      rows.replaceChildren(...matching.map((record) => {
+        const current = record.id === project.id;
+        const element = button(record.name, () => current ? dialog.close() :
+          switchProject(async () => restoreProject(await databaseRequest(database, 'readonly', (store) => store.get(record.id)))), 'outlined');
+        element.append(Object.assign(document.createElement('small'), {
+          textContent: current ? 'Aberto' : `${record.width} × ${record.height}`
+        }));
+        return element;
       }));
-      rows.append(element);
+      if (!matching.length) rows.append(paragraph(term ? 'Nenhum desenho corresponde à busca.' : 'Nenhum desenho salvo.'));
     }
-    if (!rows.childElementCount) rows.append(paragraph('Nenhum desenho salvo.'));
-    openDialog('Galeria', toolbar, rows);
+    filter.oninput = renderRecords;
+    sort.onchange = () => { writePreference('gallery-order', sort.value); renderRecords(); };
+    renderRecords();
+    openDialog('Galeria', toolbar, labelWith('Buscar desenhos', filter), labelWith('Ordenar por', sort), rows);
   });
 }
 
 function exportDialog() {
-  const exportPng = (opaque) => work(async () => {
+  const exportImage = (type, extension, opaque, quality) => work(async () => {
     const canvas = makeCanvas(project.width, project.height);
     const context = canvas.getContext('2d');
-    if (opaque) { context.fillStyle = PAPER; context.fillRect(0, 0, canvas.width, canvas.height); }
-    context.drawImage(renderer.canvas, 0, 0);
-    download(await canvasBlob(canvas), filename('png'));
-    canvas.width = canvas.height = 1;
-    dialog.close();
+    try {
+      if (opaque) { context.fillStyle = PAPER; context.fillRect(0, 0, canvas.width, canvas.height); }
+      context.drawImage(renderer.canvas, 0, 0);
+      download(await canvasBlob(canvas, type, quality), filename(extension));
+      dialog.close();
+    } finally { canvas.width = canvas.height = 1; }
   });
   const vectors = project.layers.filter((layer) => layer.visible && layer.opacity > 0 && layer.objects?.length);
   const exportSvg = button('SVG vetorial', () => {
@@ -771,13 +821,23 @@ function exportDialog() {
       { type: 'image/svg+xml' }), filename('svg'));
     dialog.close();
   }, 'outlined', 'export-svg');
-  const commands = [button('PNG transparente', () => exportPng(false), 'primary', 'export-png'), button('PNG com papel', () => exportPng(true), 'outlined', 'png-paper'),
+  const commands = [button('PNG transparente', () => exportImage('image/png', 'png', false), 'primary', 'export-png'),
+    button('PNG com papel', () => exportImage('image/png', 'png', true), 'outlined', 'png-paper'),
     button('Backup editável', () => work(async () => {
       download(await exportBackup(project), filename('lustero'));
       dialog.close();
     }), 'outlined', 'export-project')];
   if (vectors.length) commands.push(exportSvg);
-  openDialog('Exportar desenho', actions(...commands), paragraph('O backup editável preserva camadas raster e objetos vetoriais. Restaure pela Galeria.'));
+  const quality = field('range', { min: 10, max: 100, value: 90 });
+  const indicator = Object.assign(document.createElement('output'), { value: '90%' });
+  quality.oninput = () => { indicator.value = quality.value + '%'; };
+  const controls = labelWith('Qualidade de JPEG e WebP', quality);
+  controls.className = 'range';
+  controls.append(indicator);
+  openDialog('Exportar desenho', actions(...commands), controls,
+    actions(button('JPEG com papel', () => exportImage('image/jpeg', 'jpg', true, quality.valueAsNumber / 100), 'outlined'),
+      button('WebP transparente', () => exportImage('image/webp', 'webp', false, quality.valueAsNumber / 100), 'outlined')),
+    paragraph('O backup editável preserva camadas raster e objetos vetoriais. Restaure pela Galeria.'));
 }
 
 function historyDialog() {
@@ -843,7 +903,6 @@ function themeSettings() {
       preferences.theme = theme;
       savePreferences();
       setTheme();
-      review.href = './review.html?tema=' + preferences.theme;
       updateOfflineStatus();
     };
     label.append(radio, icon('theme-' + theme.toLowerCase()), document.createTextNode(theme));
@@ -851,32 +910,29 @@ function themeSettings() {
   }
   const row = actions(download, info);
   row.classList.add('theme-offline');
-  for (const [key, title] of [['solidTheme', 'Reduzir transparência'], ['economyTheme', 'Economizar efeitos visuais']]) {
-    const input = field('checkbox', { checked: preferences[key] });
-    input.onchange = () => { preferences[key] = input.checked; savePreferences(); setTheme(); };
-    row.append(labelWith(title, input, true));
-  }
-  const review = Object.assign(document.createElement('a'), {
-    href: './review.html?tema=' + preferences.theme, className: 'component-link', textContent: 'Avaliar os ícones dos quatro temas',
-    target: '_blank', rel: 'noopener'
-  });
   // Reopening the dialog while a download is running must still report completion.
   document.addEventListener('art-cache-change', updateOfflineStatus, { once: true });
   dialog.addEventListener('close', () => document.removeEventListener('art-cache-change', updateOfflineStatus), { once: true });
-  box.append(options, row, review);
+  box.append(options, row);
   updateOfflineStatus();
   return box;
 }
 
 function settingsDialog() {
-  const fields = document.createElement('fieldset');
-  fields.append(Object.assign(document.createElement('legend'), { textContent: 'Desenho e navegação' }));
-  const settings = [['rotate', 'Rotação com dois dedos'], ['precision', 'Cursor deslocado do dedo'],
-    ['undoTouch', 'Anular com toque de dois dedos'], ['velocity', 'Variar espessura em todos os pincéis'], ['smart', 'Corrigir forma ao manter o dedo pressionado'], ['intro', 'Exibir vinheta na abertura']];
-  for (const [key, label] of settings) {
+  function setting(key, label, update = () => {}) {
     const checkbox = field('checkbox', { checked: preferences[key] });
-    checkbox.addEventListener('change', () => { preferences[key] = checkbox.checked; savePreferences(); brushPanel.render(); drawingTools.mode(); });
-    fields.append(labelWith(label, checkbox, true));
+    checkbox.onchange = () => { preferences[key] = checkbox.checked; savePreferences(); update(); };
+    return labelWith(label, checkbox, true);
+  }
+  function category(name, ...items) {
+    const section = document.createElement('details');
+    section.className = 'settings-category';
+    section.open = name === 'Temas';
+    const summary = Object.assign(document.createElement('summary'), { textContent: name });
+    const controls = document.createElement('div');
+    controls.append(...items);
+    section.append(summary, controls);
+    return section;
   }
   const offset = field('range', { value: preferences.precisionOffset, min: '0', max: '72' });
   const distanceLabel = labelWith('Deslocamento do cursor (px)', offset);
@@ -885,7 +941,6 @@ function settingsDialog() {
     preferences.precisionOffset = Number(offset.value); distanceOutput.value = offset.value + ' px'; savePreferences();
   };
   distanceLabel.classList.add('range');
-  fields.append(distanceLabel, distanceOutput);
   const hand = document.createElement('select');
   hand.append(new Option('Destro', 'direita'), new Option('Canhoto', 'esquerda'));
   hand.value = preferences.hand;
@@ -897,19 +952,36 @@ function settingsDialog() {
     preferences.workspaceMode = profile.value; savePreferences(); setTheme();
     if (preferences.workspaceMode === 'beginner' && preferences.tool === 'gradiente') selectTool('caneta');
   };
-  openDialog('Configurações', themeSettings(), labelWith('Modo de trabalho', profile), labelWith('Posição das ferramentas', hand), fields, button('Sobre o estúdio', aboutDialog, 'outlined'));
+  openDialog('Configurações',
+    category('Temas', themeSettings()),
+    category('Aparência', setting('deskGrid', 'Mostrar pontos ao redor do papel', setTheme), setting('intro', 'Mostrar marca na abertura')),
+    category('Espaço de trabalho', labelWith('Modo de trabalho', profile), labelWith('Posição das ferramentas', hand)),
+    category('Desenho', setting('smart', 'Corrigir forma ao manter o dedo pressionado', drawingTools.mode)),
+    category('Pincéis', setting('velocity', 'Variar espessura em todos os pincéis', () => brushPanel.render())),
+    category('Gestos', setting('rotate', 'Rotação com dois dedos'), setting('undoTouch', 'Anular com toque de dois dedos')),
+    category('Navegação', button('Reenquadrar desenho', () => { dialog.close(); $('#fit').click(); }, 'outlined', 'center')),
+    category('Acessibilidade', setting('solidTheme', 'Reduzir transparência', setTheme), setting('precision', 'Cursor deslocado do dedo'), distanceLabel, distanceOutput),
+    category('Desempenho', setting('economyTheme', 'Economizar efeitos visuais', setTheme)),
+    category('Armazenamento', paragraph('Seus projetos ficam neste navegador. Guarde cópias .lustero para levar seus desenhos a outro endereço ou dispositivo.')),
+    category('Importação e exportação', actions(
+      button('Abrir exportação', exportDialog, 'outlined', 'export'),
+      button('Restaurar projeto na galeria', openGallery, 'outlined', 'backup-restore'))),
+    category('Sobre o aplicativo', button('Sobre o estúdio', aboutDialog, 'outlined', 'help')));
 }
 
 function aboutDialog() {
-  const logo = Object.assign(document.createElement('img'), {
-    src: './assets/logo-oficial.webp', alt: 'Lustero Entertainment', className: 'about-logo', width: 160, height: 160
-  });
-  openDialog('Sobre o estúdio', logo, paragraph('Lustero Drawing Studio · 0.5.0-alpha.2'),
-    paragraph('Estúdio de desenho manual da Lustero Entertainment. Seus projetos ficam neste dispositivo.'));
+  const marks = document.createElement('div');
+  marks.className = 'about-marks';
+  for (const [file, alt] of [['logo-ds-192.png', 'Lustero Drawing Studio'], ['logo-oficial.webp', 'Marca institucional da Lustero Company']]) {
+    marks.append(Object.assign(document.createElement('img'), { src: './assets/' + file, alt, width: 88, height: 88 }));
+  }
+  openDialog('Sobre o estúdio', marks, paragraph('Lustero Drawing Studio · 0.5.0-alpha.3'),
+    paragraph('Desenvolvido pela Lustero Company. Seus projetos ficam neste dispositivo.'));
 }
 
 function helpDialog() {
   openDialog('Como usar', paragraph('Arraste um dedo para desenhar. Use dois dedos para mover, ampliar ou girar. Toque na porcentagem de zoom para reenquadrar.'),
+    paragraph(`Desenho atual · ${project.width} × ${project.height} px`),
     paragraph('Em Formas, arraste para construir a geometria. Para corrigir um traço livre, ligue a correção, desenhe e mantenha o dedo parado até a forma aparecer.'),
     paragraph('No computador, use a roda para ampliar e segure Espaço para arrastar o papel.'),
     paragraph('No iPhone, abra no Safari. Toque em Compartilhar e em Adicionar à Tela de Início. Ative Abrir como App da Web se a opção aparecer e toque em Adicionar.'),
@@ -922,23 +994,19 @@ function helpDialog() {
 function showIntro() {
   if (!preferences.intro || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const splash = $('#splash');
-  const video = $('#intro');
   const regions = [$('.masthead'), $('.studio')];
-  const timeout = setTimeout(close, 4900);
+  const timeout = setTimeout(close, 1000);
   function close() {
     clearTimeout(timeout);
-    video.pause();
     splash.hidden = true;
     for (const region of regions) region.inert = false;
     if (document.activeElement === document.body) $('#gallery').focus({ preventScroll: true });
   }
   splash.hidden = false;
   for (const region of regions) region.inert = true;
-  video.addEventListener('ended', close, { once: true });
   splash.onkeydown = (event) => { if (event.key === 'Escape') close(); };
   $('#skip-intro').focus();
   $('#skip-intro').addEventListener('click', close, { once: true });
-  video.play().catch(() => {});
 }
 
 function paletteForm(entry, save) {
@@ -995,6 +1063,18 @@ function connect() {
   $('#toggle-inspector').onclick = () => setInspector(inspector.hidden);
   $('#ink-chip').onclick = () => showPane('color', true);
   $('#quick-brush').onclick = () => brushPanel.togglePaint();
+  $('#quick-settings').onclick = quickBrushSettings;
+  $('#header-more').onclick = () => setHeaderExtras(!$('#header-extra').hasAttribute('data-open'));
+  $('#header-extra').addEventListener('click', () => setHeaderExtras(false));
+  document.addEventListener('pointerdown', (event) => {
+    if (!event.target.closest('.mast-actions')) setHeaderExtras(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && $('#header-extra').hasAttribute('data-open')) {
+      setHeaderExtras(false);
+      $('#header-more').focus();
+    }
+  });
   $('#tool-guide').onclick = contextHelp;
   $('#brush-library-open').onclick = () => {
     if (!inspector.hidden && pane === 'brush') setInspector(false);
@@ -1042,6 +1122,7 @@ function connect() {
   };
   $('#reference-side').onclick = () => { reference.dataset.side = reference.dataset.side === 'start' ? 'end' : 'start'; };
   $('#reference-size').oninput = (event) => reference.style.setProperty('--reference-size', event.target.value + '%');
+  $('#reference-opacity').oninput = (event) => { referenceImage.style.opacity = event.target.valueAsNumber / 100; };
   $('#reference-file').onchange = (event) => {
     const [file] = event.target.files;
     event.target.value = '';

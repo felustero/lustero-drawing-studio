@@ -9,7 +9,8 @@ const port = Number(process.env.PORT ?? 3000);
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json',
-  '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
+  '.json': 'application/json', '.mp4': 'video/mp4',
 };
 
 createServer(async (request, response) => {

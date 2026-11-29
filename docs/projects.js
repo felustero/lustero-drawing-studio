@@ -64,10 +64,11 @@ export async function saveProject(db, record, previousUpdate) {
   });
 }
 
-export function canvasBlob(canvas) {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Não foi possível codificar a imagem.')), 'image/png');
-  });
+export function canvasBlob(canvas, type = 'image/png', quality) {
+  return new Promise((resolve, reject) => canvas.toBlob((blob) => {
+    if (!blob || blob.type !== type) reject(new Error('Este navegador não conseguiu exportar o formato solicitado.'));
+    else resolve(blob);
+  }, type, quality));
 }
 
 function fileData(blob) {

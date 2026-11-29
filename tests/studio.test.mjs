@@ -9,12 +9,12 @@ import { chromium, devices } from 'playwright';
 const prefix = '/lustero-drawing-studio/';
 const types = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4'
+  '.json': 'application/json', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4'
 };
 let browser;
 let server;
 let url;
-let workerVersion = '0.5.0-alpha.2';
+let workerVersion = '0.5.0-alpha.3';
 
 before(async () => {
   server = createServer(async (request, response) => {
@@ -23,7 +23,7 @@ before(async () => {
     const file = path.slice(prefix.length) || 'index.html';
     try {
       let body = await readFile(new URL('../docs/' + file, import.meta.url));
-      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.2'", `VERSION = '${workerVersion}'`);
+      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.3'", `VERSION = '${workerVersion}'`);
       response.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-store' }).end(body);
     } catch {
       response.writeHead(404).end();
@@ -201,6 +201,7 @@ test('toque e gestos em tela com dimensões de iPhone, em retrato e paisagem', a
     const art = await opaquePixels(page);
     assert.ok(art > 4000);
     await choose(page, 'Configurações');
+    await page.locator('summary').getByText('Gestos', { exact: true }).click();
     await page.getByRole('checkbox', { name: /Anular com toque de dois dedos/ }).check();
     await choose(page, 'Fechar');
     await send('touchStart', point(.32, .55));
@@ -274,7 +275,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     await ready(next);
     await next.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.includes('lustero-studio-0.4.1-test') && !keys.includes('lustero-studio-0.5.0-alpha.2');
+      return keys.includes('lustero-studio-0.4.1-test') && !keys.includes('lustero-studio-0.5.0-alpha.3');
     });
     assert.equal(await opaquePixels(next), connectedArt);
     assert.deepEqual(errors, []);
@@ -289,6 +290,7 @@ const choose = (page, name) => control(page, name).click();
 
 async function enableSmart(page) {
   await choose(page, 'Configurações');
+  await page.locator('summary').getByText('Desenho', { exact: true }).click();
   await page.getByRole('checkbox', { name: 'Corrigir forma ao manter o dedo pressionado' }).check();
   await choose(page, 'Fechar');
 }
@@ -882,6 +884,7 @@ test('biblioteca única, descrições, perfis e ponto de controle recuperável',
     await page.getByRole('heading', { name: 'Tutorial · Borracha', exact: true }).waitFor();
     await choose(page, 'Fechar');
     await choose(page, 'Configurações');
+    await page.locator('summary').getByText('Espaço de trabalho', { exact: true }).click();
     await page.getByLabel('Modo de trabalho').selectOption('beginner');
     await choose(page, 'Fechar');
     assert.equal(await page.locator('[data-tool="gradiente"]').isVisible(), false);
@@ -1061,6 +1064,7 @@ test('quatro temas no editor, troca sem perder traços, preferência e Glass dur
     await ready(page);
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'Glass');
     await choose(page, 'Configurações');
+    await page.locator('summary').getByText('Acessibilidade', { exact: true }).click();
     await page.getByRole('checkbox', { name: 'Reduzir transparência' }).check();
     await choose(page, 'Fechar');
     assert.equal(await page.locator('.inspector').evaluate((element) => getComputedStyle(element).backdropFilter), 'none');
@@ -1179,6 +1183,117 @@ test('ajustes tonais preservam alfa e histórico; luminosidade é ajuste da imag
     assert.equal(lighter[3], before[3]);
     await choose(page, 'Desfazer');
     assert.deepEqual(await sample(page, 0.5, 0.5), before);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('cabeçalho compacto, ajustes do pincel e opções do papel funcionam no iPhone emulado', async () => {
+  const { context, page, errors } = await open({ ...devices['iPhone 13'], defaultBrowserType: 'chromium' });
+  try {
+    const header = await page.locator('.masthead').boundingBox();
+    assert.ok(header.height <= 54);
+    for (const id of ['undo', 'redo', 'toggle-inspector', 'settings', 'header-more']) {
+      const size = await page.locator('#' + id).boundingBox();
+      assert.ok(size.height >= 44 && size.width >= 44, id);
+    }
+    assert.equal(await page.locator('#gallery').isVisible(), false);
+    await choose(page, 'Mais ações do desenho');
+    await choose(page, 'Galeria');
+    assert.equal(await page.locator('#header-more').getAttribute('aria-expanded'), 'false');
+    await choose(page, 'Fechar');
+
+    await choose(page, 'Ajustes rápidos do pincel');
+    const width = page.getByLabel('Espessura do pincel');
+    await width.focus();
+    await width.press('End');
+    assert.equal(await page.locator('#size').inputValue(), '200');
+    await choose(page, 'Fechar');
+    assert.equal(await page.locator('#inspector').isVisible(), false);
+    await stroke(page);
+    await ready(page);
+    const art = await opaquePixels(page);
+    await choose(page, 'Configurações');
+    assert.equal(await page.getByRole('link', { name: 'Avaliar os ícones dos quatro temas' }).count(), 0);
+    await page.locator('summary').getByText('Aparência', { exact: true }).click();
+    await page.getByRole('checkbox', { name: 'Mostrar pontos ao redor do papel' }).check();
+    await choose(page, 'Fechar');
+    assert.equal(await opaquePixels(page), art);
+    await page.reload();
+    await ready(page);
+    assert.equal(await page.locator('html[data-desk-grid]').count(), 1);
+    assert.equal(await opaquePixels(page), art);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('manifesto adulterado não marca tema offline e a ausência de PNG registra fallback', async () => {
+  const { context, page } = await open({ serviceWorkers: 'block' });
+  try {
+    await context.route('**/Classic/integrity.json', (route) => route.fulfill({ json: { 'brush-library': 'invalido' } }));
+    const rejected = await page.evaluate(async () => {
+      const { downloadTheme, themeIsOffline } = await import('./design-system.js');
+      try { await downloadTheme('Classic'); }
+      catch (error) { return { message: error.message, ready: await themeIsOffline('Classic') }; }
+    });
+    assert.deepEqual(rejected, { message: 'O manifesto do tema falhou na verificação de integridade.', ready: false });
+    const asset = '**/Classic/*/brush-library.png';
+    await context.route(asset, (route) => route.abort());
+    await choose(page, 'Configurações');
+    await page.getByRole('radio', { name: 'Classic', exact: true }).check();
+    await choose(page, 'Fechar');
+    const icon = page.locator('#brush-library-open i');
+    await icon.locator('svg').waitFor();
+    assert.equal(await icon.getAttribute('data-art-fallback'), 'arte-indisponível');
+    const fallback = await page.evaluate(async () => (await import('./icons.js')).iconFallbacks());
+    assert.ok(fallback.some(({ id, theme, reason }) => id === 'brush-library' && theme === 'Classic' && reason === 'arte-indisponível'));
+    await context.unroute(asset);
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await icon.locator('picture[data-ready]').waitFor();
+    assert.equal(await icon.locator('svg').count(), 0);
+  } finally { await context.close(); }
+});
+
+test('galeria filtra nomes e exporta JPEG e WebP sem modificar os pixels do projeto', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await choose(page, 'Sem título');
+    await page.getByRole('textbox', { name: 'Nome' }).fill('Ébano');
+    await choose(page, 'Salvar nome');
+    await stroke(page);
+    await ready(page);
+    const art = await opaquePixels(page);
+    await choose(page, 'Galeria');
+    const search = page.getByRole('searchbox', { name: 'Buscar desenhos' });
+    await search.fill('outra');
+    await page.getByText('Nenhum desenho corresponde à busca.').waitFor();
+    await search.fill('ebano');
+    await page.locator('.gallery-list').getByRole('button', { name: /Ébano/ }).waitFor();
+    await page.getByRole('combobox', { name: 'Ordenar por' }).selectOption('name');
+    await choose(page, 'Fechar');
+    for (const [label, extension, magic, alpha] of [
+      ['JPEG com papel', '.jpg', 'ffd8', 255], ['WebP transparente', '.webp', '52494646', 0]
+    ]) {
+      await choose(page, 'Exportar');
+      const quality = page.getByRole('slider', { name: /Qualidade de JPEG e WebP/ });
+      await quality.focus();
+      await quality.press('Home');
+      const pending = page.waitForEvent('download');
+      await choose(page, label);
+      const file = await pending;
+      assert.ok(file.suggestedFilename().endsWith(extension));
+      const bytes = await readFile(await file.path());
+      assert.ok(bytes.toString('hex', 0, 4).startsWith(magic));
+      const corner = await page.evaluate(async ({ label, base64 }) => {
+        const mime = label.startsWith('JPEG') ? 'image/jpeg' : 'image/webp';
+        const image = await createImageBitmap(await (await fetch('data:' + mime + ';base64,' + base64)).blob());
+        const pixels = document.createElement('canvas').getContext('2d');
+        pixels.drawImage(image, 0, 0);
+        image.close();
+        return pixels.getImageData(0, 0, 1, 1).data[3];
+      }, { label, base64: bytes.toString('base64') });
+      assert.equal(corner, alpha);
+    }
+    assert.equal(await opaquePixels(page), art);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
