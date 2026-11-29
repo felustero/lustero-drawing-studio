@@ -975,7 +975,7 @@ function aboutDialog() {
   for (const [file, alt] of [['logo-ds-192.png', 'Lustero Drawing Studio'], ['logo-oficial.webp', 'Marca institucional da Lustero Company']]) {
     marks.append(Object.assign(document.createElement('img'), { src: './assets/' + file, alt, width: 88, height: 88 }));
   }
-  openDialog('Sobre o estúdio', marks, paragraph('Lustero Drawing Studio · 0.5.0-alpha.3'),
+  openDialog('Sobre o estúdio', marks, paragraph('Lustero Drawing Studio · 0.5.0-alpha.4'),
     paragraph('Desenvolvido pela Lustero Company. Seus projetos ficam neste dispositivo.'));
 }
 

@@ -9,11 +9,3 @@ figure { margin: 0; padding: 10px; background: #211c24; border: 1px solid #76556
 figcaption { margin-bottom: 6px; font-weight: 600; }
 img { display: block; width: 100%; height: auto; border-radius: 4px; }
 .capturas figure > a + a { display: inline-block; margin-top: 8px; }
-.comparacao ul { padding: 0; margin: 0; list-style: none; }
-.comparacao li { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px; }
-.comparacao h3 { grid-column: 1 / -1; margin: 0; font-size: 1rem; }
-.comparacao figure { padding: 8px; }
-.comparacao figcaption { font-size: .8rem; }
-.comparacao :is(.amostra, .controle) { margin-inline: auto; object-fit: contain; }
-.comparacao .amostra { width: min(100%, 64px); aspect-ratio: 1; }
-.comparacao .controle { width: auto; max-width: 100%; }

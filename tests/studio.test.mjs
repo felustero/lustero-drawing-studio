@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { createServer } from 'node:http';
@@ -14,7 +15,7 @@ const types = {
 let browser;
 let server;
 let url;
-let workerVersion = '0.5.0-alpha.3';
+let workerVersion = '0.5.0-alpha.4';
 let disconnectServer = false;
 
 before(async () => {
@@ -26,7 +27,7 @@ before(async () => {
     const file = path.slice(prefix.length) || 'index.html';
     try {
       let body = await readFile(new URL('../docs/' + file, import.meta.url));
-      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.3'", `VERSION = '${workerVersion}'`);
+      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.4'", `VERSION = '${workerVersion}'`);
       response.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-store' }).end(body);
     } catch {
       response.writeHead(404).end();
@@ -278,7 +279,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     await ready(next);
     await next.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.includes('lustero-studio-0.4.1-test-root') && !keys.includes('lustero-studio-0.5.0-alpha.3-root');
+      return keys.includes('lustero-studio-0.4.1-test-root') && !keys.includes('lustero-studio-0.5.0-alpha.4-root');
     });
     assert.equal(await opaquePixels(next), connectedArt);
     assert.deepEqual(errors, []);
@@ -643,7 +644,7 @@ test('WebKit com viewport do iPhone reabre projetos e edita formas', { skip: !pr
     await page.getByRole('button', { name: 'Configurações', exact: true }).tap();
     await page.getByRole('radio', { name: 'Glass', exact: true }).check();
     await page.getByRole('button', { name: 'Fechar', exact: true }).tap();
-    await page.waitForFunction(() => document.querySelector('#brush-library-open picture[data-ready] img')?.currentSrc.includes('/Glass/'));
+    await page.waitForFunction(() => document.querySelector('#brush-library-open picture[data-ready] img')?.currentSrc.includes('/06_PNG_GLASS/'));
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'Glass');
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     const beforeDisconnect = await opaquePixels(page);
@@ -991,33 +992,33 @@ test('fogo revisado forma um núcleo contínuo e mantém o fogo anterior em Lega
   } finally { await context.close(); }
 });
 
-test('o acervo oferece 201 funções nos quatro temas, com densidades e revisão distintas', async () => {
-  const { catalog, iconAsset } = await import('../docs/design-system.js');
+test('o acervo oferece 201 funções nos quatro temas, com dimensões e hashes dos PNGs oficiais', async () => {
+  const { artwork, catalog, iconAsset } = await import('../docs/design-system.js');
   const ids = Object.keys(catalog.icons);
-  const work = JSON.parse(await readFile(new URL('../design-system/work-original/manifesto.json', import.meta.url), 'utf8'));
+  const work = JSON.parse(await readFile(new URL('../design-system/icon-system-2/Manifesto.json', import.meta.url), 'utf8'));
+  const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
   assert.equal(ids.length, 201);
-  assert.equal(catalog.revision, 'work-original');
-  assert.equal(work.length, 804);
+  assert.equal(catalog.revision, 'work-2-test');
+  assert.equal(Object.values(work).reduce((count, theme) => count + Object.keys(theme).length, 0), 804);
   assert.equal(catalog.controls.length, 17);
   assert.equal(ids.filter((id) => catalog.icons[id].approved.includes('Classic')).length, 18);
   assert.equal(iconAsset('unknown', 'Glass', 24, 3), null);
-  assert.equal(iconAsset('brush', 'Classic', 32, 2).size, 64);
-  assert.equal(iconAsset('brush', 'Dark', 64, 3).size, 192);
+  assert.equal(iconAsset('brush', 'Classic', 32, 2).size, 256);
+  assert.equal(iconAsset('brush', 'Dark', 64, 3).size, 256);
   for (const theme of catalog.themes) {
-    const controlArt = await Promise.all(ids.map(async (id) => {
+    const index = await readFile(new URL('../docs/' + artwork.integrity[theme].path, import.meta.url));
+    assert.equal(digest(index), artwork.integrity[theme].sha256);
+    const hashes = JSON.parse(index);
+    await Promise.all(ids.map(async (id) => {
       const path = new URL(iconAsset(id, theme, 32, 3).png);
-      assert.ok(path.pathname.endsWith('/work-original/' + theme + '/96/' + id + '.png'));
+      assert.ok(path.pathname.endsWith('/work-2-test/' + artwork.folders[theme] + '/' + id + '.png'));
       const png = await readFile(path);
-      assert.equal(png.readUInt32BE(16), 96, path.pathname);
-      assert.equal(png.readUInt32BE(20), 96, path.pathname);
-      // PNG is RGBA or indexed with transparency, depending on its source.
-      assert.ok([3, 4, 6].includes(png[25]) || png.includes(Buffer.from('tRNS')));
-      return [id, png];
+      assert.equal(png.readUInt32BE(16), 256, path.pathname);
+      assert.equal(png.readUInt32BE(20), 256, path.pathname);
+      assert.ok([4, 6].includes(png[25]) || png.includes(Buffer.from('tRNS')));
+      assert.equal(digest(png), hashes[id], path.pathname);
     }));
-    const icons = new Map(controlArt);
-    // The Work's original export uses the same artwork in both slots.
-    // The IDs and the accessible names still represent different controls.
-    assert.ok(icons.get('sun').equals(icons.get('theme-light')));
+    assert.equal(hashes.sun === hashes['theme-light'], theme === 'Classic');
     assert.notEqual(iconAsset('sun', theme, 32, 3).png, iconAsset('theme-light', theme, 32, 3).png);
     assert.notEqual(catalog.icons.sun.name, catalog.icons['theme-light'].name);
   }
@@ -1026,6 +1027,7 @@ test('o acervo oferece 201 funções nos quatro temas, com densidades e revisão
 test('quatro temas no editor, troca sem perder traços, preferência e Glass durante o desenho', async () => {
   const { context, page, errors } = await open({ viewport: { width: 1366, height: 900 } });
   try {
+    const { artwork } = await import('../docs/design-system.js');
     await stroke(page);
     await ready(page);
     const art = await opaquePixels(page);
@@ -1038,17 +1040,18 @@ test('quatro temas no editor, troca sem perder traços, preferência e Glass dur
       await choose(page, 'Fechar');
       assert.equal(page.url(), before);
       assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
-      await page.waitForFunction((name) => {
+      const folder = artwork.folders[theme];
+      await page.waitForFunction((folder) => {
         const image = document.querySelector('#brush-library-open picture img');
-        return image?.naturalWidth === 32 && image.currentSrc.includes('/work-original/' + name + '/');
-      }, theme);
+        return image?.naturalWidth === 256 && image.currentSrc.includes('/work-2-test/' + folder + '/');
+      }, folder);
       for (const [control, icon] of [
         ['#brush-library-open', 'brush-library'], ['#tools [data-tool="objetos"]', 'transform'],
         ['#fit', 'center'], ['#quick-brush', 'eraser'], ['[data-pane="layers"]', 'layers']
       ]) {
         const image = page.locator(control + ' picture img');
         const source = await image.getAttribute('src');
-        assert.ok(source.includes('/work-original/' + theme + '/') && source.endsWith('/' + icon + '.png'), source);
+        assert.ok(source.includes('/work-2-test/' + folder + '/') && source.endsWith('/' + icon + '.png'), source);
         assert.equal(await page.locator(control + ' i[data-icon] svg').count(), 0);
       }
       assert.equal(await opaquePixels(page), art);
@@ -1058,7 +1061,7 @@ test('quatro temas no editor, troca sem perder traços, preferência e Glass dur
     }
     const bounds = await page.locator('#brush-library-open').boundingBox();
     assert.ok(bounds.width >= 44 && bounds.height >= 44);
-    assert.ok((await png.getAttribute('src')).includes('/Dark/'));
+    assert.ok((await png.getAttribute('src')).includes('/07_PNG_DARK/'));
     await choose(page, 'Configurações');
     await page.getByRole('radio', { name: 'Glass', exact: true }).check();
     await choose(page, 'Fechar');
@@ -1082,7 +1085,7 @@ test('quatro temas no editor, troca sem perder traços, preferência e Glass dur
   } finally { await context.close(); }
 });
 
-test('cache de tema completo, fallback de densidade offline e prévia navegável', async () => {
+test('cache de tema completo, variante de 256 px offline e prévia navegável', async () => {
   const { context, page, errors } = await open({ ...devices['iPhone 13'], defaultBrowserType: 'chromium', reducedMotion: 'reduce' });
   try {
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
@@ -1091,8 +1094,8 @@ test('cache de tema completo, fallback de densidade offline e prévia navegável
     await choose(page, 'Baixar tema para uso offline');
     await page.locator('.theme-offline [role=status]').getByText('Classic disponível offline', { exact: true }).waitFor({ timeout: 30000 });
     const cacheItems = await page.evaluate(async () => {
-      const cache = await caches.open('lustero-art-work-original-Classic');
-      return (await cache.keys()).filter((request) => request.url.includes('/Classic/96/') && request.url.endsWith('.png')).length;
+      const cache = await caches.open('lustero-art-work-2-test-Classic');
+      return (await cache.keys()).filter((request) => request.url.includes('/05_PNG_CLASSIC/') && request.url.endsWith('.png')).length;
     });
     assert.equal(cacheItems, 201);
     await choose(page, 'Fechar');
@@ -1239,14 +1242,14 @@ test('cabeçalho compacto, ajustes do pincel e opções do papel funcionam no iP
 test('manifesto adulterado não marca tema offline e a ausência de PNG registra fallback', async () => {
   const { context, page } = await open({ serviceWorkers: 'block' });
   try {
-    await context.route('**/Classic/integrity.json', (route) => route.fulfill({ json: { 'brush-library': 'invalido' } }));
+    await context.route('**/05_PNG_CLASSIC/integrity.json', (route) => route.fulfill({ json: { 'brush-library': 'invalido' } }));
     const rejected = await page.evaluate(async () => {
       const { downloadTheme, themeIsOffline } = await import('./design-system.js');
       try { await downloadTheme('Classic'); }
       catch (error) { return { message: error.message, ready: await themeIsOffline('Classic') }; }
     });
     assert.deepEqual(rejected, { message: 'O manifesto do tema falhou na verificação de integridade.', ready: false });
-    const asset = '**/Classic/*/brush-library.png';
+    const asset = '**/05_PNG_CLASSIC/brush-library.png';
     await context.route(asset, (route) => route.abort());
     await choose(page, 'Configurações');
     await page.getByRole('radio', { name: 'Classic', exact: true }).check();
@@ -1255,7 +1258,9 @@ test('manifesto adulterado não marca tema offline e a ausência de PNG registra
     await icon.locator('svg').waitFor();
     assert.equal(await icon.getAttribute('data-art-fallback'), 'arte-indisponível');
     const fallback = await page.evaluate(async () => (await import('./icons.js')).iconFallbacks());
-    assert.ok(fallback.some(({ id, theme, reason }) => id === 'brush-library' && theme === 'Classic' && reason === 'arte-indisponível'));
+    assert.ok(fallback.some(({ id, theme, reason, file, area, replacement }) =>
+      id === 'brush-library' && theme === 'Classic' && reason === 'arte-indisponível' &&
+      file === '05_PNG_CLASSIC/brush-library.png' && area === 'Ferramentas de desenho' && replacement === 'SVG provisório'));
     await context.unroute(asset);
     await page.evaluate(() => window.dispatchEvent(new Event('online')));
     await icon.locator('picture[data-ready]').waitFor();

@@ -1,0 +1,805 @@
+﻿tema,id,funcao,master,resolucoes_px,referencia_no_app,situacao_historica
+Classic,brush,Pincel,Classic/masters/brush.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#brush,ícone existente
+Classic,brush-library,Biblioteca de pincéis,Classic/masters/brush-library.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,pencil,Lápis,Classic/masters/pencil.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#pencil,ícone existente
+Classic,pen,Caneta,Classic/masters/pen.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#pen,ícone existente
+Classic,ink,Nanquim,Classic/masters/ink.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,eraser,Borracha,Classic/masters/eraser.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#eraser,ícone existente
+Classic,fill,Balde de preenchimento,Classic/masters/fill.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#fill,ícone existente
+Classic,eyedropper,Conta-gotas,Classic/masters/eyedropper.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#eyedropper,ícone existente
+Classic,airbrush,Aerógrafo,Classic/masters/airbrush.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,spray,Spray,Classic/masters/spray.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,smudge,Esfumador,Classic/masters/smudge.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,blur,Desfoque,Classic/masters/blur.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,text,Texto,Classic/masters/text.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,shape,Formas,Classic/masters/shape.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#shape,ícone existente
+Classic,line,Linha reta,Classic/masters/line.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.line,controle localizado
+Classic,circle,Círculo,Classic/masters/circle.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.circle,controle localizado
+Classic,oval,Oval,Classic/masters/oval.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.oval,controle localizado
+Classic,ellipse,Elipse,Classic/masters/ellipse.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.ellipse,controle localizado
+Classic,rect,Retângulo,Classic/masters/rect.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.rect,controle localizado
+Classic,roundrect,Retângulo arredondado,Classic/masters/roundrect.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,triangle,Triângulo,Classic/masters/triangle.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.triangle,controle localizado
+Classic,polygon,Polígono,Classic/masters/polygon.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.polygon,controle localizado
+Classic,arc,Arco,Classic/masters/arc.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.arc,controle localizado
+Classic,bezier,Curvas Bézier,Classic/masters/bezier.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.bezier,controle localizado
+Classic,nodes,Edição de nós,Classic/masters/nodes.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#nodes,ícone existente
+Classic,node-add,Adicionar nó,Classic/masters/node-add.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:356,controle localizado
+Classic,node-remove,Excluir nó,Classic/masters/node-remove.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:360,controle localizado
+Classic,ruler,Régua reta,Classic/masters/ruler.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#ruler,ícone existente
+Classic,french-ruler,Régua francesa,Classic/masters/french-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.french,controle localizado
+Classic,ellipse-ruler,Régua elíptica,Classic/masters/ellipse-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.ellipse,controle localizado
+Classic,radial,Régua radial,Classic/masters/radial.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.radial,controle localizado
+Classic,perspective,Perspectiva,Classic/masters/perspective.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.perspective,controle localizado
+Classic,symmetry,Simetria,Classic/masters/symmetry.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.symmetry,controle localizado
+Classic,grid,Grade,Classic/masters/grid.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.grid,controle localizado
+Classic,magnet,Encaixe magnético,Classic/masters/magnet.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,selection,Seleção retangular,Classic/masters/selection.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#selection,ícone existente
+Classic,ellipse-select,Seleção elíptica,Classic/masters/ellipse-select.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,lasso,Laço,Classic/masters/lasso.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Classic,polygon-lasso,Laço poligonal,Classic/masters/polygon-lasso.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,wand,Varinha mágica,Classic/masters/wand.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Classic,select-all,Selecionar tudo,Classic/masters/select-all.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,invert-select,Inverter seleção,Classic/masters/invert-select.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:666,controle localizado
+Classic,select-add,Adicionar à seleção,Classic/masters/select-add.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,select-remove,Subtrair seleção,Classic/masters/select-remove.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,deselect,Cancelar seleção,Classic/masters/deselect.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:668,controle localizado
+Classic,move,Mover,Classic/masters/move.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,transform,Transformar,Classic/masters/transform.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:667,controle localizado
+Classic,resize,Redimensionar,Classic/masters/resize.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,rotate,Girar,Classic/masters/rotate.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#rotate,ícone existente
+Classic,flip-h,Espelhar horizontalmente,Classic/masters/flip-h.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,flip-v,Espelhar verticalmente,Classic/masters/flip-v.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,distort,Distorcer,Classic/masters/distort.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,mesh,Deformação por malha,Classic/masters/mesh.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,liquify,Liquefazer,Classic/masters/liquify.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,grow,Expandir seleção,Classic/masters/grow.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,shrink,Contrair seleção,Classic/masters/shrink.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,cut,Recortar,Classic/masters/cut.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:661,controle localizado
+Classic,copy,Copiar,Classic/masters/copy.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:660,controle localizado
+Classic,paste,Colar,Classic/masters/paste.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:670,controle localizado
+Classic,duplicate,Duplicar,Classic/masters/duplicate.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:564,controle localizado
+Classic,layers,Camadas,Classic/masters/layers.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#layers,ícone existente
+Classic,layer-add,Adicionar camada,Classic/masters/layer-add.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,layer-copy,Duplicar camada,Classic/masters/layer-copy.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,layer-delete,Excluir camada,Classic/masters/layer-delete.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:587,controle localizado
+Classic,merge,Mesclar camadas,Classic/masters/merge.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:625,controle localizado
+Classic,group,Agrupar,Classic/masters/group.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,ungroup,Desagrupar,Classic/masters/ungroup.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,layer-up,Subir camada,Classic/masters/layer-up.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:583,controle localizado
+Classic,layer-down,Descer camada,Classic/masters/layer-down.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:585,controle localizado
+Classic,eye,Mostrar camada,Classic/masters/eye.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#eye,ícone existente
+Classic,hidden,Ocultar camada,Classic/masters/hidden.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#hidden,ícone existente
+Classic,lock,Bloquear,Classic/masters/lock.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#lock,ícone existente
+Classic,unlock,Desbloquear,Classic/masters/unlock.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,alpha-lock,Bloqueio alfa,Classic/masters/alpha-lock.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,clip-mask,Máscara de recorte,Classic/masters/clip-mask.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,layer-mask,Máscara de camada,Classic/masters/layer-mask.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,vector-layer,Camada vetorial,Classic/masters/vector-layer.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,reference-layer,Camada de referência,Classic/masters/reference-layer.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,adjust-layer,Camada de ajuste,Classic/masters/adjust-layer.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,blend,Modos de mesclagem,Classic/masters/blend.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,palette,Paleta,Classic/masters/palette.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,color,Círculo cromático,Classic/masters/color.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#color,ícone existente
+Classic,gradient,Gradiente,Classic/masters/gradient.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#gradient,ícone existente
+Classic,checker,Transparência,Classic/masters/checker.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,opacity,Opacidade,Classic/masters/opacity.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,saturation,Saturação,Classic/masters/saturation.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,sun,Luminosidade,Classic/masters/sun.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,swap,Trocar cores,Classic/masters/swap.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#swap,ícone existente
+Classic,primary,Cor primária,Classic/masters/primary.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,secondary,Cor secundária,Classic/masters/secondary.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,favorite-colors,Cores favoritas,Classic/masters/favorite-colors.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,undo,Anular,Classic/masters/undo.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#undo,ícone existente
+Classic,redo,Refazer,Classic/masters/redo.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#redo,ícone existente
+Classic,history,Histórico,Classic/masters/history.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,restore,Restaurar,Classic/masters/restore.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,checkpoint,Checkpoint,Classic/masters/checkpoint.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,brush-studio,Brush Studio,Classic/masters/brush-studio.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,pattern-studio,Pattern Studio,Classic/masters/pattern-studio.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,texture,Texturas,Classic/masters/texture.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,dots,Pontilhismo,Classic/masters/dots.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,hatch,Hachuras,Classic/masters/hatch.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,crosshatch,Hachuras cruzadas,Classic/masters/crosshatch.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,halftone,Retículas,Classic/masters/halftone.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,pattern,Padrões,Classic/masters/pattern.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,border,Contornos decorativos,Classic/masters/border.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,filter,Filtros,Classic/masters/filter.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,spark,Efeitos especiais,Classic/masters/spark.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,grain,Granulação,Classic/masters/grain.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,star,Favoritos,Classic/masters/star.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#star,ícone existente
+Classic,recent-brush,Pincéis recentes,Classic/masters/recent-brush.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,brush-import,Importar pincel,Classic/masters/brush-import.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,brush-export,Exportar pincel,Classic/masters/brush-export.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:409,controle localizado
+Classic,qr,QR Code,Classic/masters/qr.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:413,controle localizado
+Classic,brush-new,Criar pincel,Classic/masters/brush-new.png,24 32 48 64 72 96 128 144 192 256,docs/pattern-panel.js:78,controle localizado
+Classic,brush-edit,Editar pincel,Classic/masters/brush-edit.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,project-new,Novo projeto,Classic/masters/project-new.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:679,controle localizado
+Classic,open,Abrir,Classic/masters/open.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,save,Salvar,Classic/masters/save.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,save-as,Salvar como,Classic/masters/save-as.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,import,Importar,Classic/masters/import.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:323,controle localizado
+Classic,export,Exportar,Classic/masters/export.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#export,ícone existente
+Classic,export-png,Exportar PNG,Classic/masters/export-png.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:735,controle localizado
+Classic,export-project,Exportar projeto editável,Classic/masters/export-project.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,gallery,Galeria,Classic/masters/gallery.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#gallery,ícone existente
+Classic,folder,Pasta,Classic/masters/folder.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,backup,Backup,Classic/masters/backup.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:736,controle localizado
+Classic,backup-restore,Restaurar backup,Classic/masters/backup-restore.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:680,controle localizado
+Classic,rename,Renomear,Classic/masters/rename.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,reference,Referência visual,Classic/masters/reference.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,hand,Mão,Classic/masters/hand.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#hand,ícone existente
+Classic,zoom,Zoom,Classic/masters/zoom.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,zoom-in,Aumentar zoom,Classic/masters/zoom-in.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,zoom-out,Diminuir zoom,Classic/masters/zoom-out.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,center,Centralizar,Classic/masters/center.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,rotate-canvas,Rotacionar tela,Classic/masters/rotate-canvas.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,mirror-view,Espelhar visualização,Classic/masters/mirror-view.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,fullscreen,Tela cheia,Classic/masters/fullscreen.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,focus,Modo concentração,Classic/masters/focus.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#focus,ícone existente
+Classic,panel,Painel lateral,Classic/masters/panel.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#panel,ícone existente
+Classic,float-window,Janela flutuante,Classic/masters/float-window.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,back,Voltar,Classic/masters/back.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:326,controle localizado
+Classic,forward,Avançar,Classic/masters/forward.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,chevron,Expandir painel,Classic/masters/chevron.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#chevron,ícone existente
+Classic,collapse,Recolher,Classic/masters/collapse.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,close,Fechar,Classic/masters/close.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#close,ícone existente
+Classic,confirm,Confirmar,Classic/masters/confirm.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:101,controle localizado
+Classic,cancel,Cancelar,Classic/masters/cancel.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:99,controle localizado
+Classic,plus,Adicionar,Classic/masters/plus.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#plus,ícone existente
+Classic,minus,Remover,Classic/masters/minus.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#minus,ícone existente
+Classic,more,Mais opções,Classic/masters/more.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#more,ícone existente
+Classic,search,Pesquisa,Classic/masters/search.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,settings,Configurações,Classic/masters/settings.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#settings,ícone existente
+Classic,help,Ajuda,Classic/masters/help.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#help,ícone existente
+Classic,tutorial,Tutorial,Classic/masters/tutorial.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,gestures,Gestos,Classic/masters/gestures.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,shortcuts,Atalhos,Classic/masters/shortcuts.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,access,Acessibilidade,Classic/masters/access.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,beginner,Modo iniciante,Classic/masters/beginner.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,professional,Modo profissional,Classic/masters/professional.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,right-hand,Modo destro,Classic/masters/right-hand.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,left-hand,Modo canhoto,Classic/masters/left-hand.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,theme-classic,Tema Classic,Classic/masters/theme-classic.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,theme-glass,Tema Glass,Classic/masters/theme-glass.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,theme-dark,Tema Dark,Classic/masters/theme-dark.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,theme-light,Tema Light,Classic/masters/theme-light.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Classic,sketch,Esboço,Classic/masters/sketch.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#sketch,ícone existente
+Classic,image,Importar imagem como camada,Classic/masters/image.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#image,ícone existente
+Classic,size,Espessura,Classic/masters/size.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,smoothing,Estabilização,Classic/masters/smoothing.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,exchange,Brush Exchange,Classic/masters/exchange.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,brush-sheet,Prancha de pincéis PNG,Classic/masters/brush-sheet.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,skip,Pular abertura,Classic/masters/skip.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,rasterize,Rasterizar objetos,Classic/masters/rasterize.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:603,controle localizado
+Classic,raster-pattern,Rasterizar padrão,Classic/masters/raster-pattern.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:615,controle localizado
+Classic,to-path,Converter em caminho,Classic/masters/to-path.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:340,controle localizado
+Classic,corner-node,Nó angular,Classic/masters/corner-node.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:342,controle localizado
+Classic,smooth-node,Nó suave,Classic/masters/smooth-node.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:347,controle localizado
+Classic,duplicate-brush,Duplicar pincel,Classic/masters/duplicate-brush.png,24 32 48 64 72 96 128 144 192 256,docs/brush-panel.js:343,controle localizado
+Classic,palette-new,Criar paleta,Classic/masters/palette-new.png,24 32 48 64 72 96 128 144 192 256,docs/color-panel.js:131,controle localizado
+Classic,palette-export,Exportar paletas,Classic/masters/palette-export.png,24 32 48 64 72 96 128 144 192 256,docs/color-panel.js:133,controle localizado
+Classic,scan,Ler com a câmera,Classic/masters/scan.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:407,controle localizado
+Classic,zip-export,Exportar pacote ZIP,Classic/masters/zip-export.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:423,controle localizado
+Classic,fill-tolerance,Tolerância do balde,Classic/masters/fill-tolerance.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:127,controle localizado
+Classic,delete-object,Excluir objeto,Classic/masters/delete-object.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:329,controle localizado
+Classic,edit-pattern,Editar padrão,Classic/masters/edit-pattern.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:614,controle localizado
+Classic,png-paper,PNG com papel,Classic/masters/png-paper.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:735,controle localizado
+Classic,save-qr,Salvar QR PNG,Classic/masters/save-qr.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:416,controle localizado
+Classic,export-svg,Exportar SVG vetorial,Classic/masters/export-svg.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:725,controle localizado
+Classic,clear-test,Limpar teste,Classic/masters/clear-test.png,24 32 48 64 72 96 128 144 192 256,docs/brush-panel.js:343,controle localizado
+Classic,square,Quadrado,Classic/masters/square.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.square,controle localizado
+Classic,smooth-curve,Curva suavizada,Classic/masters/smooth-curve.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.curve,controle localizado
+Classic,radial-gradient,Gradiente radial,Classic/masters/radial-gradient.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Classic,select-color,Selecionar por cor,Classic/masters/select-color.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Classic,circle-ruler,Régua circular,Classic/masters/circle-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.circle,controle localizado
+Classic,hose-guide,Guia Rubber Hose,Classic/masters/hose-guide.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.lab,controle localizado
+Classic,perspective-2,Perspectiva de dois pontos,Classic/masters/perspective-2.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.perspective2,controle localizado
+Classic,perspective-3,Perspectiva de três pontos,Classic/masters/perspective-3.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.perspective3,controle localizado
+Classic,edit-select,Editar seleção,Classic/masters/edit-select.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:131,controle localizado
+Classic,adjust-ruler,Ajustar régua,Classic/masters/adjust-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:101,controle localizado
+Classic,manage-palettes,Gerenciar paletas,Classic/masters/manage-palettes.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Classic,stop-scan,Encerrar câmera,Classic/masters/stop-scan.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:364,controle localizado
+Glass,brush,Pincel,Glass/masters/brush.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#brush,ícone existente
+Glass,brush-library,Biblioteca de pincéis,Glass/masters/brush-library.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,pencil,Lápis,Glass/masters/pencil.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#pencil,ícone existente
+Glass,pen,Caneta,Glass/masters/pen.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#pen,ícone existente
+Glass,ink,Nanquim,Glass/masters/ink.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,eraser,Borracha,Glass/masters/eraser.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#eraser,ícone existente
+Glass,fill,Balde de preenchimento,Glass/masters/fill.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#fill,ícone existente
+Glass,eyedropper,Conta-gotas,Glass/masters/eyedropper.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#eyedropper,ícone existente
+Glass,airbrush,Aerógrafo,Glass/masters/airbrush.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,spray,Spray,Glass/masters/spray.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,smudge,Esfumador,Glass/masters/smudge.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,blur,Desfoque,Glass/masters/blur.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,text,Texto,Glass/masters/text.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,shape,Formas,Glass/masters/shape.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#shape,ícone existente
+Glass,line,Linha reta,Glass/masters/line.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.line,controle localizado
+Glass,circle,Círculo,Glass/masters/circle.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.circle,controle localizado
+Glass,oval,Oval,Glass/masters/oval.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.oval,controle localizado
+Glass,ellipse,Elipse,Glass/masters/ellipse.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.ellipse,controle localizado
+Glass,rect,Retângulo,Glass/masters/rect.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.rect,controle localizado
+Glass,roundrect,Retângulo arredondado,Glass/masters/roundrect.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,triangle,Triângulo,Glass/masters/triangle.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.triangle,controle localizado
+Glass,polygon,Polígono,Glass/masters/polygon.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.polygon,controle localizado
+Glass,arc,Arco,Glass/masters/arc.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.arc,controle localizado
+Glass,bezier,Curvas Bézier,Glass/masters/bezier.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.bezier,controle localizado
+Glass,nodes,Edição de nós,Glass/masters/nodes.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#nodes,ícone existente
+Glass,node-add,Adicionar nó,Glass/masters/node-add.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:356,controle localizado
+Glass,node-remove,Excluir nó,Glass/masters/node-remove.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:360,controle localizado
+Glass,ruler,Régua reta,Glass/masters/ruler.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#ruler,ícone existente
+Glass,french-ruler,Régua francesa,Glass/masters/french-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.french,controle localizado
+Glass,ellipse-ruler,Régua elíptica,Glass/masters/ellipse-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.ellipse,controle localizado
+Glass,radial,Régua radial,Glass/masters/radial.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.radial,controle localizado
+Glass,perspective,Perspectiva,Glass/masters/perspective.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.perspective,controle localizado
+Glass,symmetry,Simetria,Glass/masters/symmetry.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.symmetry,controle localizado
+Glass,grid,Grade,Glass/masters/grid.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.grid,controle localizado
+Glass,magnet,Encaixe magnético,Glass/masters/magnet.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,selection,Seleção retangular,Glass/masters/selection.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#selection,ícone existente
+Glass,ellipse-select,Seleção elíptica,Glass/masters/ellipse-select.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,lasso,Laço,Glass/masters/lasso.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Glass,polygon-lasso,Laço poligonal,Glass/masters/polygon-lasso.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,wand,Varinha mágica,Glass/masters/wand.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Glass,select-all,Selecionar tudo,Glass/masters/select-all.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,invert-select,Inverter seleção,Glass/masters/invert-select.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:666,controle localizado
+Glass,select-add,Adicionar à seleção,Glass/masters/select-add.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,select-remove,Subtrair seleção,Glass/masters/select-remove.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,deselect,Cancelar seleção,Glass/masters/deselect.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:668,controle localizado
+Glass,move,Mover,Glass/masters/move.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,transform,Transformar,Glass/masters/transform.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:667,controle localizado
+Glass,resize,Redimensionar,Glass/masters/resize.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,rotate,Girar,Glass/masters/rotate.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#rotate,ícone existente
+Glass,flip-h,Espelhar horizontalmente,Glass/masters/flip-h.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,flip-v,Espelhar verticalmente,Glass/masters/flip-v.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,distort,Distorcer,Glass/masters/distort.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,mesh,Deformação por malha,Glass/masters/mesh.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,liquify,Liquefazer,Glass/masters/liquify.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,grow,Expandir seleção,Glass/masters/grow.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,shrink,Contrair seleção,Glass/masters/shrink.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,cut,Recortar,Glass/masters/cut.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:661,controle localizado
+Glass,copy,Copiar,Glass/masters/copy.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:660,controle localizado
+Glass,paste,Colar,Glass/masters/paste.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:670,controle localizado
+Glass,duplicate,Duplicar,Glass/masters/duplicate.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:564,controle localizado
+Glass,layers,Camadas,Glass/masters/layers.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#layers,ícone existente
+Glass,layer-add,Adicionar camada,Glass/masters/layer-add.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,layer-copy,Duplicar camada,Glass/masters/layer-copy.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,layer-delete,Excluir camada,Glass/masters/layer-delete.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:587,controle localizado
+Glass,merge,Mesclar camadas,Glass/masters/merge.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:625,controle localizado
+Glass,group,Agrupar,Glass/masters/group.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,ungroup,Desagrupar,Glass/masters/ungroup.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,layer-up,Subir camada,Glass/masters/layer-up.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:583,controle localizado
+Glass,layer-down,Descer camada,Glass/masters/layer-down.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:585,controle localizado
+Glass,eye,Mostrar camada,Glass/masters/eye.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#eye,ícone existente
+Glass,hidden,Ocultar camada,Glass/masters/hidden.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#hidden,ícone existente
+Glass,lock,Bloquear,Glass/masters/lock.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#lock,ícone existente
+Glass,unlock,Desbloquear,Glass/masters/unlock.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,alpha-lock,Bloqueio alfa,Glass/masters/alpha-lock.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,clip-mask,Máscara de recorte,Glass/masters/clip-mask.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,layer-mask,Máscara de camada,Glass/masters/layer-mask.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,vector-layer,Camada vetorial,Glass/masters/vector-layer.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,reference-layer,Camada de referência,Glass/masters/reference-layer.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,adjust-layer,Camada de ajuste,Glass/masters/adjust-layer.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,blend,Modos de mesclagem,Glass/masters/blend.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,palette,Paleta,Glass/masters/palette.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,color,Círculo cromático,Glass/masters/color.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#color,ícone existente
+Glass,gradient,Gradiente,Glass/masters/gradient.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#gradient,ícone existente
+Glass,checker,Transparência,Glass/masters/checker.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,opacity,Opacidade,Glass/masters/opacity.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,saturation,Saturação,Glass/masters/saturation.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,sun,Luminosidade,Glass/masters/sun.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,swap,Trocar cores,Glass/masters/swap.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#swap,ícone existente
+Glass,primary,Cor primária,Glass/masters/primary.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,secondary,Cor secundária,Glass/masters/secondary.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,favorite-colors,Cores favoritas,Glass/masters/favorite-colors.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,undo,Anular,Glass/masters/undo.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#undo,ícone existente
+Glass,redo,Refazer,Glass/masters/redo.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#redo,ícone existente
+Glass,history,Histórico,Glass/masters/history.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,restore,Restaurar,Glass/masters/restore.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,checkpoint,Checkpoint,Glass/masters/checkpoint.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,brush-studio,Brush Studio,Glass/masters/brush-studio.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,pattern-studio,Pattern Studio,Glass/masters/pattern-studio.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,texture,Texturas,Glass/masters/texture.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,dots,Pontilhismo,Glass/masters/dots.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,hatch,Hachuras,Glass/masters/hatch.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,crosshatch,Hachuras cruzadas,Glass/masters/crosshatch.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,halftone,Retículas,Glass/masters/halftone.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,pattern,Padrões,Glass/masters/pattern.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,border,Contornos decorativos,Glass/masters/border.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,filter,Filtros,Glass/masters/filter.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,spark,Efeitos especiais,Glass/masters/spark.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,grain,Granulação,Glass/masters/grain.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,star,Favoritos,Glass/masters/star.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#star,ícone existente
+Glass,recent-brush,Pincéis recentes,Glass/masters/recent-brush.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,brush-import,Importar pincel,Glass/masters/brush-import.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,brush-export,Exportar pincel,Glass/masters/brush-export.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:409,controle localizado
+Glass,qr,QR Code,Glass/masters/qr.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:413,controle localizado
+Glass,brush-new,Criar pincel,Glass/masters/brush-new.png,24 32 48 64 72 96 128 144 192 256,docs/pattern-panel.js:78,controle localizado
+Glass,brush-edit,Editar pincel,Glass/masters/brush-edit.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,project-new,Novo projeto,Glass/masters/project-new.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:679,controle localizado
+Glass,open,Abrir,Glass/masters/open.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,save,Salvar,Glass/masters/save.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,save-as,Salvar como,Glass/masters/save-as.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,import,Importar,Glass/masters/import.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:323,controle localizado
+Glass,export,Exportar,Glass/masters/export.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#export,ícone existente
+Glass,export-png,Exportar PNG,Glass/masters/export-png.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:735,controle localizado
+Glass,export-project,Exportar projeto editável,Glass/masters/export-project.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,gallery,Galeria,Glass/masters/gallery.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#gallery,ícone existente
+Glass,folder,Pasta,Glass/masters/folder.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,backup,Backup,Glass/masters/backup.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:736,controle localizado
+Glass,backup-restore,Restaurar backup,Glass/masters/backup-restore.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:680,controle localizado
+Glass,rename,Renomear,Glass/masters/rename.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,reference,Referência visual,Glass/masters/reference.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,hand,Mão,Glass/masters/hand.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#hand,ícone existente
+Glass,zoom,Zoom,Glass/masters/zoom.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,zoom-in,Aumentar zoom,Glass/masters/zoom-in.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,zoom-out,Diminuir zoom,Glass/masters/zoom-out.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,center,Centralizar,Glass/masters/center.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,rotate-canvas,Rotacionar tela,Glass/masters/rotate-canvas.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,mirror-view,Espelhar visualização,Glass/masters/mirror-view.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,fullscreen,Tela cheia,Glass/masters/fullscreen.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,focus,Modo concentração,Glass/masters/focus.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#focus,ícone existente
+Glass,panel,Painel lateral,Glass/masters/panel.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#panel,ícone existente
+Glass,float-window,Janela flutuante,Glass/masters/float-window.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,back,Voltar,Glass/masters/back.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:326,controle localizado
+Glass,forward,Avançar,Glass/masters/forward.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,chevron,Expandir painel,Glass/masters/chevron.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#chevron,ícone existente
+Glass,collapse,Recolher,Glass/masters/collapse.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,close,Fechar,Glass/masters/close.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#close,ícone existente
+Glass,confirm,Confirmar,Glass/masters/confirm.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:101,controle localizado
+Glass,cancel,Cancelar,Glass/masters/cancel.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:99,controle localizado
+Glass,plus,Adicionar,Glass/masters/plus.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#plus,ícone existente
+Glass,minus,Remover,Glass/masters/minus.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#minus,ícone existente
+Glass,more,Mais opções,Glass/masters/more.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#more,ícone existente
+Glass,search,Pesquisa,Glass/masters/search.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,settings,Configurações,Glass/masters/settings.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#settings,ícone existente
+Glass,help,Ajuda,Glass/masters/help.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#help,ícone existente
+Glass,tutorial,Tutorial,Glass/masters/tutorial.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,gestures,Gestos,Glass/masters/gestures.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,shortcuts,Atalhos,Glass/masters/shortcuts.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,access,Acessibilidade,Glass/masters/access.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,beginner,Modo iniciante,Glass/masters/beginner.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,professional,Modo profissional,Glass/masters/professional.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,right-hand,Modo destro,Glass/masters/right-hand.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,left-hand,Modo canhoto,Glass/masters/left-hand.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,theme-classic,Tema Classic,Glass/masters/theme-classic.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,theme-glass,Tema Glass,Glass/masters/theme-glass.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,theme-dark,Tema Dark,Glass/masters/theme-dark.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,theme-light,Tema Light,Glass/masters/theme-light.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Glass,sketch,Esboço,Glass/masters/sketch.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#sketch,ícone existente
+Glass,image,Importar imagem como camada,Glass/masters/image.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#image,ícone existente
+Glass,size,Espessura,Glass/masters/size.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,smoothing,Estabilização,Glass/masters/smoothing.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,exchange,Brush Exchange,Glass/masters/exchange.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,brush-sheet,Prancha de pincéis PNG,Glass/masters/brush-sheet.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,skip,Pular abertura,Glass/masters/skip.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,rasterize,Rasterizar objetos,Glass/masters/rasterize.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:603,controle localizado
+Glass,raster-pattern,Rasterizar padrão,Glass/masters/raster-pattern.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:615,controle localizado
+Glass,to-path,Converter em caminho,Glass/masters/to-path.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:340,controle localizado
+Glass,corner-node,Nó angular,Glass/masters/corner-node.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:342,controle localizado
+Glass,smooth-node,Nó suave,Glass/masters/smooth-node.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:347,controle localizado
+Glass,duplicate-brush,Duplicar pincel,Glass/masters/duplicate-brush.png,24 32 48 64 72 96 128 144 192 256,docs/brush-panel.js:343,controle localizado
+Glass,palette-new,Criar paleta,Glass/masters/palette-new.png,24 32 48 64 72 96 128 144 192 256,docs/color-panel.js:131,controle localizado
+Glass,palette-export,Exportar paletas,Glass/masters/palette-export.png,24 32 48 64 72 96 128 144 192 256,docs/color-panel.js:133,controle localizado
+Glass,scan,Ler com a câmera,Glass/masters/scan.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:407,controle localizado
+Glass,zip-export,Exportar pacote ZIP,Glass/masters/zip-export.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:423,controle localizado
+Glass,fill-tolerance,Tolerância do balde,Glass/masters/fill-tolerance.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:127,controle localizado
+Glass,delete-object,Excluir objeto,Glass/masters/delete-object.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:329,controle localizado
+Glass,edit-pattern,Editar padrão,Glass/masters/edit-pattern.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:614,controle localizado
+Glass,png-paper,PNG com papel,Glass/masters/png-paper.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:735,controle localizado
+Glass,save-qr,Salvar QR PNG,Glass/masters/save-qr.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:416,controle localizado
+Glass,export-svg,Exportar SVG vetorial,Glass/masters/export-svg.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:725,controle localizado
+Glass,clear-test,Limpar teste,Glass/masters/clear-test.png,24 32 48 64 72 96 128 144 192 256,docs/brush-panel.js:343,controle localizado
+Glass,square,Quadrado,Glass/masters/square.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.square,controle localizado
+Glass,smooth-curve,Curva suavizada,Glass/masters/smooth-curve.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.curve,controle localizado
+Glass,radial-gradient,Gradiente radial,Glass/masters/radial-gradient.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Glass,select-color,Selecionar por cor,Glass/masters/select-color.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Glass,circle-ruler,Régua circular,Glass/masters/circle-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.circle,controle localizado
+Glass,hose-guide,Guia Rubber Hose,Glass/masters/hose-guide.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.lab,controle localizado
+Glass,perspective-2,Perspectiva de dois pontos,Glass/masters/perspective-2.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.perspective2,controle localizado
+Glass,perspective-3,Perspectiva de três pontos,Glass/masters/perspective-3.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.perspective3,controle localizado
+Glass,edit-select,Editar seleção,Glass/masters/edit-select.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:131,controle localizado
+Glass,adjust-ruler,Ajustar régua,Glass/masters/adjust-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:101,controle localizado
+Glass,manage-palettes,Gerenciar paletas,Glass/masters/manage-palettes.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Glass,stop-scan,Encerrar câmera,Glass/masters/stop-scan.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:364,controle localizado
+Dark,brush,Pincel,Dark/masters/brush.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#brush,ícone existente
+Dark,brush-library,Biblioteca de pincéis,Dark/masters/brush-library.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,pencil,Lápis,Dark/masters/pencil.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#pencil,ícone existente
+Dark,pen,Caneta,Dark/masters/pen.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#pen,ícone existente
+Dark,ink,Nanquim,Dark/masters/ink.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,eraser,Borracha,Dark/masters/eraser.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#eraser,ícone existente
+Dark,fill,Balde de preenchimento,Dark/masters/fill.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#fill,ícone existente
+Dark,eyedropper,Conta-gotas,Dark/masters/eyedropper.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#eyedropper,ícone existente
+Dark,airbrush,Aerógrafo,Dark/masters/airbrush.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,spray,Spray,Dark/masters/spray.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,smudge,Esfumador,Dark/masters/smudge.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,blur,Desfoque,Dark/masters/blur.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,text,Texto,Dark/masters/text.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,shape,Formas,Dark/masters/shape.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#shape,ícone existente
+Dark,line,Linha reta,Dark/masters/line.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.line,controle localizado
+Dark,circle,Círculo,Dark/masters/circle.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.circle,controle localizado
+Dark,oval,Oval,Dark/masters/oval.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.oval,controle localizado
+Dark,ellipse,Elipse,Dark/masters/ellipse.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.ellipse,controle localizado
+Dark,rect,Retângulo,Dark/masters/rect.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.rect,controle localizado
+Dark,roundrect,Retângulo arredondado,Dark/masters/roundrect.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,triangle,Triângulo,Dark/masters/triangle.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.triangle,controle localizado
+Dark,polygon,Polígono,Dark/masters/polygon.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.polygon,controle localizado
+Dark,arc,Arco,Dark/masters/arc.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.arc,controle localizado
+Dark,bezier,Curvas Bézier,Dark/masters/bezier.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.bezier,controle localizado
+Dark,nodes,Edição de nós,Dark/masters/nodes.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#nodes,ícone existente
+Dark,node-add,Adicionar nó,Dark/masters/node-add.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:356,controle localizado
+Dark,node-remove,Excluir nó,Dark/masters/node-remove.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:360,controle localizado
+Dark,ruler,Régua reta,Dark/masters/ruler.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#ruler,ícone existente
+Dark,french-ruler,Régua francesa,Dark/masters/french-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.french,controle localizado
+Dark,ellipse-ruler,Régua elíptica,Dark/masters/ellipse-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.ellipse,controle localizado
+Dark,radial,Régua radial,Dark/masters/radial.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.radial,controle localizado
+Dark,perspective,Perspectiva,Dark/masters/perspective.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.perspective,controle localizado
+Dark,symmetry,Simetria,Dark/masters/symmetry.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.symmetry,controle localizado
+Dark,grid,Grade,Dark/masters/grid.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.grid,controle localizado
+Dark,magnet,Encaixe magnético,Dark/masters/magnet.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,selection,Seleção retangular,Dark/masters/selection.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#selection,ícone existente
+Dark,ellipse-select,Seleção elíptica,Dark/masters/ellipse-select.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,lasso,Laço,Dark/masters/lasso.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Dark,polygon-lasso,Laço poligonal,Dark/masters/polygon-lasso.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,wand,Varinha mágica,Dark/masters/wand.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Dark,select-all,Selecionar tudo,Dark/masters/select-all.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,invert-select,Inverter seleção,Dark/masters/invert-select.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:666,controle localizado
+Dark,select-add,Adicionar à seleção,Dark/masters/select-add.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,select-remove,Subtrair seleção,Dark/masters/select-remove.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,deselect,Cancelar seleção,Dark/masters/deselect.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:668,controle localizado
+Dark,move,Mover,Dark/masters/move.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,transform,Transformar,Dark/masters/transform.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:667,controle localizado
+Dark,resize,Redimensionar,Dark/masters/resize.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,rotate,Girar,Dark/masters/rotate.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#rotate,ícone existente
+Dark,flip-h,Espelhar horizontalmente,Dark/masters/flip-h.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,flip-v,Espelhar verticalmente,Dark/masters/flip-v.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,distort,Distorcer,Dark/masters/distort.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,mesh,Deformação por malha,Dark/masters/mesh.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,liquify,Liquefazer,Dark/masters/liquify.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,grow,Expandir seleção,Dark/masters/grow.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,shrink,Contrair seleção,Dark/masters/shrink.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,cut,Recortar,Dark/masters/cut.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:661,controle localizado
+Dark,copy,Copiar,Dark/masters/copy.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:660,controle localizado
+Dark,paste,Colar,Dark/masters/paste.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:670,controle localizado
+Dark,duplicate,Duplicar,Dark/masters/duplicate.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:564,controle localizado
+Dark,layers,Camadas,Dark/masters/layers.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#layers,ícone existente
+Dark,layer-add,Adicionar camada,Dark/masters/layer-add.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,layer-copy,Duplicar camada,Dark/masters/layer-copy.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,layer-delete,Excluir camada,Dark/masters/layer-delete.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:587,controle localizado
+Dark,merge,Mesclar camadas,Dark/masters/merge.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:625,controle localizado
+Dark,group,Agrupar,Dark/masters/group.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,ungroup,Desagrupar,Dark/masters/ungroup.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,layer-up,Subir camada,Dark/masters/layer-up.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:583,controle localizado
+Dark,layer-down,Descer camada,Dark/masters/layer-down.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:585,controle localizado
+Dark,eye,Mostrar camada,Dark/masters/eye.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#eye,ícone existente
+Dark,hidden,Ocultar camada,Dark/masters/hidden.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#hidden,ícone existente
+Dark,lock,Bloquear,Dark/masters/lock.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#lock,ícone existente
+Dark,unlock,Desbloquear,Dark/masters/unlock.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,alpha-lock,Bloqueio alfa,Dark/masters/alpha-lock.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,clip-mask,Máscara de recorte,Dark/masters/clip-mask.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,layer-mask,Máscara de camada,Dark/masters/layer-mask.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,vector-layer,Camada vetorial,Dark/masters/vector-layer.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,reference-layer,Camada de referência,Dark/masters/reference-layer.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,adjust-layer,Camada de ajuste,Dark/masters/adjust-layer.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,blend,Modos de mesclagem,Dark/masters/blend.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,palette,Paleta,Dark/masters/palette.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,color,Círculo cromático,Dark/masters/color.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#color,ícone existente
+Dark,gradient,Gradiente,Dark/masters/gradient.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#gradient,ícone existente
+Dark,checker,Transparência,Dark/masters/checker.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,opacity,Opacidade,Dark/masters/opacity.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,saturation,Saturação,Dark/masters/saturation.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,sun,Luminosidade,Dark/masters/sun.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,swap,Trocar cores,Dark/masters/swap.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#swap,ícone existente
+Dark,primary,Cor primária,Dark/masters/primary.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,secondary,Cor secundária,Dark/masters/secondary.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,favorite-colors,Cores favoritas,Dark/masters/favorite-colors.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,undo,Anular,Dark/masters/undo.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#undo,ícone existente
+Dark,redo,Refazer,Dark/masters/redo.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#redo,ícone existente
+Dark,history,Histórico,Dark/masters/history.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,restore,Restaurar,Dark/masters/restore.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,checkpoint,Checkpoint,Dark/masters/checkpoint.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,brush-studio,Brush Studio,Dark/masters/brush-studio.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,pattern-studio,Pattern Studio,Dark/masters/pattern-studio.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,texture,Texturas,Dark/masters/texture.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,dots,Pontilhismo,Dark/masters/dots.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,hatch,Hachuras,Dark/masters/hatch.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,crosshatch,Hachuras cruzadas,Dark/masters/crosshatch.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,halftone,Retículas,Dark/masters/halftone.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,pattern,Padrões,Dark/masters/pattern.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,border,Contornos decorativos,Dark/masters/border.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,filter,Filtros,Dark/masters/filter.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,spark,Efeitos especiais,Dark/masters/spark.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,grain,Granulação,Dark/masters/grain.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,star,Favoritos,Dark/masters/star.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#star,ícone existente
+Dark,recent-brush,Pincéis recentes,Dark/masters/recent-brush.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,brush-import,Importar pincel,Dark/masters/brush-import.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,brush-export,Exportar pincel,Dark/masters/brush-export.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:409,controle localizado
+Dark,qr,QR Code,Dark/masters/qr.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:413,controle localizado
+Dark,brush-new,Criar pincel,Dark/masters/brush-new.png,24 32 48 64 72 96 128 144 192 256,docs/pattern-panel.js:78,controle localizado
+Dark,brush-edit,Editar pincel,Dark/masters/brush-edit.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,project-new,Novo projeto,Dark/masters/project-new.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:679,controle localizado
+Dark,open,Abrir,Dark/masters/open.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,save,Salvar,Dark/masters/save.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,save-as,Salvar como,Dark/masters/save-as.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,import,Importar,Dark/masters/import.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:323,controle localizado
+Dark,export,Exportar,Dark/masters/export.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#export,ícone existente
+Dark,export-png,Exportar PNG,Dark/masters/export-png.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:735,controle localizado
+Dark,export-project,Exportar projeto editável,Dark/masters/export-project.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,gallery,Galeria,Dark/masters/gallery.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#gallery,ícone existente
+Dark,folder,Pasta,Dark/masters/folder.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,backup,Backup,Dark/masters/backup.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:736,controle localizado
+Dark,backup-restore,Restaurar backup,Dark/masters/backup-restore.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:680,controle localizado
+Dark,rename,Renomear,Dark/masters/rename.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,reference,Referência visual,Dark/masters/reference.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,hand,Mão,Dark/masters/hand.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#hand,ícone existente
+Dark,zoom,Zoom,Dark/masters/zoom.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,zoom-in,Aumentar zoom,Dark/masters/zoom-in.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,zoom-out,Diminuir zoom,Dark/masters/zoom-out.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,center,Centralizar,Dark/masters/center.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,rotate-canvas,Rotacionar tela,Dark/masters/rotate-canvas.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,mirror-view,Espelhar visualização,Dark/masters/mirror-view.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,fullscreen,Tela cheia,Dark/masters/fullscreen.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,focus,Modo concentração,Dark/masters/focus.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#focus,ícone existente
+Dark,panel,Painel lateral,Dark/masters/panel.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#panel,ícone existente
+Dark,float-window,Janela flutuante,Dark/masters/float-window.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,back,Voltar,Dark/masters/back.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:326,controle localizado
+Dark,forward,Avançar,Dark/masters/forward.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,chevron,Expandir painel,Dark/masters/chevron.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#chevron,ícone existente
+Dark,collapse,Recolher,Dark/masters/collapse.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,close,Fechar,Dark/masters/close.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#close,ícone existente
+Dark,confirm,Confirmar,Dark/masters/confirm.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:101,controle localizado
+Dark,cancel,Cancelar,Dark/masters/cancel.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:99,controle localizado
+Dark,plus,Adicionar,Dark/masters/plus.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#plus,ícone existente
+Dark,minus,Remover,Dark/masters/minus.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#minus,ícone existente
+Dark,more,Mais opções,Dark/masters/more.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#more,ícone existente
+Dark,search,Pesquisa,Dark/masters/search.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,settings,Configurações,Dark/masters/settings.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#settings,ícone existente
+Dark,help,Ajuda,Dark/masters/help.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#help,ícone existente
+Dark,tutorial,Tutorial,Dark/masters/tutorial.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,gestures,Gestos,Dark/masters/gestures.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,shortcuts,Atalhos,Dark/masters/shortcuts.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,access,Acessibilidade,Dark/masters/access.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,beginner,Modo iniciante,Dark/masters/beginner.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,professional,Modo profissional,Dark/masters/professional.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,right-hand,Modo destro,Dark/masters/right-hand.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,left-hand,Modo canhoto,Dark/masters/left-hand.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,theme-classic,Tema Classic,Dark/masters/theme-classic.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,theme-glass,Tema Glass,Dark/masters/theme-glass.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,theme-dark,Tema Dark,Dark/masters/theme-dark.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,theme-light,Tema Light,Dark/masters/theme-light.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Dark,sketch,Esboço,Dark/masters/sketch.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#sketch,ícone existente
+Dark,image,Importar imagem como camada,Dark/masters/image.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#image,ícone existente
+Dark,size,Espessura,Dark/masters/size.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,smoothing,Estabilização,Dark/masters/smoothing.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,exchange,Brush Exchange,Dark/masters/exchange.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,brush-sheet,Prancha de pincéis PNG,Dark/masters/brush-sheet.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,skip,Pular abertura,Dark/masters/skip.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,rasterize,Rasterizar objetos,Dark/masters/rasterize.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:603,controle localizado
+Dark,raster-pattern,Rasterizar padrão,Dark/masters/raster-pattern.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:615,controle localizado
+Dark,to-path,Converter em caminho,Dark/masters/to-path.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:340,controle localizado
+Dark,corner-node,Nó angular,Dark/masters/corner-node.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:342,controle localizado
+Dark,smooth-node,Nó suave,Dark/masters/smooth-node.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:347,controle localizado
+Dark,duplicate-brush,Duplicar pincel,Dark/masters/duplicate-brush.png,24 32 48 64 72 96 128 144 192 256,docs/brush-panel.js:343,controle localizado
+Dark,palette-new,Criar paleta,Dark/masters/palette-new.png,24 32 48 64 72 96 128 144 192 256,docs/color-panel.js:131,controle localizado
+Dark,palette-export,Exportar paletas,Dark/masters/palette-export.png,24 32 48 64 72 96 128 144 192 256,docs/color-panel.js:133,controle localizado
+Dark,scan,Ler com a câmera,Dark/masters/scan.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:407,controle localizado
+Dark,zip-export,Exportar pacote ZIP,Dark/masters/zip-export.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:423,controle localizado
+Dark,fill-tolerance,Tolerância do balde,Dark/masters/fill-tolerance.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:127,controle localizado
+Dark,delete-object,Excluir objeto,Dark/masters/delete-object.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:329,controle localizado
+Dark,edit-pattern,Editar padrão,Dark/masters/edit-pattern.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:614,controle localizado
+Dark,png-paper,PNG com papel,Dark/masters/png-paper.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:735,controle localizado
+Dark,save-qr,Salvar QR PNG,Dark/masters/save-qr.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:416,controle localizado
+Dark,export-svg,Exportar SVG vetorial,Dark/masters/export-svg.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:725,controle localizado
+Dark,clear-test,Limpar teste,Dark/masters/clear-test.png,24 32 48 64 72 96 128 144 192 256,docs/brush-panel.js:343,controle localizado
+Dark,square,Quadrado,Dark/masters/square.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.square,controle localizado
+Dark,smooth-curve,Curva suavizada,Dark/masters/smooth-curve.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.curve,controle localizado
+Dark,radial-gradient,Gradiente radial,Dark/masters/radial-gradient.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Dark,select-color,Selecionar por cor,Dark/masters/select-color.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Dark,circle-ruler,Régua circular,Dark/masters/circle-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.circle,controle localizado
+Dark,hose-guide,Guia Rubber Hose,Dark/masters/hose-guide.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.lab,controle localizado
+Dark,perspective-2,Perspectiva de dois pontos,Dark/masters/perspective-2.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.perspective2,controle localizado
+Dark,perspective-3,Perspectiva de três pontos,Dark/masters/perspective-3.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.perspective3,controle localizado
+Dark,edit-select,Editar seleção,Dark/masters/edit-select.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:131,controle localizado
+Dark,adjust-ruler,Ajustar régua,Dark/masters/adjust-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:101,controle localizado
+Dark,manage-palettes,Gerenciar paletas,Dark/masters/manage-palettes.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Dark,stop-scan,Encerrar câmera,Dark/masters/stop-scan.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:364,controle localizado
+Light,brush,Pincel,Light/masters/brush.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#brush,ícone existente
+Light,brush-library,Biblioteca de pincéis,Light/masters/brush-library.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,pencil,Lápis,Light/masters/pencil.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#pencil,ícone existente
+Light,pen,Caneta,Light/masters/pen.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#pen,ícone existente
+Light,ink,Nanquim,Light/masters/ink.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,eraser,Borracha,Light/masters/eraser.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#eraser,ícone existente
+Light,fill,Balde de preenchimento,Light/masters/fill.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#fill,ícone existente
+Light,eyedropper,Conta-gotas,Light/masters/eyedropper.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#eyedropper,ícone existente
+Light,airbrush,Aerógrafo,Light/masters/airbrush.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,spray,Spray,Light/masters/spray.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,smudge,Esfumador,Light/masters/smudge.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,blur,Desfoque,Light/masters/blur.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,text,Texto,Light/masters/text.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,shape,Formas,Light/masters/shape.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#shape,ícone existente
+Light,line,Linha reta,Light/masters/line.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.line,controle localizado
+Light,circle,Círculo,Light/masters/circle.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.circle,controle localizado
+Light,oval,Oval,Light/masters/oval.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.oval,controle localizado
+Light,ellipse,Elipse,Light/masters/ellipse.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.ellipse,controle localizado
+Light,rect,Retângulo,Light/masters/rect.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.rect,controle localizado
+Light,roundrect,Retângulo arredondado,Light/masters/roundrect.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,triangle,Triângulo,Light/masters/triangle.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.triangle,controle localizado
+Light,polygon,Polígono,Light/masters/polygon.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.polygon,controle localizado
+Light,arc,Arco,Light/masters/arc.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.arc,controle localizado
+Light,bezier,Curvas Bézier,Light/masters/bezier.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.bezier,controle localizado
+Light,nodes,Edição de nós,Light/masters/nodes.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#nodes,ícone existente
+Light,node-add,Adicionar nó,Light/masters/node-add.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:356,controle localizado
+Light,node-remove,Excluir nó,Light/masters/node-remove.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:360,controle localizado
+Light,ruler,Régua reta,Light/masters/ruler.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#ruler,ícone existente
+Light,french-ruler,Régua francesa,Light/masters/french-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.french,controle localizado
+Light,ellipse-ruler,Régua elíptica,Light/masters/ellipse-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.ellipse,controle localizado
+Light,radial,Régua radial,Light/masters/radial.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.radial,controle localizado
+Light,perspective,Perspectiva,Light/masters/perspective.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.perspective,controle localizado
+Light,symmetry,Simetria,Light/masters/symmetry.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.symmetry,controle localizado
+Light,grid,Grade,Light/masters/grid.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.grid,controle localizado
+Light,magnet,Encaixe magnético,Light/masters/magnet.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,selection,Seleção retangular,Light/masters/selection.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#selection,ícone existente
+Light,ellipse-select,Seleção elíptica,Light/masters/ellipse-select.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,lasso,Laço,Light/masters/lasso.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Light,polygon-lasso,Laço poligonal,Light/masters/polygon-lasso.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,wand,Varinha mágica,Light/masters/wand.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Light,select-all,Selecionar tudo,Light/masters/select-all.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,invert-select,Inverter seleção,Light/masters/invert-select.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:666,controle localizado
+Light,select-add,Adicionar à seleção,Light/masters/select-add.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,select-remove,Subtrair seleção,Light/masters/select-remove.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,deselect,Cancelar seleção,Light/masters/deselect.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:668,controle localizado
+Light,move,Mover,Light/masters/move.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,transform,Transformar,Light/masters/transform.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:667,controle localizado
+Light,resize,Redimensionar,Light/masters/resize.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,rotate,Girar,Light/masters/rotate.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#rotate,ícone existente
+Light,flip-h,Espelhar horizontalmente,Light/masters/flip-h.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,flip-v,Espelhar verticalmente,Light/masters/flip-v.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,distort,Distorcer,Light/masters/distort.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,mesh,Deformação por malha,Light/masters/mesh.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,liquify,Liquefazer,Light/masters/liquify.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,grow,Expandir seleção,Light/masters/grow.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,shrink,Contrair seleção,Light/masters/shrink.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,cut,Recortar,Light/masters/cut.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:661,controle localizado
+Light,copy,Copiar,Light/masters/copy.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:660,controle localizado
+Light,paste,Colar,Light/masters/paste.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:670,controle localizado
+Light,duplicate,Duplicar,Light/masters/duplicate.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:564,controle localizado
+Light,layers,Camadas,Light/masters/layers.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#layers,ícone existente
+Light,layer-add,Adicionar camada,Light/masters/layer-add.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,layer-copy,Duplicar camada,Light/masters/layer-copy.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,layer-delete,Excluir camada,Light/masters/layer-delete.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:587,controle localizado
+Light,merge,Mesclar camadas,Light/masters/merge.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:625,controle localizado
+Light,group,Agrupar,Light/masters/group.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,ungroup,Desagrupar,Light/masters/ungroup.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,layer-up,Subir camada,Light/masters/layer-up.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:583,controle localizado
+Light,layer-down,Descer camada,Light/masters/layer-down.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:585,controle localizado
+Light,eye,Mostrar camada,Light/masters/eye.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#eye,ícone existente
+Light,hidden,Ocultar camada,Light/masters/hidden.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#hidden,ícone existente
+Light,lock,Bloquear,Light/masters/lock.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#lock,ícone existente
+Light,unlock,Desbloquear,Light/masters/unlock.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,alpha-lock,Bloqueio alfa,Light/masters/alpha-lock.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,clip-mask,Máscara de recorte,Light/masters/clip-mask.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,layer-mask,Máscara de camada,Light/masters/layer-mask.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,vector-layer,Camada vetorial,Light/masters/vector-layer.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,reference-layer,Camada de referência,Light/masters/reference-layer.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,adjust-layer,Camada de ajuste,Light/masters/adjust-layer.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,blend,Modos de mesclagem,Light/masters/blend.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,palette,Paleta,Light/masters/palette.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,color,Círculo cromático,Light/masters/color.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#color,ícone existente
+Light,gradient,Gradiente,Light/masters/gradient.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#gradient,ícone existente
+Light,checker,Transparência,Light/masters/checker.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,opacity,Opacidade,Light/masters/opacity.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,saturation,Saturação,Light/masters/saturation.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,sun,Luminosidade,Light/masters/sun.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,swap,Trocar cores,Light/masters/swap.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#swap,ícone existente
+Light,primary,Cor primária,Light/masters/primary.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,secondary,Cor secundária,Light/masters/secondary.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,favorite-colors,Cores favoritas,Light/masters/favorite-colors.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,undo,Anular,Light/masters/undo.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#undo,ícone existente
+Light,redo,Refazer,Light/masters/redo.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#redo,ícone existente
+Light,history,Histórico,Light/masters/history.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,restore,Restaurar,Light/masters/restore.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,checkpoint,Checkpoint,Light/masters/checkpoint.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,brush-studio,Brush Studio,Light/masters/brush-studio.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,pattern-studio,Pattern Studio,Light/masters/pattern-studio.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,texture,Texturas,Light/masters/texture.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,dots,Pontilhismo,Light/masters/dots.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,hatch,Hachuras,Light/masters/hatch.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,crosshatch,Hachuras cruzadas,Light/masters/crosshatch.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,halftone,Retículas,Light/masters/halftone.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,pattern,Padrões,Light/masters/pattern.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,border,Contornos decorativos,Light/masters/border.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,filter,Filtros,Light/masters/filter.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,spark,Efeitos especiais,Light/masters/spark.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,grain,Granulação,Light/masters/grain.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,star,Favoritos,Light/masters/star.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#star,ícone existente
+Light,recent-brush,Pincéis recentes,Light/masters/recent-brush.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,brush-import,Importar pincel,Light/masters/brush-import.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,brush-export,Exportar pincel,Light/masters/brush-export.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:409,controle localizado
+Light,qr,QR Code,Light/masters/qr.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:413,controle localizado
+Light,brush-new,Criar pincel,Light/masters/brush-new.png,24 32 48 64 72 96 128 144 192 256,docs/pattern-panel.js:78,controle localizado
+Light,brush-edit,Editar pincel,Light/masters/brush-edit.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,project-new,Novo projeto,Light/masters/project-new.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:679,controle localizado
+Light,open,Abrir,Light/masters/open.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,save,Salvar,Light/masters/save.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,save-as,Salvar como,Light/masters/save-as.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,import,Importar,Light/masters/import.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:323,controle localizado
+Light,export,Exportar,Light/masters/export.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#export,ícone existente
+Light,export-png,Exportar PNG,Light/masters/export-png.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:735,controle localizado
+Light,export-project,Exportar projeto editável,Light/masters/export-project.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,gallery,Galeria,Light/masters/gallery.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#gallery,ícone existente
+Light,folder,Pasta,Light/masters/folder.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,backup,Backup,Light/masters/backup.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:736,controle localizado
+Light,backup-restore,Restaurar backup,Light/masters/backup-restore.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:680,controle localizado
+Light,rename,Renomear,Light/masters/rename.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,reference,Referência visual,Light/masters/reference.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,hand,Mão,Light/masters/hand.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#hand,ícone existente
+Light,zoom,Zoom,Light/masters/zoom.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,zoom-in,Aumentar zoom,Light/masters/zoom-in.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,zoom-out,Diminuir zoom,Light/masters/zoom-out.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,center,Centralizar,Light/masters/center.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,rotate-canvas,Rotacionar tela,Light/masters/rotate-canvas.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,mirror-view,Espelhar visualização,Light/masters/mirror-view.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,fullscreen,Tela cheia,Light/masters/fullscreen.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,focus,Modo concentração,Light/masters/focus.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#focus,ícone existente
+Light,panel,Painel lateral,Light/masters/panel.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#panel,ícone existente
+Light,float-window,Janela flutuante,Light/masters/float-window.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,back,Voltar,Light/masters/back.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:326,controle localizado
+Light,forward,Avançar,Light/masters/forward.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,chevron,Expandir painel,Light/masters/chevron.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#chevron,ícone existente
+Light,collapse,Recolher,Light/masters/collapse.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,close,Fechar,Light/masters/close.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#close,ícone existente
+Light,confirm,Confirmar,Light/masters/confirm.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:101,controle localizado
+Light,cancel,Cancelar,Light/masters/cancel.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:99,controle localizado
+Light,plus,Adicionar,Light/masters/plus.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#plus,ícone existente
+Light,minus,Remover,Light/masters/minus.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#minus,ícone existente
+Light,more,Mais opções,Light/masters/more.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#more,ícone existente
+Light,search,Pesquisa,Light/masters/search.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,settings,Configurações,Light/masters/settings.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#settings,ícone existente
+Light,help,Ajuda,Light/masters/help.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#help,ícone existente
+Light,tutorial,Tutorial,Light/masters/tutorial.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,gestures,Gestos,Light/masters/gestures.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,shortcuts,Atalhos,Light/masters/shortcuts.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,access,Acessibilidade,Light/masters/access.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,beginner,Modo iniciante,Light/masters/beginner.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,professional,Modo profissional,Light/masters/professional.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,right-hand,Modo destro,Light/masters/right-hand.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,left-hand,Modo canhoto,Light/masters/left-hand.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,theme-classic,Tema Classic,Light/masters/theme-classic.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,theme-glass,Tema Glass,Light/masters/theme-glass.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,theme-dark,Tema Dark,Light/masters/theme-dark.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,theme-light,Tema Light,Light/masters/theme-light.png,24 32 48 64 72 96 128 144 192 256,,escopo solicitado; ligação a verificar
+Light,sketch,Esboço,Light/masters/sketch.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#sketch,ícone existente
+Light,image,Importar imagem como camada,Light/masters/image.png,24 32 48 64 72 96 128 144 192 256,docs/icons.js#image,ícone existente
+Light,size,Espessura,Light/masters/size.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,smoothing,Estabilização,Light/masters/smoothing.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,exchange,Brush Exchange,Light/masters/exchange.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,brush-sheet,Prancha de pincéis PNG,Light/masters/brush-sheet.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,skip,Pular abertura,Light/masters/skip.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,rasterize,Rasterizar objetos,Light/masters/rasterize.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:603,controle localizado
+Light,raster-pattern,Rasterizar padrão,Light/masters/raster-pattern.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:615,controle localizado
+Light,to-path,Converter em caminho,Light/masters/to-path.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:340,controle localizado
+Light,corner-node,Nó angular,Light/masters/corner-node.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:342,controle localizado
+Light,smooth-node,Nó suave,Light/masters/smooth-node.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:347,controle localizado
+Light,duplicate-brush,Duplicar pincel,Light/masters/duplicate-brush.png,24 32 48 64 72 96 128 144 192 256,docs/brush-panel.js:343,controle localizado
+Light,palette-new,Criar paleta,Light/masters/palette-new.png,24 32 48 64 72 96 128 144 192 256,docs/color-panel.js:131,controle localizado
+Light,palette-export,Exportar paletas,Light/masters/palette-export.png,24 32 48 64 72 96 128 144 192 256,docs/color-panel.js:133,controle localizado
+Light,scan,Ler com a câmera,Light/masters/scan.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:407,controle localizado
+Light,zip-export,Exportar pacote ZIP,Light/masters/zip-export.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:423,controle localizado
+Light,fill-tolerance,Tolerância do balde,Light/masters/fill-tolerance.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:127,controle localizado
+Light,delete-object,Excluir objeto,Light/masters/delete-object.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:329,controle localizado
+Light,edit-pattern,Editar padrão,Light/masters/edit-pattern.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:614,controle localizado
+Light,png-paper,PNG com papel,Light/masters/png-paper.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:735,controle localizado
+Light,save-qr,Salvar QR PNG,Light/masters/save-qr.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:416,controle localizado
+Light,export-svg,Exportar SVG vetorial,Light/masters/export-svg.png,24 32 48 64 72 96 128 144 192 256,docs/studio.js:725,controle localizado
+Light,clear-test,Limpar teste,Light/masters/clear-test.png,24 32 48 64 72 96 128 144 192 256,docs/brush-panel.js:343,controle localizado
+Light,square,Quadrado,Light/masters/square.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.square,controle localizado
+Light,smooth-curve,Curva suavizada,Light/masters/smooth-curve.png,24 32 48 64 72 96 128 144 192 256,docs/geometry.js#shapeNames.curve,controle localizado
+Light,radial-gradient,Gradiente radial,Light/masters/radial-gradient.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Light,select-color,Selecionar por cor,Light/masters/select-color.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js,controle localizado
+Light,circle-ruler,Régua circular,Light/masters/circle-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.circle,controle localizado
+Light,hose-guide,Guia Rubber Hose,Light/masters/hose-guide.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.lab,controle localizado
+Light,perspective-2,Perspectiva de dois pontos,Light/masters/perspective-2.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.perspective2,controle localizado
+Light,perspective-3,Perspectiva de três pontos,Light/masters/perspective-3.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js#guideNames.perspective3,controle localizado
+Light,edit-select,Editar seleção,Light/masters/edit-select.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:131,controle localizado
+Light,adjust-ruler,Ajustar régua,Light/masters/adjust-ruler.png,24 32 48 64 72 96 128 144 192 256,docs/drawing-tools.js:101,controle localizado
+Light,manage-palettes,Gerenciar paletas,Light/masters/manage-palettes.png,24 32 48 64 72 96 128 144 192 256,docs/index.html,controle localizado
+Light,stop-scan,Encerrar câmera,Light/masters/stop-scan.png,24 32 48 64 72 96 128 144 192 256,docs/brush-exchange.js:364,controle localizado

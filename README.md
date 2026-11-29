@@ -2,11 +2,11 @@
 
 PWA da Lustero Company para desenho manual. A versão 0.4.0 revisa os pincéis especiais e organiza os controles do Brush & Pattern Studio. Funciona em HTTPS no [GitHub Pages](https://felustero.github.io/lustero-drawing-studio/).
 
-## Candidata experimental 0.5.0-alpha.3
+## Teste visual do Icon System 2.0 · 0.5.0-alpha.4
 
-Esta branch usa os quatro temas dos volumes originais do Work. O editor experimental usa a marca DS, organiza as configurações por categoria e acrescenta ajustes rápidos, busca na Galeria, exportação em JPEG e WebP. Use `npm run preview` para abrir o editor real em `http://localhost:3000/`. Abra **Configurações → Tema** para escolher, avaliar ou baixar uma coleção para uso offline. A produção continua na 0.4.0 enquanto a candidata aguarda avaliação.
+A branch `development/icon-system-test-work` aplica os 804 PNGs de 256 px do Work em Classic, Glass, Dark e Light. Abra **Configurações → Temas** para trocar de coleção. Para testar localmente, execute `npm run preview` e abra `http://localhost:3000/`.
 
-[Editor experimental](https://lustero-drawing-studio-homologacao.furrypaddock64.chatgpt.site/) · [Ordem 46 e recuperação](design-system/ORDEM-46.md) · [Auditoria dos originais](design-system/AUDITORIA-WORK.md) · [Validação e desempenho](design-system/VALIDACAO.md)
+[Relatório da candidata](design-system/TESTE-ICON-SYSTEM-2.md) · [Ordem 46 e recuperação da alpha.3](design-system/ORDEM-46.md).
 
 ## Desenhar
 

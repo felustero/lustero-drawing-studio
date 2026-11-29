@@ -5,11 +5,18 @@ const fallbacks = new Map();
 
 export function iconFallbacks() { return [...fallbacks.values()]; }
 
-function recordFallback(node, id, theme, size, reason) {
+function recordFallback(node, id, theme, size, reason, replacement) {
+  const dialog = node.closest('dialog');
+  const area = dialog?.querySelector('#dialog-title')?.textContent ||
+    node.closest('[data-panel]')?.dataset.panel ||
+    node.closest('nav')?.getAttribute('aria-label') ||
+    node.closest('.view-controls')?.getAttribute('aria-label') ||
+    (node.closest('.masthead') ? 'Cabeçalho' : node.closest('.status-bar') ? 'Controles inferiores' : 'Editor');
+  const file = `${artwork.folders[theme]}/${id}.png`;
   node.dataset.artFallback = reason;
-  const key = [theme, id, size, reason].join(':');
+  const key = [theme, id, size, area, reason].join(':');
   const previous = fallbacks.get(key);
-  fallbacks.set(key, { id, theme, size, reason, count: (previous?.count ?? 0) + 1 });
+  fallbacks.set(key, { id, theme, size, reason, file, area, replacement, count: (previous?.count ?? 0) + 1 });
 }
 
 export function drawIcon(node, theme = normalizeTheme(document.documentElement.dataset.theme)) {
@@ -29,14 +36,13 @@ export function drawIcon(node, theme = normalizeTheme(document.documentElement.d
   node.removeAttribute('data-art-ready');
   delete node.dataset.artFallback;
   function provisional(reason) {
-    recordFallback(node, id, theme, size, reason);
     const path = provisionalPaths[legacy] ?? provisionalPaths[id];
+    const label = control?.getAttribute('aria-label') || control?.title;
+    const shortLabel = label && !control?.querySelector(':scope > span');
+    recordFallback(node, id, theme, size, reason, path ? 'SVG provisório' : shortLabel ? 'Rótulo abreviado' : 'Rótulo existente');
     if (path) {
       node.innerHTML = `<svg viewBox="0 0 24 24" focusable="false">${path}</svg>`;
-    } else {
-      const label = control?.getAttribute('aria-label') || control?.title;
-      if (label && !control?.querySelector(':scope > span')) node.textContent = label.slice(0, 2);
-    }
+    } else if (shortLabel) node.textContent = label.slice(0, 2);
   }
   if (!asset) { provisional('sem-mapeamento'); return; }
   const picture = document.createElement('picture');
@@ -49,7 +55,7 @@ export function drawIcon(node, theme = normalizeTheme(document.documentElement.d
     if (picture.parentNode !== node) return;
     picture.dataset.ready = '';
     node.dataset.artReady = '';
-    if (image.src !== asset.url || image.naturalWidth !== asset.size) recordFallback(node, id, theme, size, 'densidade-canônica');
+    if (image.src !== asset.url || image.naturalWidth !== asset.size) recordFallback(node, id, theme, size, 'densidade-canônica', 'PNG canônico');
   });
   image.addEventListener('error', () => {
     if (picture.parentNode !== node) return;

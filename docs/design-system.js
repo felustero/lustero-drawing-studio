@@ -15,7 +15,7 @@ export function iconAsset(id, theme, cssSize, density = 1, state = 'normal') {
   const required = cssSize * density;
   const selected = variants?.find(({ size }) => size >= required) ?? variants?.at(-1);
   const size = selected?.size ?? catalog.sizes.find((width) => width >= required) ?? catalog.sizes.at(-1);
-  const path = selected?.path ?? `${theme}/${size}/${id}.png`;
+  const path = selected?.path ?? `${artwork.folders[theme]}/${id}.png`;
   const url = new URL('./' + artwork.root + path, import.meta.url).href;
   return { size, url, png: url, revision: artwork.revision, state };
 }
@@ -25,7 +25,7 @@ function themeStorage(theme) {
   return caches.open(`lustero-art-${artwork.revision}-${theme}`);
 }
 
-const themeMarker = (theme) => new URL('./' + artwork.root + theme + '/integrity-ready', import.meta.url);
+const themeMarker = (theme) => new URL('./' + artwork.root + artwork.folders[theme] + '/integrity-ready', import.meta.url);
 
 async function sha256(buffer) {
   const hash = await crypto.subtle.digest('SHA-256', buffer);

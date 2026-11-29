@@ -1,5 +1,5 @@
 // Change VERSION for every release that changes a cached file.
-const VERSION = '0.5.0-alpha.3';
+const VERSION = '0.5.0-alpha.4';
 importScripts('./art-release.js');
 const PREFIX = 'lustero-studio-';
 const CACHE = PREFIX + VERSION + '-root';
@@ -16,7 +16,9 @@ const SHELL = [
 
 const ART = globalThis.lusteroArtRelease;
 const ART_ROOT = './' + ART.root;
-const ART_PATH = /^(Classic|Glass|Dark|Light)\/\d+\/([a-z0-9-]+)\.(?:png|webp|svg)$/;
+const ART_PATH = /^([^/]+)\/([a-z0-9-]+)\.png$/;
+const THEME_BY_FOLDER = new Map(Object.entries(ART.folders).map(([theme, folder]) => [folder, theme]));
+const artPath = (theme, id) => ART_ROOT + ART.folders[theme] + '/' + id + '.png';
 const DARK_STARTUP = [
   'brush', 'brush-edit', 'brush-library', 'brush-sheet', 'center', 'close', 'color', 'eraser',
   'exchange', 'eye', 'eyedropper', 'export', 'fill', 'focus', 'gallery', 'gradient', 'hand', 'help',
@@ -27,9 +29,10 @@ const DARK_STARTUP = [
 
 async function artResponse(request, theme, id) {
   const art = await caches.open('lustero-art-' + ART.revision + '-' + theme);
-  const cached = request.cache === 'reload' ? null : await art.match(request);
+  const cached = request.cache === 'reload' ? null :
+    (await art.match(request)) ?? (await caches.match(request, { cacheName: CACHE }));
   if (cached) return cached;
-  const fallback = new URL(ART_ROOT + theme + '/' + ART.canonicalSize + '/' + id + '.png', self.registration.scope);
+  const fallback = new URL(artPath(theme, id), self.registration.scope);
   try {
     const response = await fetch(request);
     if (response.ok && response.headers.get('content-type')?.startsWith('image/')) {
@@ -45,7 +48,7 @@ async function artResponse(request, theme, id) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) =>
-    cache.addAll([...SHELL, ...DARK_STARTUP.map((id) => ART_ROOT + 'Dark/' + ART.canonicalSize + '/' + id + '.png')]
+    cache.addAll([...SHELL, ...DARK_STARTUP.map((id) => artPath('Dark', id))]
       .map((path) => new Request(path, { cache: 'reload' })))));
 });
 
@@ -62,8 +65,9 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || !url.href.startsWith(self.registration.scope)) return;
   const relative = url.href.slice(self.registration.scope.length).split('?')[0];
   const art = relative.startsWith(ART.root) && ART_PATH.exec(relative.slice(ART.root.length));
-  if (art) {
-    event.respondWith(artResponse(request, art[1], art[2]));
+  const theme = art && THEME_BY_FOLDER.get(art[1]);
+  if (theme) {
+    event.respondWith(artResponse(request, theme, art[2]));
     return;
   }
   event.respondWith((async () => {

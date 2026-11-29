@@ -1,0 +1,9 @@
+# Lustero Drawing Studio · Icon System 2.0
+Lustero Company
+## Aplicação
+Crie uma pasta por tema com os nomes Classic, Glass, Dark e Light. Extraia, em cada uma, os pacotes de masters e exports do respectivo tema. Manifesto.json usa caminhos relativos à pasta que contém as quatro coleções. Inventario_804.csv associa os IDs aos nomes e às referências de integração do inventário original. Preserve as distinções entre controles localizados e ligações ainda a verificar. Para navegação por arraste, use hand. O catálogo HTML incorpora suas miniaturas e abre offline.
+## Revisão de produção
+O Classic reúne os 201 PNGs de origem em 512 px. As três novas coleções usam composições artísticas geradas a partir das referências de pincel e da ordem funcional dos modelos Classic. O pincel de cada tema deriva diretamente da foto fornecida, com o branco exterior removido. Nos demais recursos, as ilustrações foram produzidas em pranchas, isoladas e exportadas em sua resolução nativa. Consulte os tamanhos no inventário individual de cada tema. As dimensões ficam abaixo de 512 px em boa parte dos novos masters. As variantes são de 24, 32, 48, 64, 72, 96, 128, 144, 192 e 256 px. Use o tamanho adequado à escala física da tela.
+As pranchas comparativas organizam as colunas em Classic, Glass, Dark e Light. A revisão foi visual, em imagens estáticas. O contraste de reflexos é mais intenso em Glass. Em 24 px, operações próximas como adição e remoção de nós ou camadas precisam do rótulo acessível vinculado ao ID. O desenho de QR é um símbolo de interface ilustrativo. O aplicativo executará qualquer operação real. O código, a branch e a publicação não fizeram parte desta entrega.
+## Verificação
+O controle automatizado conferiu IDs contra o inventário, leitura dos ZIPs, SHA-256, dimensões das variantes e ocupação de pixels opacos. A validação cobre os arquivos. O comportamento no Safari físico depende da futura integração. Consulte Validacao.json.

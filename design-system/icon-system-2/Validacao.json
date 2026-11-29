@@ -1,0 +1,38 @@
+[
+  {
+    "tema": "Classic_preservado",
+    "ids": 201,
+    "exports": 2010,
+    "menor_master": 512,
+    "maior_master": 512,
+    "menor_ocupacao": 0.81,
+    "revisar": []
+  },
+  {
+    "tema": "Glass",
+    "ids": 201,
+    "exports": 2010,
+    "menor_master": 276,
+    "maior_master": 1024,
+    "menor_ocupacao": 0.86,
+    "revisar": []
+  },
+  {
+    "tema": "Dark",
+    "ids": 201,
+    "exports": 2010,
+    "menor_master": 278,
+    "maior_master": 1024,
+    "menor_ocupacao": 0.87,
+    "revisar": []
+  },
+  {
+    "tema": "Light",
+    "ids": 201,
+    "exports": 2010,
+    "menor_master": 277,
+    "maior_master": 1024,
+    "menor_ocupacao": 0.86,
+    "revisar": []
+  }
+]
