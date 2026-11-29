@@ -2,9 +2,9 @@
 const VERSION = '0.5.0-alpha.3';
 importScripts('./art-release.js');
 const PREFIX = 'lustero-studio-';
-const CACHE = PREFIX + VERSION;
+const CACHE = PREFIX + VERSION + '-root';
 const SHELL = [
-  './index.html', './studio.css', './design-system.css', './design-catalog.js', './design-system.js', './review.html', './review.js', './review.css', './interface-layout.css', './interface-tools.js', './studio.js', './engine.js', './projects.js',
+  './', './studio.css', './design-system.css', './design-catalog.js', './design-system.js', './review.html', './review.js', './review.css', './interface-layout.css', './interface-tools.js', './studio.js', './engine.js', './projects.js',
   './materials.js', './material-revision.js', './brush-collection.js', './brush-exchange.js', './masks.js', './patterns.js', './pattern-panel.js',
   './vendor/jsqr.js', './vendor/qrcode.js', './vendor/fflate.js',
   './brushes.js', './brush-panel.js', './colors.js', './color-panel.js', './geometry.js', './drawing-tools.js', './raster.js',
@@ -70,7 +70,8 @@ self.addEventListener('fetch', (event) => {
     const cache = await caches.open(CACHE);
     if (request.mode === 'navigate' && (url.pathname === new URL('./', self.location).pathname ||
       url.pathname === new URL('./index.html', self.location).pathname)) {
-      return (await cache.match('./index.html')) ?? fetch(request);
+      // Static hosts can redirect index.html to the directory URL.
+      return (await cache.match('./')) ?? fetch(request);
     }
     const cached = await cache.match(request, { ignoreSearch: true });
     // Safari often asks for byte ranges to start an MP4.

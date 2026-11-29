@@ -20,6 +20,7 @@ before(async () => {
   server = createServer(async (request, response) => {
     const path = new URL(request.url, 'http://localhost').pathname;
     if (!path.startsWith(prefix)) { response.writeHead(404).end(); return; }
+    if (path === prefix + 'index.html') { response.writeHead(307, { Location: prefix }).end(); return; }
     const file = path.slice(prefix.length) || 'index.html';
     try {
       let body = await readFile(new URL('../docs/' + file, import.meta.url));
@@ -275,7 +276,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     await ready(next);
     await next.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.includes('lustero-studio-0.4.1-test') && !keys.includes('lustero-studio-0.5.0-alpha.3');
+      return keys.includes('lustero-studio-0.4.1-test-root') && !keys.includes('lustero-studio-0.5.0-alpha.3-root');
     });
     assert.equal(await opaquePixels(next), connectedArt);
     assert.deepEqual(errors, []);
