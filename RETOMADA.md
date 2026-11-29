@@ -2,7 +2,11 @@
 
 A revisão 0.4.0 partiu de `fd4222abd5ca5d97051f2dabdfe316c354321a56`, a versão 0.3.0 em `main:/docs`. O trabalho funcional foi desenvolvido na branch `release/materials-interface`. O catálogo dos quatro temas, os arquivos oficiais e o pacote de integração ficam no Google Drive, na pasta LUSTERO DRAWING STUDIO — DESIGN SYSTEM.
 
-## Candidata visual após a 0.4.0
+## Ponto atual de retomada · Ordem 46
+
+A alpha.3 concentra a engenharia do editor e mantém a arte original provisória. Consulte a implementação, o contrato artístico, a publicação e a fila restante. O Marco I segue pendente enquanto o Work prepara o Icon System 2.0. [Ordem 46](design-system/ORDEM-46.md).
+
+## Histórico · candidata visual após a 0.4.0
 
 `development/visual-system-1.0` parte do commit publicado `8883c52dd63f1f19fde1a6da6008d7868a938003`. A produção permanece na revisão 0.4.0. A candidata 0.5.0-alpha.2 integra os três volumes originais do Work, seleção por tema sem recarga, prévia navegável, cache por tema, avanço pontual de seleção e novos ajustes em Camadas. O marco segue sujeito a aprovação conjunta e validação física.
 
