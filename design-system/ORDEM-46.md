@@ -41,7 +41,7 @@ Os números são de layout emulado. Desempenho em aparelho físico, ensaio de Ap
 
 ## Publicação e recuperação
 
-O código-fonte oficial continua no GitHub. O token disponível recebeu HTTP 403 ao criar um repositório separado para GitHub Pages. O pacote estático foi preparado para o endereço de homologação existente, em HTTPS público, sem dependência de autenticação ou de APIs do provedor no editor. O mesmo pacote pode ser servido por outro host estático.
+O código-fonte oficial continua no GitHub. O token disponível recebeu HTTP 403 ao criar um repositório separado para GitHub Pages. O pacote estático foi publicado no endereço de homologação existente, em HTTPS público, sem dependência de autenticação ou de APIs do provedor no editor. O mesmo pacote pode ser servido por outro host estático. A publicação usa a árvore `docs/` de `a30aff91a03113f5e75b3c16941984716e433fe4`. A suíte e a reabertura offline no endereço publicado estão registradas no [relatório de validação](VALIDACAO.md).
 
 Os projetos e preferências ficam na origem do navegador. A nova alpha reutiliza a origem da alpha.2. Para mover um projeto entre origens, abra a origem antiga, use **Exportar → Backup editável** e, no destino, **Galeria → Restaurar backup**. As versões .lustero v1 e v2 continuam aceitas. Antes de testar rollback, faça uma cópia dos projetos. A reversão pode republicar a revisão anterior na origem experimental. O Service Worker troca o shell após fechar as outras abas desse endereço.
 

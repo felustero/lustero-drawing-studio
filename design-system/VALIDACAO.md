@@ -1,5 +1,15 @@
 # Validação da candidata visual
 
+## Validação da 0.5.0-alpha.3
+
+- 28 testes passaram na execução completa da revisão com cache canônico, em 89,4 s. A suíte mantém os 25 cenários anteriores e acrescenta ergonomia e configurações no iPhone emulado, rastreio de fallbacks e integridade, busca na Galeria e exportação JPEG/WebP. Inclui Chromium e um cenário WebKit emulado.
+- A candidata servida por HTTPS foi comparada byte a byte com a árvore publicada de `a30aff91a03113f5e75b3c16941984716e433fe4`. O editor, o Service Worker e a página de capturas responderam HTTP 200 sem cookies ou cabeçalho de autenticação. A origem da produção continuou servindo 0.4.0.
+- WebKit com viewport de iPhone 13 abriu o endereço HTTPS público em um contexto novo, desenhou e salvou. Com o transporte HTTPS interrompido e uma requisição fora do cache falhando, o editor reabriu do Service Worker e restaurou os mesmos 6.394 pixels do desenho. O teste equivalente passou com a origem local desligada. O mecanismo de simulação offline do inspector WebKit retornou erro interno na navegação, por isso a validação usou interrupção real da conexão do navegador. O roteiro físico em Safari permanece pendente.
+- O host redireciona `/index.html` para a raiz. O Service Worker da alpha.3 cacheia a URL canônica e usa `lustero-studio-0.5.0-alpha.3-root`. O teste de atualização em subdiretório simula o redirecionamento.
+- A rodada de quatro temas em viewport de iPhone registrou zero fallbacks no fluxo normal. A falta de PNG e a corrupção do índice foram induzidas em testes separados. Os 7.236 hashes da revisão atual passaram na verificação local.
+
+[Candidata pública](https://lustero-drawing-studio-homologacao.furrypaddock64.chatgpt.site/) · [Capturas e comparação](https://lustero-drawing-studio-homologacao.furrypaddock64.chatgpt.site/homologacao/) · [Medição e contrato da Ordem 46](ORDEM-46.md).
+
 ## Regressão da 0.5.0-alpha.2
 
 - 25 testes aprovados em 79,3 s, com zero falhas e zero ignorados. Foram usados Chromium, WebKit com viewport de iPhone e as sete imagens de referência IbisPen.

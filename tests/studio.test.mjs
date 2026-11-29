@@ -15,9 +15,11 @@ let browser;
 let server;
 let url;
 let workerVersion = '0.5.0-alpha.3';
+let disconnectServer = false;
 
 before(async () => {
   server = createServer(async (request, response) => {
+    if (disconnectServer) { response.destroy(); return; }
     const path = new URL(request.url, 'http://localhost').pathname;
     if (!path.startsWith(prefix)) { response.writeHead(404).end(); return; }
     if (path === prefix + 'index.html') { response.writeHead(307, { Location: prefix }).end(); return; }
@@ -643,9 +645,16 @@ test('WebKit com viewport do iPhone reabre projetos e edita formas', { skip: !pr
     await page.getByRole('button', { name: 'Fechar', exact: true }).tap();
     await page.waitForFunction(() => document.querySelector('#brush-library-open picture[data-ready] img')?.currentSrc.includes('/Glass/'));
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'Glass');
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    const beforeDisconnect = await opaquePixels(page);
+    disconnectServer = true;
+    await page.goto(url);
+    await ready(page);
+    assert.equal(await opaquePixels(page), beforeDisconnect);
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'Glass');
     assert.deepEqual(errors, []);
     await context.close();
-  } finally { await engine.close(); }
+  } finally { disconnectServer = false; await engine.close(); }
 });
 
 test('materiais de referência têm silhuetas, distribuições e pigmentos realmente distintos', async () => {

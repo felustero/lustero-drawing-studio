@@ -1,5 +1,7 @@
 # Candidata de integração visual · 0.5.0-alpha.2
 
+Registro histórico. A revisão atual, com hospedagem pública e engenharia para o Icon System 2.0, está na [Ordem 46](ORDEM-46.md).
+
 Base funcional: `8883c52dd63f1f19fde1a6da6008d7868a938003` (0.4.0). Branch `development/visual-system-1.0`. A publicação oficial permanece a 0.4.0. A candidata está aberta a revisão criativa em conjunto.
 
 ## Abrir e avaliar
