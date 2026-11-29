@@ -20,7 +20,9 @@ A candidata `development/icon-system-test-work` parte de `42664391dd0a8bcf481b34
 
 ## Validação e acesso
 
-**28 testes passaram** em 99,5 s, com Chromium e um cenário WebKit com viewport de iPhone. A suíte cobriu troca de tema sem perder traços, reabertura offline, cache de tema, formas, gestos, camadas e exportações. O teste em um iPhone físico segue pendente.
+**28 testes passaram** em 99,5 s, com Chromium e um cenário WebKit com viewport de iPhone. A suíte cobriu troca de tema sem perder traços, reabertura offline, cache de tema, formas, gestos, camadas e exportações. Um teste adicional confirmou o PNG `bezier.png` no botão Editar caminho e sua habilitação após dois nós.
+
+A versão publicada em 29/11/2026 usa a árvore `docs/` de `e41a2bc2d4caf43ea495e9a86cea63066b971fa1`. O editor, o manifesto, o Service Worker, a página de capturas e um PNG de cada tema responderam HTTPS 200 sem sessão e coincidiram com os arquivos da árvore. No endereço publicado, o WebKit com viewport de iPhone alternou entre os quatro temas e reabriu offline com os mesmos 6.394 pixels do desenho salvo após o corte da conexão. O teste em um iPhone físico segue pendente.
 
 Use **Configurações → Temas** no editor. As capturas incluem quatro temas no iPhone emulado, quatro no desktop e as telas de Configurações, biblioteca e camadas.
 
