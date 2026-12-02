@@ -966,12 +966,7 @@ function exportDialog() {
     const canvas = makeCanvas(project.width, project.height);
     const context = canvas.getContext('2d');
     try {
-      renderer.artwork(context);
-      if (opaque) {
-        context.globalCompositeOperation = 'destination-over';
-        context.fillStyle = PAPER;
-        context.fillRect(0, 0, canvas.width, canvas.height);
-      }
+      renderer.artwork(context, opaque);
       download(await canvasBlob(canvas, type, quality), filename(extension));
       dialog.close();
     } finally { canvas.width = canvas.height = 1; }

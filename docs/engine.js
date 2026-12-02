@@ -246,10 +246,17 @@ export class Renderer {
     ctx.restore();
   }
 
-  artwork(ctx) {
-    if (this.project.layers.some((layer) => layer.visible && layer.opacity && layer.imagePlacement?.role === 'guide')) {
-      this.composite(ctx, { includeGuides: false });
-    } else ctx.drawImage(this.canvas, 0, 0);
+  artwork(ctx, opaque) {
+    const hasGuide = this.project.layers.some((layer) => layer.visible && layer.opacity && layer.imagePlacement?.role === 'guide');
+    if (hasGuide) this.composite(ctx, { includeGuides: false });
+    if (opaque) {
+      ctx.save();
+      if (hasGuide) ctx.globalCompositeOperation = 'destination-over';
+      ctx.fillStyle = PAPER;
+      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      ctx.restore();
+    }
+    if (!hasGuide) ctx.drawImage(this.canvas, 0, 0);
   }
 
   sampleArtwork(read) {

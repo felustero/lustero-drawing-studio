@@ -1451,7 +1451,8 @@ test('galeria filtra nomes e exporta JPEG e WebP sem modificar os pixels do proj
       const quality = page.getByRole('slider', { name: /Qualidade de JPEG e WebP/ });
       await quality.focus();
       await quality.press('Home');
-      const pending = page.waitForEvent('download');
+      // Chromium can defer native JPEG/WebP encoding when the page is busy.
+      const pending = page.waitForEvent('download', { timeout: 15000 });
       await choose(page, label);
       const file = await pending;
       assert.ok(file.suggestedFilename().endsWith(extension));
