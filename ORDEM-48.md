@@ -63,6 +63,15 @@ O editor usa o seletor nativo de arquivos e o decodificador de imagens do navega
 
 Abra a candidata no Safari. Use **Mais ações do desenho → Galeria** para iniciar um documento de teste. Em **Camadas → +**, importe uma imagem de Fotos e outra de Arquivos. Arraste, gire, espelhe, confirme e depois cancele uma segunda operação. Importe um guia, trace numa camada vazia e exporte PNG transparente. Exporte o backup, abra em outra instalação e confira o posicionamento. Confirme a paleta e os ícones no tema já escolhido. Teste a reabertura em modo avião depois de carregar o editor uma vez. [Candidata experimental](https://lustero-icon-system-2-teste.furrypaddock64.chatgpt.site/)
 
+## Evidências desta candidata
+
+- A regressão da alpha.5 passou em 30 de 30 casos, sem testes omitidos, em 104,3 s. A suíte inclui validação de hashes dos ícones, integração de Canvas, IndexedDB e Service Worker, e casos de interface no Chromium e WebKit. Os perfis de iPhone, iPad e Android são emulados. O ensaio físico permanece pendente.
+- A publicação experimental de 02/12/2026 serviu por HTTPS os mesmos arquivos da branch. Em WebKit com viewport de iPhone e sessão nova, a candidata abriu sem autenticação, trocou os quatro temas e recuperou o projeto após o corte da rede. A imagem continuou reposicionável offline e preservou a rotação de 20°. O Service Worker da 0.4.0 no GitHub Pages foi comparado byte a byte com o de antes da entrega. As referências da `main` e da alpha.4 continuam nos respectivos commits.
+- Os dois novos casos medem a posição e as cores dos pixels após rotação, espelhamento, restauração e histórico. O arraste usa eventos de toque emulados. A transferência abre no WebKit o backup originado no Chromium, valida a exclusão visual do guia no PNG e cria um projeto novo a partir da imagem.
+- Durante a verificação, o Chromium demorou mais de 5 s em uma codificação nativa em execução headless. O caminho de composição anterior foi preservado para documentos sem guia. A regressão espera até 15 s e ainda valida formato, canal alfa e integridade do desenho. O tempo total da suíte é duração de testes e não mede FPS, latência de traço nem resposta do iPhone.
+- As capturas usam uma amostra geométrica sintética e os ícones oficiais no editor real. [Posicionamento](docs/homologacao/ordem-48/01-posicionamento-iphone.png) · [Camadas](docs/homologacao/ordem-48/02-camada-iphone.png)
+- Commits de engenharia e evidências. [Implementação](https://github.com/felustero/lustero-drawing-studio/commit/63ed3e7f59a411f6ab67b1237ec26d2b6257c46f) · [Composição e regressão](https://github.com/felustero/lustero-drawing-studio/commit/1ae36e3a58cf6cb122fe0f01aaa1933e721be1e0)
+
 ## Próxima etapa
 
 Arte-final em etapas pequenas. Primeiro validar clipping com máscara de alfa e origem preservada, depois borracha com a ponta ativa e estabilização que mantém cantos. O fluxo Ziggy pode ser homologado com a imagem autorizada assim que estiver disponível e quando o clipping estiver testado. A Ordem 48 mantém produtividade e especialização na C, quadrinhos na D e animação na E, após aprovação do editor manual.
