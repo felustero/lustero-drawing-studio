@@ -118,7 +118,7 @@
         <label class="range"><span>Opacidade da camada <output id="layer-opacity-output" for="layer-opacity"></output></span><input id="layer-opacity" type="range" aria-label="Opacidade da camada" min="0" max="100" value="100"></label>
         <div class="layer-actions">
           <button id="layer-more" class="quiet"><i data-icon="more"></i><span>Editar camada</span></button>
-          <button id="import-image" class="square" title="Importar imagem como camada" aria-label="Importar imagem como camada"><i data-icon="image"></i></button>
+          <button id="import-image" class="square" title="Importar referência" aria-label="Importar referência"><i data-icon="image"></i></button>
           <button id="open-reference" class="quiet"><i data-icon="float-window"></i>Referência flutuante</button>
         </div>
       </section>
@@ -133,7 +133,7 @@
     </footer>
   </main>
   <input id="palette-file" type="file" accept=".json,application/json" hidden>
-  <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <input id="image-file" type="file" accept="image/*" hidden>
   <input id="reference-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
   <input id="backup-file" type="file" accept=".lustero,.json,application/json" hidden>
   <dialog id="dialog" aria-labelledby="dialog-title">

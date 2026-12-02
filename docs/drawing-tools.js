@@ -609,7 +609,7 @@ export function connectDrawingTools(host) {
 
   function rasterEdit(painter, bounds, label) {
     const layer = host.layer();
-    if (layer.objects || layer.pattern || layer.locked || !layer.visible) {
+    if (layer.objects || layer.pattern || layer.imagePlacement || layer.locked || !layer.visible) {
       announce('Selecione uma camada raster visível e desbloqueada.');
       return false;
     }
@@ -635,7 +635,8 @@ export function connectDrawingTools(host) {
     if (point && current.type === 'color-selection') {
       try {
         const layer = host.layer();
-        const path = regionPath(fillReference ? host.renderer().ctx : layer.ctx, current.start, fillTolerance, selectionKind === 'color');
+        const read = (ctx) => regionPath(ctx, current.start, fillTolerance, selectionKind === 'color');
+        const path = fillReference ? host.renderer().sampleArtwork(read) : read(layer.ctx);
         if (path) applySelection({ path, inverted: false, shape: { x: current.start.x, y: current.start.y } });
       } catch (error) { announce(error.message); }
     }
@@ -656,8 +657,10 @@ export function connectDrawingTools(host) {
         ctx.restore();
       })) host.record(preferences.color, preferences.secondary);
     }
-    if (point && current.type === 'bucket' && rasterEdit((ctx) => flood(host.layer(), fillReference ? host.renderer().ctx : ctx,
-      current.start, preferences.color, fillTolerance, fillAll, clip(), fillGap))) host.record(preferences.color);
+    if (point && current.type === 'bucket' && rasterEdit((ctx) => {
+      const fill = (source) => flood(host.layer(), source, current.start, preferences.color, fillTolerance, fillAll, clip(), fillGap);
+      return fillReference ? host.renderer().sampleArtwork(fill) : fill(ctx);
+    })) host.record(preferences.color);
     if (point && current.type === 'liquify' && current.points.length > 1) {
       if (host.layer().alphaLock) announce('Desative o bloqueio alfa para liquefazer a camada.');
       else {

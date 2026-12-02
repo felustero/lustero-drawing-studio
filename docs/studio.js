@@ -8,7 +8,8 @@ import { connectColors } from './color-panel.js';
 import { colorValid, hexColor, rgba } from './colors.js';
 import { connectDrawingTools } from './drawing-tools.js';
 import { distance, refreshVector, svgShape } from './geometry.js';
-import { blendModes, canvasBlob, databaseRequest, download, exportBackup, loadImage, openDatabase, projectRecord, readPreference, restoreProject, saveProject, writePreference } from './projects.js';
+import { blendModes, canvasBlob, databaseRequest, download, exportBackup, loadImage, openDatabase, prepareImage, projectRecord, readPreference, restoreProject, saveProject, writePreference } from './projects.js';
+import { fitImage, imageRoles, maxImageScale, minImageScale, paintPlacedLayer, placementPreview } from './image-placement.js';
 import { drawIcons } from './icons.js';
 import { catalog, downloadTheme, normalizeTheme, themeIsOffline } from './design-system.js';
 
@@ -260,6 +261,12 @@ function renderLayers() {
     const height = project.height * scale;
     image.getContext('2d').drawImage(layer.canvas, (44 - width) / 2, (38 - height) / 2, width, height);
     select.prepend(image);
+    if (layer.imagePlacement) {
+      const type = layer.imagePlacement.role === 'guide' ? 'ruler' : 'image';
+      const symbol = icon(type);
+      symbol.title = imageRoles[layer.imagePlacement.role];
+      select.append(symbol);
+    }
     if (layer.locked) select.append(icon('lock'));
     const toggle = square((layer.visible ? 'Ocultar ' : 'Mostrar ') + layer.name, layer.visible ? 'eye' : 'hidden', () => editLayer(layer, 'visible', !layer.visible));
     for (const [element, action] of [[select, 'select'], [toggle, 'toggle']]) {
@@ -444,13 +451,17 @@ function startPointer(event) {
   const point = canvasPoint(client);
   if (!inPaper(point)) return;
   if (preferences.tool === 'cor') {
-    const pixel = renderer.ctx.getImageData(Math.floor(point.x), Math.floor(point.y), 1, 1).data;
+    const pixel = renderer.sampleArtwork((ctx) => ctx.getImageData(Math.floor(point.x), Math.floor(point.y), 1, 1).data);
     colorPanel.setPrimary(pixel[3] ? hexColor(...pixel) : PAPER);
     return;
   }
   let layer = activeLayer();
+  if (layer.imagePlacement) {
+    announce('Selecione uma camada vazia para desenhar sobre a imagem.');
+    return;
+  }
   if (layer.objects || layer.pattern) {
-    const raster = [...project.layers].reverse().find((candidate) => !candidate.objects && !candidate.pattern && !candidate.locked && candidate.visible && candidate.opacity > 0);
+    const raster = [...project.layers].reverse().find((candidate) => !candidate.objects && !candidate.pattern && !candidate.imagePlacement && !candidate.locked && candidate.visible && candidate.opacity > 0);
     if (!raster) { announce('Adicione uma camada raster para pintar.'); return; }
     setActiveLayer(raster.id);
     layer = raster;
@@ -632,12 +643,151 @@ function renameDialog(layer) {
   input.select();
 }
 
+let imageIntent = 'layer';
+
+function openImageFile(intent) {
+  imageIntent = intent;
+  $('#image-file').click();
+}
+
+function newLayerMenu() {
+  openDialog('Adicionar camada', actions(
+    button('Camada vazia', () => { addLayer(); dialog.close(); }, 'primary', 'layer-add'),
+    button('Importar imagem', () => openImageFile('layer'), 'outlined', 'image')));
+}
+
+function imageDialog({ name, image, source, intent, layer }) {
+  const previous = layer?.imagePlacement;
+  const role = document.createElement('select');
+  if (intent === 'project') role.add(new Option('Novo projeto', 'project'));
+  else for (const [value, title] of Object.entries(imageRoles)) role.add(new Option(title, value));
+  role.value = previous?.role ?? intent;
+  role.disabled = Boolean(layer);
+  const frame = intent === 'project' ? { width: Math.max(64, image.width), height: Math.max(64, image.height) } : project;
+  const { width, height } = frame;
+  const index = layer ? project.layers.indexOf(layer) : project.layers.indexOf(activeLayer());
+  const placement = previous ? { ...previous } : {
+    ...fitImage(image, width, height), angle: 0, flipX: false, flipY: false
+  };
+  if (!previous) placement.scale = Math.min(1, placement.scale);
+  const preview = makeCanvas(1, 1);
+  preview.className = 'placement-preview';
+  preview.setAttribute('role', 'img');
+  preview.setAttribute('aria-label', 'Prévia do posicionamento da imagem');
+  const inputs = {
+    x: field('number', { min: -MAX_SIDE * 2, max: MAX_SIDE * 2, step: 'any', required: true }),
+    y: field('number', { min: -MAX_SIDE * 2, max: MAX_SIDE * 2, step: 'any', required: true }),
+    scale: field('number', { min: minImageScale * 100, max: maxImageScale * 100, step: 'any', required: true }),
+    angle: field('number', { min: -180, max: 180, step: 'any', required: true })
+  };
+  const precision = { x: 10, y: 10, scale: 100, angle: 10 };
+  const formatNumber = (key) => String(Math.round(placement[key] * (key === 'scale' ? 100 : 1) * precision[key]) / precision[key]);
+  function syncFields(keys = Object.keys(inputs)) {
+    for (const key of keys) inputs[key].value = formatNumber(key);
+    paint();
+  }
+  function relativeLayers(above) {
+    if (intent === 'project') return [];
+    const slot = index + Number(!layer && role.value === 'layer');
+    return above ? project.layers.slice(slot + Number(Boolean(layer))) : project.layers.slice(0, slot);
+  }
+  const opacityFor = () => layer?.opacity ?? ({ reference: .55, guide: .35 })[role.value] ?? 1;
+  const paint = placementPreview(preview, image, frame,
+    (ctx) => renderer.composite(ctx, { layers: relativeLayers(false) }),
+    (ctx) => renderer.composite(ctx, { layers: relativeLayers(true) }),
+    () => ({ ...placement, opacity: opacityFor(), blend: layer?.blend ?? 'source-over' }),
+    (x, y) => {
+      placement.x = clamp(x, -MAX_SIDE * 2, MAX_SIDE * 2);
+      placement.y = clamp(y, -MAX_SIDE * 2, MAX_SIDE * 2);
+      syncFields(['x', 'y']);
+    });
+  for (const [key, input] of Object.entries(inputs)) input.oninput = () => {
+    if (!input.validity.valid) return;
+    placement[key] = input.valueAsNumber / (key === 'scale' ? 100 : 1);
+    paint();
+  };
+  const flip = (axis, label, title, symbol) => {
+    const toggle = button(label, () => {
+      placement[axis] = !placement[axis];
+      toggle.setAttribute('aria-pressed', String(placement[axis]));
+      paint();
+    }, 'outlined', symbol);
+    toggle.setAttribute('aria-label', title);
+    toggle.title = title;
+    toggle.setAttribute('aria-pressed', String(placement[axis]));
+    return toggle;
+  };
+  const fit = button('Ajustar', () => {
+    Object.assign(placement, fitImage(image, width, height, placement.angle));
+    syncFields();
+  }, 'outlined', 'center');
+  fit.setAttribute('aria-label', 'Ajustar ao Canvas');
+  fit.title = 'Ajustar ao Canvas';
+  const hint = paragraph('');
+  function updateRole() {
+    hint.textContent = {
+      layer: 'Arraste na prévia. Pinte em uma camada acima da imagem.',
+      reference: 'A referência fica bloqueada abaixo da camada ativa. Oculte-a antes de exportar se quiser um PNG limpo.',
+      guide: 'O guia fica bloqueado abaixo da camada ativa e aparece somente no editor.',
+      project: `Novo documento de ${width} × ${height} px. Arraste a imagem na prévia para ajustar a posição.`
+    }[role.value];
+    paint();
+  }
+  role.onchange = updateRole;
+  const fields = document.createElement('div');
+  fields.className = 'placement-fields';
+  fields.append(labelWith('Posição X (px)', inputs.x), labelWith('Posição Y (px)', inputs.y),
+    labelWith('Escala proporcional (%)', inputs.scale), labelWith('Rotação (°)', inputs.angle));
+  const roleField = labelWith('Usar como', role);
+  roleField.className = 'placement-role';
+  const tools = actions(fit, flip('flipX', 'Espelhar H', 'Espelhar horizontal', 'flip-h'),
+    flip('flipY', 'Espelhar V', 'Espelhar vertical', 'flip-v'));
+  tools.classList.add('placement-tools');
+  const form = formWith(intent === 'project' ? 'Criar projeto' : 'Confirmar imagem', () => {
+    const config = {
+      source, x: placement.x, y: placement.y, scale: placement.scale, angle: placement.angle,
+      flipX: placement.flipX, flipY: placement.flipY, role: intent === 'project' ? 'layer' : role.value
+    };
+    if (intent === 'project') {
+      switchProject(() => {
+        const target = createProject(name, width, height);
+        target.layers[0].name = 'Imagem';
+        paintPlacedLayer(target.layers[0], image, config);
+        return target;
+      });
+      return;
+    }
+    if (!layer && project.layers.length >= MAX_LAYERS) return;
+    const options = layer ? {
+      id: layer.id, opacity: layer.opacity, blend: layer.blend, visible: layer.visible, locked: layer.locked
+    } : { opacity: opacityFor(), locked: role.value !== 'layer' };
+    const placed = layerFor(project, name, options);
+    paintPlacedLayer(placed, image, config);
+    if (layer || role.value !== 'layer') {
+      const list = [...project.layers];
+      list.splice(index, Number(Boolean(layer)), placed);
+      changeLayerList(list, project.activeId, 1);
+    } else insertLayer(placed);
+    dialog.close();
+    announce(layer ? 'Posicionamento atualizado.' : 'Imagem adicionada ao desenho.');
+  }, ...(intent === 'project' ? [] : [roleField]), preview, fields, tools, hint);
+  form.className = 'placement-form';
+  form.lastElementChild.append(button('Cancelar', () => dialog.close(), 'outlined', 'cancel'));
+  syncFields();
+  updateRole();
+  openDialog('Posicionar imagem', form);
+  dialog.addEventListener('close', () => {
+    if (!dialog.open && form.parentNode === content) form.remove();
+  }, { once: true });
+}
+
 function layerMenu() {
   const layer = activeLayer();
   const index = project.layers.indexOf(layer);
   const duplicate = button('Duplicar', () => {
     const copy = layerFor(project, (layer.name.slice(0, 72) + ' (cópia)'), {
       visible: layer.visible, opacity: layer.opacity, blend: layer.blend, alphaLock: layer.alphaLock,
+      ...(layer.imagePlacement ? { imagePlacement: { ...layer.imagePlacement }, locked: layer.locked } : {}),
       ...(layer.pattern ? { pattern: { ...layer.pattern }, patternImage: layer.patternImage } : {}),
       ...(layer.objects ? { objects: layer.objects.map((item) => ({ ...structuredClone(item), id: crypto.randomUUID() })) } : {})
     });
@@ -670,10 +820,21 @@ function layerMenu() {
   for (const [value, title] of Object.entries(blendModes)) blend.append(new Option(title, value));
   blend.value = layer.blend ?? 'source-over';
   blend.onchange = () => editLayer(layer, 'blend', blend.value);
-  const alphaLock = field('checkbox', { checked: !!layer.alphaLock, disabled: !!layer.objects || !!layer.pattern });
+  const alphaLock = field('checkbox', { checked: !!layer.alphaLock, disabled: !!layer.objects || !!layer.pattern || !!layer.imagePlacement });
   alphaLock.onchange = () => editLayer(layer, 'alphaLock', alphaLock.checked);
   const extra = [];
-  if (!layer.objects && !layer.pattern && !layer.locked && layer.visible) extra.push(button('Filtros da camada', drawingTools.filterDialog, 'outlined', 'filter'));
+  if (!layer.objects && !layer.pattern && !layer.imagePlacement && !layer.locked && layer.visible) extra.push(button('Filtros da camada', drawingTools.filterDialog, 'outlined', 'filter'));
+  if (layer.imagePlacement && !layer.locked) {
+    extra.push(button('Posicionar imagem', () => work(async () => {
+      const { source, role: intent } = layer.imagePlacement;
+      const image = await loadImage(source, (image) => image);
+      imageDialog({ name: layer.name, image, source, intent, layer });
+    }), 'outlined', 'transform'));
+    if (layer.imagePlacement.role === 'layer') extra.push(button('Rasterizar imagem', () => {
+      editLayer(layer, 'imagePlacement', undefined);
+      dialog.close();
+    }, 'outlined', 'rasterize'));
+  }
   if (layer.objects) {
     extra.push(button('Rasterizar objetos', () => {
       const objects = layer.objects;
@@ -695,7 +856,7 @@ function layerMenu() {
       history.push({ bytes: 0, undo: () => { change(previous); refreshPattern(layer); }, redo: () => change(undefined) });
       edited(); dialog.close();
     }, 'outlined', 'raster-pattern'));
-  if (lowerLayer && !layer.pattern && !lowerLayer.pattern && !layer.objects && !lowerLayer.objects && layer.visible && lowerLayer.visible &&
+  if (lowerLayer && !layer.pattern && !lowerLayer.pattern && !layer.imagePlacement && !lowerLayer.imagePlacement && !layer.objects && !lowerLayer.objects && layer.visible && lowerLayer.visible &&
       !layer.locked && !lowerLayer.locked && [layer.blend, lowerLayer.blend].every((mode) => !mode || mode === 'source-over')) {
     extra.push(button('Mesclar abaixo', () => {
       const merged = layerFor(project, lowerLayer.name);
@@ -752,6 +913,7 @@ function openGallery() {
   return work(async () => {
     if (database) await flush();
     const toolbar = actions(button('Novo desenho', newProjectDialog, 'primary', 'project-new'),
+      button('Novo a partir de imagem', () => openImageFile('project'), 'outlined', 'image'),
       button('Restaurar backup', () => $('#backup-file').click(), 'outlined', 'backup-restore'));
     const rows = document.createElement('div');
     rows.className = 'gallery-list';
@@ -804,8 +966,12 @@ function exportDialog() {
     const canvas = makeCanvas(project.width, project.height);
     const context = canvas.getContext('2d');
     try {
-      if (opaque) { context.fillStyle = PAPER; context.fillRect(0, 0, canvas.width, canvas.height); }
-      context.drawImage(renderer.canvas, 0, 0);
+      renderer.artwork(context);
+      if (opaque) {
+        context.globalCompositeOperation = 'destination-over';
+        context.fillStyle = PAPER;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+      }
       download(await canvasBlob(canvas, type, quality), filename(extension));
       dialog.close();
     } finally { canvas.width = canvas.height = 1; }
@@ -837,7 +1003,7 @@ function exportDialog() {
   openDialog('Exportar desenho', actions(...commands), controls,
     actions(button('JPEG com papel', () => exportImage('image/jpeg', 'jpg', true, quality.valueAsNumber / 100), 'outlined'),
       button('WebP transparente', () => exportImage('image/webp', 'webp', false, quality.valueAsNumber / 100), 'outlined')),
-    paragraph('O backup editável preserva camadas raster e objetos vetoriais. Restaure pela Galeria.'));
+    paragraph('O backup editável preserva camadas, imagens posicionáveis, guias e objetos vetoriais. Restaure pela Galeria.'));
 }
 
 function historyDialog() {
@@ -975,7 +1141,7 @@ function aboutDialog() {
   for (const [file, alt] of [['logo-ds-192.png', 'Lustero Drawing Studio'], ['logo-oficial.webp', 'Marca institucional da Lustero Company']]) {
     marks.append(Object.assign(document.createElement('img'), { src: './assets/' + file, alt, width: 88, height: 88 }));
   }
-  openDialog('Sobre o estúdio', marks, paragraph('Lustero Drawing Studio · 0.5.0-alpha.4'),
+  openDialog('Sobre o estúdio', marks, paragraph('Lustero Drawing Studio · 0.5.0-alpha.5'),
     paragraph('Desenvolvido pela Lustero Company. Seus projetos ficam neste dispositivo.'));
 }
 
@@ -1109,9 +1275,9 @@ function connect() {
   $('#settings').onclick = settingsDialog;
   $('#help').onclick = helpDialog;
   $('#close-dialog').onclick = () => dialog.close();
-  $('#add-layer').onclick = addLayer;
+  $('#add-layer').onclick = newLayerMenu;
   $('#layer-more').onclick = layerMenu;
-  $('#import-image').onclick = () => $('#image-file').click();
+  $('#import-image').onclick = () => openImageFile('reference');
   const reference = $('#floating-reference');
   const referenceImage = $('#reference-preview');
   $('#open-reference').onclick = () => $('#reference-file').click();
@@ -1143,22 +1309,13 @@ function connect() {
   $('#image-file').onchange = (event) => {
     const [file] = event.target.files;
     event.target.value = '';
-    if (!file || project.layers.length >= MAX_LAYERS) return;
+    const intent = imageIntent;
+    imageIntent = 'layer';
+    if (!file || (intent !== 'project' && project.layers.length >= MAX_LAYERS)) return;
     work(async () => {
-      if (file.size > 25 * 1024 * 1024) throw new Error('A imagem excede o limite de 25 MB.');
-      const name = file.name.replace(/\.[^.]+$/, '').trim().slice(0, 80) || 'Referência';
-      const layer = layerFor(project, name, { locked: true, opacity: .55 });
-      await loadImage(file, (image) => {
-        const scale = Math.min(project.width / image.width, project.height / image.height, 1);
-        const width = image.width * scale;
-        const height = image.height * scale;
-        layer.ctx.drawImage(image, (project.width - width) / 2, (project.height - height) / 2, width, height);
-      });
-      const index = project.layers.indexOf(activeLayer());
-      const layers = [...project.layers];
-      layers.splice(index, 0, layer);
-      changeLayerList(layers, project.activeId, 1);
-      announce('Referência adicionada abaixo da camada ativa.');
+      const name = file.name.replace(/\.[^.]+$/, '').trim().slice(0, 80) || 'Imagem';
+      const asset = await prepareImage(file);
+      imageDialog({ name, ...asset, intent });
     });
   };
   $('#backup-file').onchange = (event) => {

@@ -222,11 +222,15 @@ export class Renderer {
 
   render(bounds = { x: 0, y: 0, right: this.project.width, bottom: this.project.height }) {
     if (!bounds) return;
-    const area = rectArguments(bounds);
-    const { ctx, stroke } = this;
-    ctx.clearRect(...area);
-    for (const layer of this.project.layers) {
-      if (!layer.visible || layer.opacity === 0) continue;
+    this.ctx.clearRect(...rectArguments(bounds));
+    this.composite(this.ctx, { bounds, stroke: this.stroke });
+  }
+
+  composite(ctx, { layers = this.project.layers, bounds, stroke, includeGuides = true } = {}) {
+    const area = bounds && rectArguments(bounds);
+    ctx.save();
+    for (const layer of layers) {
+      if (!layer.visible || layer.opacity === 0 || (!includeGuides && layer.imagePlacement?.role === 'guide')) continue;
       let source = layer.canvas;
       if (stroke?.layer === layer) {
         this.previewCtx.clearRect(...area);
@@ -236,10 +240,26 @@ export class Renderer {
       }
       ctx.globalAlpha = layer.opacity;
       ctx.globalCompositeOperation = layer.blend ?? 'source-over';
-      ctx.drawImage(source, ...area, ...area);
+      if (area) ctx.drawImage(source, ...area, ...area);
+      else ctx.drawImage(source, 0, 0);
     }
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
+    ctx.restore();
+  }
+
+  artwork(ctx) {
+    if (this.project.layers.some((layer) => layer.visible && layer.opacity && layer.imagePlacement?.role === 'guide')) {
+      this.composite(ctx, { includeGuides: false });
+    } else ctx.drawImage(this.canvas, 0, 0);
+  }
+
+  sampleArtwork(read) {
+    if (!this.project.layers.some((layer) => layer.visible && layer.opacity && layer.imagePlacement?.role === 'guide')) return read(this.ctx);
+    const canvas = makeCanvas(this.project.width, this.project.height);
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    try {
+      this.composite(ctx, { includeGuides: false });
+      return read(ctx);
+    } finally { canvas.width = canvas.height = 1; }
   }
 
   overlay(ctx, area) {

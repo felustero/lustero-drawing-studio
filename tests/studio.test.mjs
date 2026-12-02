@@ -15,7 +15,7 @@ const types = {
 let browser;
 let server;
 let url;
-let workerVersion = '0.5.0-alpha.4';
+let workerVersion = '0.5.0-alpha.5';
 let disconnectServer = false;
 
 before(async () => {
@@ -27,7 +27,7 @@ before(async () => {
     const file = path.slice(prefix.length) || 'index.html';
     try {
       let body = await readFile(new URL('../docs/' + file, import.meta.url));
-      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.4'", `VERSION = '${workerVersion}'`);
+      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.5'", `VERSION = '${workerVersion}'`);
       response.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-store' }).end(body);
     } catch {
       response.writeHead(404).end();
@@ -78,6 +78,27 @@ async function opaquePixels(page) {
     for (let index = 3; index < pixels.length; index += 4) count += Number(pixels[index] > 100);
     return count;
   });
+}
+
+async function importFixture(page, name = 'Amostra.png') {
+  const base64 = await page.evaluate(() => {
+    const image = document.createElement('canvas');
+    image.width = 160;
+    image.height = 96;
+    const context = image.getContext('2d');
+    context.fillStyle = '#c42e55';
+    context.fillRect(0, 0, 80, 96);
+    context.fillStyle = '#265ac4';
+    context.fillRect(80, 0, 80, 96);
+    return image.toDataURL().split(',')[1];
+  });
+  await page.locator('#image-file').setInputFiles({ name, mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') });
+  await page.getByRole('heading', { name: 'Posicionar imagem' }).waitFor();
+}
+
+async function pixelAt(page, x, y) {
+  return page.locator('#artwork').evaluate((canvas, [x, y]) =>
+    [...canvas.getContext('2d').getImageData(x, y, 1, 1).data], [x, y]);
 }
 
 test('traço contínuo, estabilização, pincéis, borracha e histórico local', async () => {
@@ -135,6 +156,7 @@ test('camadas, referência, exportação PNG e backup restaurável', async () =>
     const original = await opaquePixels(page);
     await page.getByRole('button', { name: 'Camadas', exact: true }).click();
     await page.getByRole('button', { name: 'Adicionar camada', exact: true }).click();
+    await choose(page, 'Camada vazia');
     await page.getByRole('button', { name: 'Editar camada', exact: true }).click();
     await page.getByRole('button', { name: 'Renomear', exact: true }).click();
     await page.getByRole('textbox', { name: 'Nome' }).fill('Contornos');
@@ -153,7 +175,9 @@ test('camadas, referência, exportação PNG e backup restaurável', async () =>
     assert.equal(bytes.toString('hex', 0, 8), '89504e470d0a1a0a');
     assert.equal(bytes.readUInt32BE(16), 1280);
     assert.equal(bytes.readUInt32BE(20), 960);
+    await choose(page, 'Importar referência');
     await page.locator('#image-file').setInputFiles({ name: 'Referência.png', mimeType: 'image/png', buffer: bytes });
+    await choose(page, 'Confirmar imagem');
     await page.getByRole('button', { name: 'Referência', exact: true }).waitFor();
     assert.equal(await page.locator('.layer').count(), 3);
 
@@ -188,6 +212,139 @@ test('camadas, referência, exportação PNG e backup restaurável', async () =>
     assert.equal(await page.locator('.layer').count(), 3);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
+});
+
+test('imagem editável permite arrastar, encaixar, girar e espelhar com confirmação e histórico', async () => {
+  const { context, page, errors } = await open({ ...devices['iPhone 13'], reducedMotion: 'reduce' });
+  try {
+    await choose(page, 'Ajustes e camadas');
+    await choose(page, 'Camadas');
+    await choose(page, 'Adicionar camada');
+    assert.equal(await page.getByRole('button', { name: 'Camada vazia' }).count(), 1);
+    await choose(page, 'Importar imagem');
+    await importFixture(page);
+    const preview = page.getByRole('img', { name: 'Prévia do posicionamento da imagem' });
+    const box = await preview.boundingBox();
+    const x = page.getByRole('spinbutton', { name: 'Posição X (px)' });
+    const y = page.getByRole('spinbutton', { name: 'Posição Y (px)' });
+    const initialX = Number(await x.inputValue());
+    const cdp = await context.newCDPSession(page);
+    const point = (offset) => ({ x: box.x + box.width * offset, y: box.y + box.height * .5, id: 0 });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(.5)] });
+    for (const offset of [.53, .56, .6]) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(offset)] });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    assert.ok(Math.abs(Number(await x.inputValue()) - initialX * 1.2) < 3);
+    await choose(page, 'Cancelar');
+    assert.equal(await page.locator('.layer').count(), 1);
+    assert.equal(await opaquePixels(page), 0);
+    await choose(page, 'Adicionar camada');
+    await choose(page, 'Importar imagem');
+    await importFixture(page);
+    const angle = page.getByRole('spinbutton', { name: 'Rotação (°)' });
+    const scale = page.getByRole('spinbutton', { name: 'Escala proporcional (%)' });
+    await angle.fill('90');
+    await choose(page, 'Ajustar ao Canvas');
+    assert.equal(Number(await scale.inputValue()), 800);
+    await scale.fill('200');
+    await x.fill('300');
+    await y.fill('280');
+    await choose(page, 'Espelhar horizontal');
+    if (process.env.STUDIO_IMPORT_SCREENSHOTS) {
+      await page.screenshot({ path: join(process.env.STUDIO_IMPORT_SCREENSHOTS, '01-posicionamento-iphone.png'), scale: 'css' });
+    }
+    await choose(page, 'Confirmar imagem');
+    assert.deepEqual(await pixelAt(page, 300, 220), [38, 90, 196, 255]);
+    assert.deepEqual(await pixelAt(page, 300, 340), [196, 46, 85, 255]);
+    assert.deepEqual(await pixelAt(page, 420, 280), [0, 0, 0, 0]);
+    await choose(page, 'Desfazer');
+    assert.equal(await page.locator('.layer').count(), 1);
+    await choose(page, 'Refazer');
+    await ready(page);
+    await page.reload();
+    await ready(page);
+    assert.deepEqual(await pixelAt(page, 300, 220), [38, 90, 196, 255]);
+    await choose(page, 'Ajustes e camadas');
+    await choose(page, 'Camadas');
+    if (process.env.STUDIO_IMPORT_SCREENSHOTS) {
+      await page.screenshot({ path: join(process.env.STUDIO_IMPORT_SCREENSHOTS, '02-camada-iphone.png'), scale: 'css' });
+    }
+    await choose(page, 'Editar camada');
+    await choose(page, 'Posicionar imagem');
+    assert.equal(Number(await angle.inputValue()), 90);
+    assert.equal(await page.getByRole('button', { name: 'Espelhar horizontal' }).getAttribute('aria-pressed'), 'true');
+    await angle.fill('0');
+    await choose(page, 'Confirmar imagem');
+    assert.deepEqual(await pixelAt(page, 235, 280), [38, 90, 196, 255]);
+    await choose(page, 'Desfazer');
+    assert.deepEqual(await pixelAt(page, 300, 340), [196, 46, 85, 255]);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('guia permanece no backup, fica fora do PNG e restaura em outro navegador', async () => {
+  const { context, page, errors } = await open();
+  let transfer;
+  try {
+    await choose(page, 'Camadas');
+    await choose(page, 'Adicionar camada');
+    await choose(page, 'Importar imagem');
+    await importFixture(page, 'Guia de teste.png');
+    await page.getByRole('combobox', { name: 'Usar como' }).selectOption('guide');
+    await choose(page, 'Confirmar imagem');
+    assert.ok((await pixelAt(page, 620, 470))[3] > 60);
+    await choose(page, 'Exportar');
+    const pngPending = page.waitForEvent('download');
+    await choose(page, 'PNG transparente');
+    const bytes = await readFile(await (await pngPending).path());
+    const guideAlpha = await page.evaluate(async (base64) => {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + base64;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(image, -620, -470);
+      return ctx.getImageData(0, 0, 1, 1).data[3];
+    }, bytes.toString('base64'));
+    assert.equal(guideAlpha, 0);
+    await choose(page, 'Exportar');
+    const backupPending = page.waitForEvent('download');
+    await choose(page, 'Backup editável');
+    transfer = await readFile(await (await backupPending).path());
+    const saved = JSON.parse(transfer);
+    assert.equal(saved.version, 2);
+    assert.equal(saved.layers[0].imagePlacement.role, 'guide');
+    assert.equal(saved.layers[0].locked, true);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+
+  const engine = process.env.STUDIO_WEBKIT ? await (await import('playwright')).webkit.launch() : browser;
+  const receiving = await engine.newContext({ ...devices['iPhone 13'], reducedMotion: 'reduce' });
+  try {
+    const target = await receiving.newPage();
+    target.setDefaultTimeout(6000);
+    await target.goto(url);
+    await ready(target);
+    await choose(target, 'Mais ações do desenho');
+    await choose(target, 'Galeria');
+    await target.locator('#backup-file').setInputFiles({ name: 'Transferido.lustero', mimeType: 'application/json', buffer: transfer });
+    await target.getByRole('dialog').waitFor({ state: 'hidden' });
+    await ready(target);
+    assert.ok((await pixelAt(target, 620, 470))[3] > 60);
+    await choose(target, 'Mais ações do desenho');
+    await choose(target, 'Galeria');
+    await choose(target, 'Novo a partir de imagem');
+    await importFixture(target, 'Estudo da imagem.png');
+    await choose(target, 'Criar projeto');
+    await target.getByRole('dialog').waitFor({ state: 'hidden' });
+    await ready(target);
+    assert.equal(await target.locator('#dimensions').textContent(), '160 × 96 px');
+    assert.deepEqual(await pixelAt(target, 120, 45), [38, 90, 196, 255]);
+  } finally {
+    await receiving.close();
+    if (engine !== browser) await engine.close();
+  }
 });
 
 test('toque e gestos em tela com dimensões de iPhone, em retrato e paisagem', async () => {
@@ -279,7 +436,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     await ready(next);
     await next.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.includes('lustero-studio-0.4.1-test-root') && !keys.includes('lustero-studio-0.5.0-alpha.4-root');
+      return keys.includes('lustero-studio-0.4.1-test-root') && !keys.includes('lustero-studio-0.5.0-alpha.5-root');
     });
     assert.equal(await opaquePixels(next), connectedArt);
     assert.deepEqual(errors, []);

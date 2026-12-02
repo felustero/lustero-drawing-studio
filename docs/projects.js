@@ -1,6 +1,7 @@
 import { refreshPattern, validPattern } from './patterns.js';
 import { refreshVector, validShape } from './geometry.js';
-import { MAX_LAYERS, MAX_SIDE, layerFor } from './engine.js';
+import { MAX_LAYERS, MAX_SIDE, layerFor, makeCanvas } from './engine.js';
+import { imageRoles, minImageScale, maxImageScale, paintPlacedLayer } from './image-placement.js';
 
 const FORMAT = 'lustero-drawing-studio';
 const VERSION = 2;
@@ -97,16 +98,55 @@ export function loadImage(source, use) {
   });
 }
 
+export async function prepareImage(file) {
+  if (file.size > 25 * 1024 * 1024) throw new Error('A imagem excede o limite de 25 MB.');
+  const source = await loadImage(file, (image) => {
+    const ratio = Math.min(1, MAX_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+    const width = Math.max(1, Math.round(image.naturalWidth * ratio));
+    const height = Math.max(1, Math.round(image.naturalHeight * ratio));
+    const canvas = makeCanvas(width, height);
+    try {
+      canvas.getContext('2d').drawImage(image, 0, 0, width, height);
+      return canvas.toDataURL('image/png');
+    } finally {
+      // Keep only the normalized source and decode it on demand.
+      canvas.width = canvas.height = 1;
+    }
+  });
+  return { source, image: await loadImage(source, (image) => image) };
+}
+
+function validateImagePlacement(data) {
+  const { source, role, x, y, scale, angle, flipX, flipY } = data ?? {};
+  const validCoordinate = (value) => Number.isFinite(value) && Math.abs(value) <= MAX_SIDE * 2;
+  if (typeof source !== 'string' || source.length > 16 * 1024 * 1024 ||
+      !/^data:image\/png;base64,iVBORw0KGgo/.test(source) || !Object.hasOwn(imageRoles, role) ||
+      !validCoordinate(x) || !validCoordinate(y) || !Number.isFinite(scale) || scale < minImageScale ||
+      scale > maxImageScale || !Number.isFinite(angle) || Math.abs(angle) > 180 ||
+      typeof flipX !== 'boolean' || typeof flipY !== 'boolean') {
+    throw new Error('O projeto contém posicionamento de imagem inválido.');
+  }
+  // Check the PNG header before decoding, including the source size budget.
+  const header = Uint8Array.from(atob(source.slice(22, 54)), (char) => char.charCodeAt(0));
+  const dimensions = new DataView(header.buffer);
+  if (header.length !== 24 || dimensions.getUint32(12) !== 0x49484452 ||
+      [dimensions.getUint32(16), dimensions.getUint32(20)].some((side) => side < 1 || side > MAX_SIDE)) {
+    throw new Error('Dimensões da imagem original inválidas.');
+  }
+  return { source, role, x, y, scale, angle, flipX, flipY };
+}
+
 async function layerRecord(layer) {
   if (!layer.bitmap) {
     const pending = canvasBlob(layer.canvas);
     layer.bitmap = pending;
     pending.catch(() => { if (layer.bitmap === pending) layer.bitmap = null; });
   }
-  const { id, name, visible, locked, opacity, bitmap, blend, alphaLock, pattern } = layer;
+  const { id, name, visible, locked, opacity, bitmap, blend, alphaLock, pattern, imagePlacement } = layer;
   const objects = layer.objects;
   return { id, name, visible, locked, opacity, png: await bitmap,
-    ...(objects ? { objects } : {}), ...(pattern ? { pattern } : {}), blend: blend ?? 'source-over', alphaLock: Boolean(alphaLock) };
+    ...(objects ? { objects } : {}), ...(pattern ? { pattern } : {}),
+    ...(imagePlacement ? { imagePlacement } : {}), blend: blend ?? 'source-over', alphaLock: Boolean(alphaLock) };
 }
 
 export async function projectRecord(project) {
@@ -156,9 +196,13 @@ export async function restoreProject(record, asCopy = false) {
     const blend = Object.hasOwn(blendModes, item.blend) ? item.blend : 'source-over';
     const pattern = item.pattern;
     if (pattern !== undefined && !validPattern(pattern)) throw new Error('A camada contém um padrão inválido.');
-    const layer = layerFor(project, layerName, { id: layerId, visible, locked, opacity, blend, alphaLock: item.alphaLock === true, ...(objects ? { objects } : {}) });
+    const imagePlacement = version === 2 && item.imagePlacement !== undefined ? validateImagePlacement(item.imagePlacement) : undefined;
+    if (imagePlacement && (objects || pattern)) throw new Error('A camada de imagem contém tipos incompatíveis.');
+    const layer = layerFor(project, layerName, { id: layerId, visible, locked, opacity, blend, alphaLock: item.alphaLock === true,
+      ...(objects ? { objects } : {}), ...(imagePlacement ? { imagePlacement } : {}) });
     const source = png instanceof ArrayBuffer ? new Blob([png], { type: 'image/png' }) : png;
-    await loadImage(source, (image) => {
+    if (imagePlacement) await loadImage(imagePlacement.source, (image) => paintPlacedLayer(layer, image, imagePlacement));
+    else await loadImage(source, (image) => {
       if (image.width !== width || image.height !== height) throw new Error('Dimensões de camada inválidas.');
       layer.ctx.drawImage(image, 0, 0);
     });
@@ -167,7 +211,7 @@ export async function restoreProject(record, asCopy = false) {
       layer.pattern = pattern;
       if (pattern.type === 'custom') layer.patternImage = await loadImage(pattern.asset, (image) => image);
       refreshPattern(layer);
-    } else if (source instanceof Blob) layer.bitmap = Promise.resolve(source);
+    } else if (!imagePlacement && source instanceof Blob) layer.bitmap = Promise.resolve(source);
     project.layers.push(layer);
   }
   project.activeId = ids.has(record.activeId) ? record.activeId : layers.at(-1).id;

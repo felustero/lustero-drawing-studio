@@ -113,6 +113,28 @@ dialog h2 { margin: 0; font: 600 25px Georgia, serif; }
 .check { min-height: 40px; display: flex; gap: 10px; align-items: center; }
 .check input { inline-size: 18px; block-size: 18px; accent-color: var(--accent); }
 .dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+dialog:has(.placement-form) {
+  max-height: min(94dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px));
+}
+.placement-preview {
+  display: block;
+  width: min(100%, calc(24dvh * var(--placement-ratio)));
+  height: auto;
+  margin-inline: auto;
+  outline: 1px solid var(--edge);
+  border-radius: 4px;
+  cursor: grab;
+  touch-action: none;
+}
+.placement-preview:active { cursor: grabbing; }
+.placement-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.placement-fields label { font-size: .875rem; }
+#dialog-content .placement-role { grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
+.placement-tools { gap: 6px; }
+.placement-tools button { gap: 4px; padding-inline: 7px; font-size: .8125rem; }
+.placement-tools i[data-icon] { --icon-size: 22px; }
+.placement-form button, #dialog-content .placement-fields input, #dialog-content .placement-form select { min-height: 44px; }
+.placement-form button[aria-pressed="true"] { border-color: var(--accent); }
 .outlined { border: 1px solid var(--edge); }
 .gallery-list { display: grid; gap: 6px; }
 .gallery-list button { justify-content: space-between; white-space: normal; text-align: left; }
