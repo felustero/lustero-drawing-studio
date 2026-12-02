@@ -2,7 +2,11 @@
 
 A revisão 0.4.0 partiu de `fd4222abd5ca5d97051f2dabdfe316c354321a56`, a versão 0.3.0 em `main:/docs`. O trabalho funcional foi desenvolvido na branch `release/materials-interface`. O catálogo dos quatro temas, os arquivos oficiais e o pacote de integração ficam no Google Drive, na pasta LUSTERO DRAWING STUDIO — DESIGN SYSTEM.
 
-## Ponto atual de retomada · Ordem 46
+## Ponto atual de retomada · Ordem 48
+
+`development/editor-profissional-48` parte de `a83fee38`, a alpha.4 com os PNGs oficiais do Icon System 2.0. A alpha.5 evolui o fluxo essencial de desenho com importação, posicionamento, recuperação de imagens e criação de documentos a partir de arquivo. O registro da etapa, a matriz das 26 seções e o roteiro físico estão no [relatório da Ordem 48](ORDEM-48.md).
+
+## Histórico · Ordem 46
 
 A alpha.3 concentra a engenharia do editor e mantém a arte original provisória. Consulte a implementação, o contrato artístico, a publicação e a fila restante. O Marco I segue pendente enquanto o Work prepara o Icon System 2.0. [Ordem 46](design-system/ORDEM-46.md).
 

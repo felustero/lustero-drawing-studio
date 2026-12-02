@@ -2,6 +2,12 @@
 
 PWA da Lustero Company para desenho manual. A versão 0.4.0 revisa os pincéis especiais e organiza os controles do Brush & Pattern Studio. Funciona em HTTPS no [GitHub Pages](https://felustero.github.io/lustero-drawing-studio/).
 
+## Candidata de desenho · 0.5.0-alpha.5
+
+Em **Camadas → + → Importar imagem**, selecione uma foto ou arquivo e escolha **Camada**, **Referência** ou **Guia**. Arraste na prévia, ajuste escala, rotação ou espelhamento e confirme. Use **Editar camada → Posicionar imagem** para ajustar de novo. Desbloqueie referências e guias antes de reposicioná-los. A opção **Galeria → Novo a partir de imagem** cria um documento com as dimensões da imagem normalizada.
+
+O guia aparece durante o trabalho e fica fora da exportação da arte. A referência participa da composição enquanto estiver visível. O backup editável guarda a origem e o posicionamento de ambas. [Candidata em HTTPS](https://lustero-icon-system-2-teste.furrypaddock64.chatgpt.site/) · [Auditoria e entrega da Ordem 48](ORDEM-48.md).
+
 ## Teste visual do Icon System 2.0 · 0.5.0-alpha.4
 
 A branch `development/icon-system-test-work` aplica os 804 PNGs de 256 px do Work em Classic, Glass, Dark e Light. Abra **Configurações → Temas** para trocar de coleção. Para testar localmente, execute `npm run preview` e abra `http://localhost:3000/`.
@@ -16,7 +22,7 @@ A branch `development/icon-system-test-work` aplica os 804 PNGs de 256 px do Wor
 - Para reconhecer formas livres, habilite a correção em **Formas** ou **Configurações**. Selecione um pincel, desenhe e mantenha o dedo parado por aproximadamente meio segundo. Ajuste a geometria e toque em **Aplicar**. A correção trabalha com os pontos do gesto e permanece desligada por padrão.
 - Em **Réguas e guias**, escolha uma régua, ajuste sua posição e toque em **Concluir régua**. Ao iniciar perto da guia, o traço adere à linha ou à elipse. A guia de simetria espelha a pintura. O **Rubber Hose Drawing Lab** tem modelos originais de construção. Os guias permanecem visíveis apenas no editor.
 - **Seleção** oferece retângulo, elipse, laço, varinha mágica e seleção por cor. **Editar seleção** copia para a área de transferência interna, recorta, inverte, cola e transforma por posição, escala ou rotação. Escala negativa espelha. **Balde** pode amostrar a composição das camadas, ajustar tolerância e fechar pequenas lacunas horizontais ou verticais de até 8 px.
-- **Camadas** permite editar o nome, a opacidade, o modo de mesclagem, o bloqueio e a visibilidade. Camadas raster têm bloqueio alfa e podem ser mescladas com a camada normal imediatamente abaixo. Imagens entram como referência bloqueada. Escolha **Rasterizar objetos** se quiser converter uma camada vetorial em pixels.
+- **Camadas** permite editar o nome, a opacidade, o modo de mesclagem, o bloqueio e a visibilidade. Camadas raster têm bloqueio alfa e podem ser mescladas com a camada normal imediatamente abaixo. Na candidata, **Rasterizar imagem** converte uma camada de imagem em pixels para pintura direta e **Rasterizar objetos** faz o mesmo com uma camada vetorial.
 - Um dedo desenha e dois movem, ampliam ou giram. Toque no percentual de zoom para reenquadrar. Em Configurações, escolha entre interface destra e canhota. Use o botão de quatro cantos para entrar no modo de concentração. No desktop, a roda amplia e Espaço permite arrastar o papel.
 
 - Nas configurações, ative **Anular com toque de dois dedos**. Um toque breve parado anula a última edição. Pinça e rotação continuam disponíveis. O perfil iniciante reduz os controles expostos.
@@ -51,6 +57,8 @@ Um `.lustero` é JSON UTF-8. Os campos principais são `format` (sempre `lustero
 A revisão 0.3.0 mantém o formato 2 e acrescenta `pattern` opcional por camada e `decoration` opcional por objeto. As camadas de padrão incluem um PNG renderizado para leitura em versões antigas. Em registros anteriores, esses campos não existem. Na versão 2, `blend` é a operação Canvas usada para mesclar, `alphaLock` indica bloqueio de transparência e `objects`, quando presente, define uma camada vetorial. Cada objeto tem `id`, `kind`, `x`, `y`, `rx`, `ry`, `angle` em radianos, `width`, `stroke`, `fill` ou `null` e `closed`. Caminhos usam nós normalizados em `nodes`, com coordenadas e tangentes relativas. As paletas usam `{ "format": "lustero-palettes", "version": 1, "palettes": [{ "name": "Minha paleta", "colors": ["#8D267A", "#F5E4C6"] }] }`.
 
 Projetos e backups v1 abrem como raster com as camadas originais. O editor grava v2 após novas alterações. A versão 0.1.0 só lê v1.
+
+Na alpha.5, a propriedade opcional `imagePlacement` da camada v2 contém `source` (PNG Base64 normalizado), `role` (`layer`, `reference`, `guide`), `x` e `y` em pixels do documento, `scale` proporcional (1 = 100%), `angle` em graus e `flipX`/`flipY` booleanos. A camada conserva o PNG transformado para leitura raster nas versões anteriores. Exporte uma cópia antes de editar em uma versão antiga, que ignora os metadados de posicionamento e pode incluir um guia na composição. O banco e seu esquema permanecem na mesma versão.
 
 ## Limites da revisão
 

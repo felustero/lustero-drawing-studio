@@ -268,6 +268,8 @@ test('imagem editável permite arrastar, encaixar, girar e espelhar com confirma
     await choose(page, 'Ajustes e camadas');
     await choose(page, 'Camadas');
     if (process.env.STUDIO_IMPORT_SCREENSHOTS) {
+      await page.locator('#add-layer picture[data-ready]').waitFor();
+      await page.locator('#layer-list .active i[data-icon="image"] picture[data-ready]').waitFor();
       await page.screenshot({ path: join(process.env.STUDIO_IMPORT_SCREENSHOTS, '02-camada-iphone.png'), scale: 'css' });
     }
     await choose(page, 'Editar camada');
