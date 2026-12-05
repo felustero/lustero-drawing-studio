@@ -7,6 +7,7 @@ import { brushFields, paintTools, presets, tipNames } from './brushes.js';
 import { rgba } from './colors.js';
 import { clamp, makeCanvas, Trail } from './engine.js';
 import { canvasBlob, download } from './projects.js';
+import { strokeAssist } from './smart-stroke.js';
 
 const categories = ['Esboço', 'Contorno', 'Pintura', 'Acabamento', ...collectionCategories, 'Favoritos', 'Recentes', 'Personalizados'];
 
@@ -25,7 +26,7 @@ export function trace(ctx, options, color, secondary = '#f5e4c6') {
     ctx.fillRect(width * .04, height * .21, width * (options.smudge ? .15 : .43), height * .59);
   }
   const trail = new Trail(ink.getContext('2d'), start, {
-    color: color.slice(0, 7), secondary, size: diameter, smoothing: options.smoothing, scale: 1, source: ctx.canvas
+    color: color.slice(0, 7), secondary, size: diameter, smoothing: options.smoothing, adaptive: options.adaptive, scale: 1, source: ctx.canvas
   }, options);
   const steps = 108;
   let time = 0;
@@ -299,7 +300,7 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
     $('#stage').dataset.tool = preferences.tool;
     $('#brush-label').textContent = current?.label ?? paintTools[preferences.tool].label;
     const values = { size: current?.size ?? 1, opacity: current?.opacity ?? 100,
-      smoothing: current?.smoothing ?? 35 };
+      smoothing: current ? strokeAssist(preferences, current).smoothing : 35 };
     for (const [key, value] of Object.entries(values)) {
       $('#' + key).value = value;
       $('#' + key).disabled = !current;
@@ -313,7 +314,7 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
     drawIcon(quickIcon);
     $('#brush-description').textContent = current ? describeBrush(current) : 'Selecione um pincel para ver a amostra e os ajustes.';
     preview.clearRect(0, 0, preview.canvas.width, preview.canvas.height);
-    if (current) trace(preview, { ...current, smoothing: values.smoothing }, preferences.color, preferences.secondary);
+    if (current) trace(preview, { ...current, ...strokeAssist(preferences, current) }, preferences.color, preferences.secondary);
     $('#brush-favorite').disabled = $('#edit-brush').disabled = !current;
     $('#brush-favorite').setAttribute('aria-pressed', String(preferences.favoriteBrushes.includes(current?.id)));
     if (rebuild) library();
@@ -442,7 +443,9 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
       const id = brush()?.id;
       if (!id) return;
       preferences.brushValues[id] ??= {};
-      preferences.brushValues[id][control] = value;
+      if (control === 'smoothing' && strokeAssist(preferences, brush()).adaptive) {
+        preferences.brushValues[id].strokeAssist = { level: 'custom', amount: value };
+      } else preferences.brushValues[id][control] = value;
       save(); render({ rebuild: false });
     };
     $('#' + control).onchange = library;

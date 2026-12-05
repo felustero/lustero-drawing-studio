@@ -2,6 +2,8 @@ import { hexColor, rgba } from './colors.js';
 import { canvasPattern } from './patterns.js';
 import { brushDamage } from './materials.js';
 import { Dabs } from './brushes.js';
+import { AdaptiveStroke } from './smart-stroke.js';
+import { clippingBase, layerGroup } from './layer-effects.js';
 
 export const PAPER = '#fff9ef';
 export const MAX_LAYERS = 12;
@@ -53,12 +55,15 @@ export class Trail {
     this.pattern = this.brush.pattern ? canvasPattern(ctx, {
       type: this.brush.pattern, ...this.brush.patternSettings, color: settings.color
     }, this.brush.patternImage) : null;
-    this.continuous = this.pattern || !this.brush.material && !brush.customTip && !brush.altTip && !brush.paperTip && !brush.jitter && !brush.pigment && !brush.startTaper && !brush.endTaper && tip === 'solid' && hardness === 100 && flow === 100 && aspect === 1 && !scatter && !grain && !velocity && !smudge && !taper && spacing <= 20;
+    this.continuous = this.pattern || !settings.penInput && !this.brush.material && !brush.customTip && !brush.altTip && !brush.paperTip && !brush.jitter && !brush.pigment && !brush.startTaper && !brush.endTaper && tip === 'solid' && hardness === 100 && flow === 100 && aspect === 1 && !scatter && !grain && !velocity && !smudge && !taper && spacing <= 20;
     if (!this.continuous) this.dabs = new Dabs(ctx, this.brush, { ...this.settings, color: erase ? '#000000' : this.settings.color });
     this.filtered = this.raw = start;
+    if (settings.adaptive) this.adaptive = new AdaptiveStroke(start, settings.smoothing, settings.scale);
     this.weight = 1;
+    this.pressure = start.pressure;
     this.length = 0;
-    this.position = { ...start, radius: settings.size * (1 - (brush.startTaper === undefined ? taper ?? 0 : brush.startTaper / 100) * .57) / 2 };
+    this.position = { ...start, radius: settings.size * this.pressureFactor() *
+      (1 - (brush.startTaper === undefined ? taper ?? 0 : brush.startTaper / 100) * .57) / 2 };
     this.bounds = null;
     this.damage = null;
     this.mark(this.position);
@@ -101,9 +106,14 @@ export class Trail {
       const inverse = 1 - t;
       this.dabs.move({
         x: inverse * inverse * start.x + 2 * inverse * t * control.x + t * t * end.x,
-        y: inverse * inverse * start.y + 2 * inverse * t * control.y + t * t * end.y
+        y: inverse * inverse * start.y + 2 * inverse * t * control.y + t * t * end.y,
+        nibAngle: end.nibAngle ?? start.nibAngle
       }, (start.radius + (end.radius - start.radius) * t) * 2, this.speed);
     }
+  }
+
+  pressureFactor() {
+    return this.pressure === undefined ? 1 : .22 + .78 * this.pressure;
   }
 
   move(point, end = false) {
@@ -112,7 +122,7 @@ export class Trail {
     if (distance < .05 && !end) return;
     this.speed = distance * (this.settings.scale ?? 1) / elapsed;
     const follow = end ? 1 : 1 - this.settings.smoothing * .0084;
-    const next = {
+    const next = this.adaptive?.move(point, end) ?? {
       x: this.filtered.x + (point.x - this.filtered.x) * follow,
       y: this.filtered.y + (point.y - this.filtered.y) * follow
     };
@@ -121,15 +131,17 @@ export class Trail {
       this.weight += (1 + (target - 1) * this.brush.velocity / 100 - this.weight) * .38;
     }
     this.length += distance;
+    if (point.pressure !== undefined) this.pressure = point.pressure;
     const taper = this.brush.taper ?? 0;
     const startTaper = this.brush.startTaper === undefined ? taper : this.brush.startTaper / 100;
     const endTaper = this.brush.endTaper === undefined ? taper : this.brush.endTaper / 100;
     const entry = 1 - startTaper * .6 * Math.max(0, 1 - this.length / Math.max(2, this.settings.size * 3));
     const exit = end ? 1 - endTaper * .51 : 1;
     const position = {
-      x: end ? next.x : (next.x + this.filtered.x) / 2,
-      y: end ? next.y : (next.y + this.filtered.y) / 2,
-      radius: Math.max(.36, this.settings.size * this.weight * Math.min(entry, exit) / 2)
+      x: end || next.corner ? next.x : (next.x + this.filtered.x) / 2,
+      y: end || next.corner ? next.y : (next.y + this.filtered.y) / 2,
+      radius: Math.max(.36, this.settings.size * this.weight * this.pressureFactor() * Math.min(entry, exit) / 2),
+      nibAngle: point.nibAngle
     };
     if (Math.hypot(position.x - this.position.x, position.y - this.position.y) >= .02) {
       this.mark(this.position, position, this.filtered);
@@ -191,9 +203,12 @@ export class Renderer {
     this.inkCtx = this.ink.getContext('2d');
     this.preview = makeCanvas(1, 1);
     this.previewCtx = this.preview.getContext('2d');
+    this.compositionBuffers = new Map();
   }
 
   setProject(project) {
+    for (const ctx of this.compositionBuffers.values()) ctx.canvas.width = ctx.canvas.height = 1;
+    this.compositionBuffers.clear();
     this.project = project;
     this.stroke = null;
     for (const canvas of [this.canvas, this.ink, this.preview]) {
@@ -204,10 +219,11 @@ export class Renderer {
   }
 
   start(layer, point, settings, brush) {
-    const trail = new Trail(this.inkCtx, point, { ...settings, source: layer.canvas }, brush);
+    const target = settings.paintMask ? layer.mask : layer;
+    const trail = new Trail(this.inkCtx, point, { ...settings, source: target.canvas }, brush);
     const mirrorStart = settings.mirror?.(point);
     const mirrored = mirrorStart ? new Trail(this.inkCtx, mirrorStart, { ...settings, source: layer.canvas }, brush) : null;
-    this.stroke = { layer, trail, mirrored, settings, brush };
+    this.stroke = { layer, target, trail, mirrored, settings, brush };
   }
 
   move(point) {
@@ -226,24 +242,80 @@ export class Renderer {
     this.composite(this.ctx, { bounds, stroke: this.stroke });
   }
 
-  composite(ctx, { layers = this.project.layers, bounds, stroke, includeGuides = true } = {}) {
-    const area = bounds && rectArguments(bounds);
+  buffer(name, area, source) {
+    let ctx = this.compositionBuffers.get(name);
+    if (!ctx) {
+      ctx = makeCanvas(this.project.width, this.project.height).getContext('2d');
+      this.compositionBuffers.set(name, ctx);
+    }
+    ctx.clearRect(...area);
+    if (source) ctx.drawImage(source, ...area, ...area);
+    return ctx;
+  }
+
+  layerPixels(layer, area, stroke, buffer, replacement) {
+    let source = replacement?.layer === layer ? replacement.canvas : layer.canvas;
+    let mask = layer.mask?.enabled ? layer.mask.canvas : null;
+    if (stroke?.layer === layer) {
+      const isMask = stroke.target === layer.mask;
+      this.previewCtx.clearRect(...area);
+      this.previewCtx.drawImage(isMask ? mask : source, ...area, ...area);
+      this.overlay(this.previewCtx, area);
+      if (isMask) mask = this.preview;
+      else source = this.preview;
+    }
+    if (!mask) return source;
+    const ctx = this.buffer(buffer, area, source);
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(mask, ...area, ...area);
+    ctx.globalCompositeOperation = 'source-over';
+    return ctx.canvas;
+  }
+
+  composite(ctx, { layers = this.project.layers, bounds, stroke, includeGuides = true, replacement } = {}) {
+    const area = bounds ? rectArguments(bounds) : [0, 0, this.project.width, this.project.height];
     ctx.save();
-    for (const layer of layers) {
-      if (!layer.visible || layer.opacity === 0 || (!includeGuides && layer.imagePlacement?.role === 'guide')) continue;
-      let source = layer.canvas;
-      if (stroke?.layer === layer) {
-        this.previewCtx.clearRect(...area);
-        this.previewCtx.drawImage(source, ...area, ...area);
-        this.overlay(this.previewCtx, area);
-        source = this.preview;
+    for (let index = 0; index < layers.length; index++) {
+      const layer = layers[index];
+      const group = layerGroup(this.project, layer);
+      if (!group) {
+        this.compositeLayer(ctx, layer, area, stroke, includeGuides, replacement);
+        continue;
       }
-      ctx.globalAlpha = layer.opacity;
-      ctx.globalCompositeOperation = layer.blend ?? 'source-over';
-      if (area) ctx.drawImage(source, ...area, ...area);
-      else ctx.drawImage(source, 0, 0);
+      let end = index + 1;
+      while (end < layers.length && layers[end].groupId === group.id) end++;
+      if (group.visible && group.opacity > 0) {
+        const isolated = this.buffer('group', area);
+        isolated.save();
+        for (let i = index; i < end; i++) this.compositeLayer(isolated, layers[i], area, stroke, includeGuides, replacement);
+        isolated.restore();
+        ctx.globalAlpha = group.opacity;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(isolated.canvas, ...area, ...area);
+      }
+      index = end - 1;
     }
     ctx.restore();
+  }
+
+  compositeLayer(ctx, layer, area, stroke, includeGuides, replacement) {
+    if (!layer.visible || layer.opacity === 0 || (!includeGuides && layer.imagePlacement?.role === 'guide')) return;
+    const base = layer.clipped ? clippingBase(this.project.layers, layer) : null;
+    if (layer.clipped && (!base?.visible || !base.opacity)) return;
+    let source = this.layerPixels(layer, area, stroke, 'masked-layer', replacement);
+    if (base) {
+      const clipped = this.buffer('clipped', area, source);
+      const mask = this.layerPixels(base, area, stroke, 'masked-base', replacement);
+      clipped.globalCompositeOperation = 'destination-in';
+      clipped.globalAlpha = base.opacity;
+      clipped.drawImage(mask, ...area, ...area);
+      clipped.globalAlpha = 1;
+      clipped.globalCompositeOperation = 'source-over';
+      source = clipped.canvas;
+    }
+    ctx.globalAlpha = layer.opacity;
+    ctx.globalCompositeOperation = layer.blend ?? 'source-over';
+    ctx.drawImage(source, ...area, ...area);
   }
 
   artwork(ctx, opaque) {
@@ -273,14 +345,14 @@ export class Renderer {
     ctx.save();
     if (this.stroke.settings.clip) ctx.clip(this.stroke.settings.clip, 'evenodd');
     ctx.globalAlpha = this.stroke.settings.opacity / 100 * (this.stroke.brush.erase || this.stroke.brush.smudge ? 1 : (this.stroke.settings.alpha ?? 1));
-    ctx.globalCompositeOperation = this.stroke.brush.erase ? 'destination-out' : this.stroke.layer.alphaLock ? 'source-atop' : 'source-over';
+    ctx.globalCompositeOperation = this.stroke.brush.erase ? 'destination-out' : this.stroke.target.alphaLock ? 'source-atop' : 'source-over';
     ctx.drawImage(this.ink, ...area, ...area);
     ctx.restore();
   }
 
   finish(point, history) {
     if (!this.stroke) return false;
-    const { layer, trail, mirrored, settings } = this.stroke;
+    const { target, trail, mirrored, settings } = this.stroke;
     if (point) {
       trail.move(point, true);
       if (mirrored) mirrored.move(settings.mirror(point) ?? point, true);
@@ -292,15 +364,15 @@ export class Renderer {
     }
     const area = rectArguments(bounds);
     if (point) {
-      const before = layer.ctx.getImageData(...area);
-      this.overlay(layer.ctx, area);
-      const after = layer.ctx.getImageData(...area);
+      const before = target.ctx.getImageData(...area);
+      this.overlay(target.ctx, area);
+      const after = target.ctx.getImageData(...area);
       const restore = (pixels) => {
-        layer.ctx.putImageData(pixels, area[0], area[1]);
-        layer.bitmap = null;
+        target.ctx.putImageData(pixels, area[0], area[1]);
+        target.bitmap = null;
       };
       history.push({ label: this.stroke.brush.label || 'Pincelada', undo: () => restore(before), redo: () => restore(after), bytes: before.data.byteLength + after.data.byteLength });
-      layer.bitmap = null;
+      target.bitmap = null;
     }
     this.stroke = null;
     this.inkCtx.clearRect(...area);

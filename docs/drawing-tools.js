@@ -1,8 +1,12 @@
 import { drawIcons } from './icons.js';
 import { decorativeMaterials, materialNames } from './materials.js';
-import { addPathNode, asPath, controlFor, distance, fromDrag, fromPoints, local, nearestOnGuide, nodesFor, pathData, recognize, refreshVector, shapeNames, svgShape, world } from './geometry.js';
+import { addPathNode, asPath, controlFor, distance, fromDrag, fromPoints, local, nearestOnGuide, nodesFor, organicCurve, pathData, recognize, refreshVector, shapeNames, svgShape, world } from './geometry.js';
+import { canCorrectBrush, holdLimits } from './smart-stroke.js';
+import { hexColor, rgba } from './colors.js';
 import { layerFor, makeCanvas, MAX_LAYERS } from './engine.js';
-import { combineSelection, flood, full, mutateRaster, pushRaster, regionPath, toneRaster } from './raster.js';
+import { layerVisible, layerLocked } from './layer-effects.js';
+import { captureSelection, placeSelection } from './selection-edit.js';
+import { adjustSelection, combineSelection, flood, full, mutateRaster, pushRaster, regionPath, toneRaster } from './raster.js';
 
 const TAU = Math.PI * 2;
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -45,6 +49,8 @@ export function connectDrawingTools(host) {
   const overlay = $('#overlay');
   const bar = $('#mode-bar');
   let draft = null;
+  let interpretations = [];
+  let smartOriginal = null;
   let target = null;
   let nodeIndex = -1;
   let drawing = null;
@@ -52,6 +58,7 @@ export function connectDrawingTools(host) {
   let guide = null;
   let placingGuide = false;
   let selection = null;
+  let rasterDraft = null;
   let clipBoard = null;
   let smartTimer = 0;
   let shapeKind = 'ellipse';
@@ -61,6 +68,9 @@ export function connectDrawingTools(host) {
   let polygonPoints = [];
   let fillAll = false;
   let fillReference = false;
+  let fillLayerId = '';
+  let fillExpand = 0;
+  let fillSmooth = false;
   let fillTolerance = 24;
   let fillGap = 0;
   let liquifyRadius = 65;
@@ -87,12 +97,16 @@ export function connectDrawingTools(host) {
 
   function reset() {
     clearTimeout(smartTimer);
+    clearRasterDraft();
     draft = target = drawing = selection = null;
+    interpretations = [];
+    smartOriginal = null;
     guide = host.project()?.guide ? { ...host.project().guide } : null;
     placingGuide = false;
     bezier = [];
     polygonPoints = [];
     selectionOperation = 'replace';
+    fillLayerId = host.project()?.fillLayerId ?? '';
     render();
   }
 
@@ -100,11 +114,42 @@ export function connectDrawingTools(host) {
     const tool = preferences.tool;
     if (tool !== 'selecao') polygonPoints = [];
     const controls = [];
-    if (draft) {
+    const maskControls = host.maskControls();
+    if (maskControls.length) {
+      controls.push(...maskControls);
+    } else if (rasterDraft) {
+      const ratio = button('Bloquear proporções', () => {
+        rasterDraft.proportional = !rasterDraft.proportional;
+        mode();
+      }, '', 'lock');
+      ratio.setAttribute('aria-pressed', String(rasterDraft.proportional));
+      const flip = (key, label, symbol) => button(label, () => {
+        rasterDraft.model[key] *= -1;
+        renderRasterDraft();
+        render();
+      }, '', symbol);
+      controls.push(button('Aplicar transformação', applyRasterDraft, 'primary', 'confirm'),
+        button('Cancelar', cancel, '', 'cancel'), ratio,
+        flip('sx', 'Espelhar H', 'flip-h'), flip('sy', 'Espelhar V', 'flip-v'));
+    } else if (draft) {
       const note = document.createElement('span');
       note.className = 'mode-note';
-      note.textContent = shapeNames[draft.kind];
-      controls.push(note, button('Ajustar', properties), button(target ? 'Salvar objeto' : 'Aplicar', apply, 'primary'), button('Cancelar', cancel));
+      note.textContent = smartOriginal && draft.kind === 'bezier' ? 'Curva orgânica' : shapeNames[draft.kind];
+      controls.push(note);
+      if (interpretations.length > 1) {
+        controls.push(picker('Interpretação do traço', Object.fromEntries(interpretations.map((item) =>
+          [item.kind, item.kind === 'bezier' ? 'Curva orgânica' : shapeNames[item.kind]])), draft.kind, (kind) => {
+          draft = structuredClone(interpretations.find((item) => item.kind === kind));
+          nodeIndex = -1;
+          render();
+        }));
+      }
+      controls.push(button('Ajustar', properties), button(target ? 'Salvar objeto' : 'Aplicar', apply, 'primary'), button('Cancelar', cancel));
+      if (smartOriginal) controls.push(button('Manter à mão livre', () => {
+        const original = smartOriginal;
+        cancel();
+        host.keepStroke(original);
+      }));
     } else if (placingGuide && guide) {
       controls.push(button('Ajustar régua', guideDialog, '', 'adjust-ruler'), button('Concluir régua', () => { placingGuide = false; render(); }, 'primary', 'confirm'));
     } else if (tool === 'formas') {
@@ -156,7 +201,7 @@ export function connectDrawingTools(host) {
           controls.push(done, button('Cancelar laço', () => { polygonPoints = []; render(); }));
         } else if (selectionKind === 'wand' || selectionKind === 'color') controls.push(button('Tolerância', fillDialog));
         if (selectionOperation !== 'replace') {
-          const label = selectionOperation === 'add' ? 'Adicionar à seleção' : 'Subtrair da seleção';
+          const label = { add: 'Adicionar à seleção', subtract: 'Subtrair da seleção', intersect: 'Intersectar seleção' }[selectionOperation];
           controls.push(Object.assign(document.createElement('span'), { className: 'mode-note', textContent: label }));
         }
       }
@@ -250,7 +295,7 @@ export function connectDrawingTools(host) {
     // Clip guide and artwork previews to the paper. Handles can extend beyond it.
     while (overlay.childElementCount > 1) boundary.append(overlay.lastElementChild);
     const selected = effectiveSelection();
-    if (selected) {
+    if (selected && !rasterDraft) {
       svg(boundary, 'path', { d: selectionData(selected), fill: '#a332901a', 'fill-rule': 'evenodd', class: 'outline' }).style.fill = '#a332901a';
     }
     if (polygonPoints.length && preferences.tool === 'selecao') {
@@ -262,6 +307,13 @@ export function connectDrawingTools(host) {
     const model = draft ?? drawing?.model;
     if (model) {
       svg(boundary, 'g', {}).innerHTML = svgShape(model);
+    }
+    if (rasterDraft) {
+      const model = rasterFrame();
+      svg(overlay, 'path', { d: pathData(model), class: 'outline' });
+      for (const handle of rasterHandles(model)) {
+        svg(overlay, 'circle', { cx: handle.x, cy: handle.y, r: 6 / host.scale(), class: 'handle', 'data-handle': handle.key });
+      }
     }
     if (draft) {
       const frame = { ...draft, kind: 'rect', nodes: undefined, closed: true };
@@ -294,7 +346,10 @@ export function connectDrawingTools(host) {
   }
 
   function cancel() {
+    clearRasterDraft();
     draft = target = drawing = null;
+    interpretations = [];
+    smartOriginal = null;
     nodeIndex = -1;
     render();
   }
@@ -305,15 +360,17 @@ export function connectDrawingTools(host) {
     const active = host.layer();
     const originalLayers = project.layers;
     const above = originalLayers[originalLayers.indexOf(active) + 1];
-    const nearby = above?.objects && above.visible && !above.locked ? above : null;
+    const nearby = above?.objects && above.groupId === active.groupId && layerVisible(project, above) && !layerLocked(project, above) ? above : null;
     let layer = target?.layer ?? (active.objects ? active : nearby);
     let newLayer = false;
     if (!layer) {
       if (originalLayers.length >= MAX_LAYERS) { announce('Libere uma camada para inserir o objeto.'); return; }
-      layer = layerFor(project, 'Objetos ' + (originalLayers.filter((item) => item.objects).length + 1), { objects: [] });
+      layer = layerFor(project, 'Objetos ' + (originalLayers.filter((item) => item.objects).length + 1), {
+        objects: [], groupId: active.groupId
+      });
       newLayer = true;
     }
-    if (layer.locked || !layer.visible) { announce('Desbloqueie e mostre a camada vetorial.'); return; }
+    if (layerLocked(project, layer) || !layerVisible(project, layer)) { announce('Desbloqueie e mostre a camada vetorial.'); return; }
     const index = target?.index;
     const object = { ...draft, id: draft.id ?? crypto.randomUUID() };
     const before = layer.objects;
@@ -480,6 +537,12 @@ export function connectDrawingTools(host) {
   }
 
   function begin(point) {
+    if (rasterDraft) {
+      const base = { ...rasterDraft.model };
+      const handle = rasterHandles(rasterFrame()).find((item) => distance(point, item) < 19 / host.scale());
+      drawing = { type: 'raster-transform', start: point, base, handle };
+      return true;
+    }
     if (draft) {
       const available = handles();
       const tolerance = 14 / host.scale();
@@ -498,7 +561,9 @@ export function connectDrawingTools(host) {
     }
     const tool = preferences.tool;
     if (tool === 'formas') {
-      if (shapeKind === 'bezier') {
+      if (shapeKind === 'curve') {
+        drawing = { type: 'draw-vector-curve', points: [point] };
+      } else if (shapeKind === 'bezier') {
         if (bezier.length >= 128) { announce('O caminho aceita até 128 nós.'); return true; }
         bezier.push({ ...point, u: 0, v: 0 });
         drawing = { type: 'node' };
@@ -509,7 +574,7 @@ export function connectDrawingTools(host) {
     if (tool === 'objetos') {
       const context = host.renderer().ctx;
       for (const layer of [...host.project().layers].reverse()) {
-        if (!layer.visible || layer.locked || !layer.objects) continue;
+        if (!layerVisible(host.project(), layer) || layerLocked(host.project(), layer) || !layer.objects) continue;
         for (let index = layer.objects.length - 1; index >= 0; index--) {
           const item = layer.objects[index];
           const path = new Path2D(pathData(item));
@@ -557,7 +622,26 @@ export function connectDrawingTools(host) {
   function update(point) {
     if (!drawing) return;
     const { type, start, base, handle } = drawing;
-    if (type === 'edit') {
+    if (type === 'raster-transform') {
+      const model = rasterDraft.model;
+      if (handle?.key === 'raster-angle') {
+        model.angle = normalizedAngle(base.angle + Math.atan2(point.y - base.y, point.x - base.x) - Math.atan2(start.y - base.y, start.x - base.x));
+      } else if (handle?.key === 'raster-size') {
+        const normalized = local(base, point);
+        const original = local(base, start);
+        const sx = px(Math.abs(normalized.x / (original.x || 1)) * Math.abs(base.sx), .04, 4);
+        const sy = px(Math.abs(normalized.y / (original.y || 1)) * Math.abs(base.sy), .04, 4);
+        model.sx = Math.sign(base.sx) * sx;
+        model.sy = Math.sign(base.sy) * (rasterDraft.proportional ? px(sx * Math.abs(base.sy / base.sx), .04, 4) : sy);
+      } else {
+        model.x = base.x + point.x - start.x;
+        model.y = base.y + point.y - start.y;
+      }
+      renderRasterDraft();
+    } else if (type === 'draw-vector-curve') {
+      if (drawing.points.length < 1024 && distance(point, drawing.points.at(-1)) > 1.5 / host.scale()) drawing.points.push(point);
+      drawing.model = fromPoints('polygon', drawing.points, { ...style(), fill: null });
+    } else if (type === 'edit') {
       if (handle?.key === 'rotate') {
         draft.angle = normalizedAngle(base.angle + Math.atan2(point.y - base.y, point.x - base.x) - Math.atan2(start.y - base.y, start.x - base.x));
       } else if (handle?.key === 'size') {
@@ -609,7 +693,7 @@ export function connectDrawingTools(host) {
 
   function rasterEdit(painter, bounds, label) {
     const layer = host.layer();
-    if (layer.objects || layer.pattern || layer.imagePlacement || layer.locked || !layer.visible) {
+    if (layer.objects || layer.pattern || layer.imagePlacement || layerLocked(host.project(), layer) || !layerVisible(host.project(), layer)) {
       announce('Selecione uma camada raster visível e desbloqueada.');
       return false;
     }
@@ -624,6 +708,13 @@ export function connectDrawingTools(host) {
     if (point) update(point);
     drawing = null;
     if (point && current.type === 'shape' && distance(point, current.start) > 4 / host.scale()) draft = current.model;
+    if (point && current.type === 'draw-vector-curve') {
+      draft = organicCurve(current.points, { ...style(), fill: null }, preferences.curveStrength);
+    }
+    if (!point && current.type === 'raster-transform') {
+      rasterDraft.model = current.base;
+      renderRasterDraft();
+    }
     if (point && current.type === 'selection' && current.shape && (selectionKind !== 'lasso' || current.points.length > 2)) {
       applySelection(current.shape);
     }
@@ -658,8 +749,10 @@ export function connectDrawingTools(host) {
       })) host.record(preferences.color, preferences.secondary);
     }
     if (point && current.type === 'bucket' && rasterEdit((ctx) => {
-      const fill = (source) => flood(host.layer(), source, current.start, preferences.color, fillTolerance, fillAll, clip(), fillGap);
-      return fillReference ? host.renderer().sampleArtwork(fill) : fill(ctx);
+      const fill = (source) => flood(host.layer(), source, current.start, preferences.color, fillTolerance, fillAll,
+        clip(), fillGap, fillExpand, fillSmooth);
+      const reference = host.project().layers.find((item) => item.id === fillLayerId);
+      return fillReference ? host.renderer().sampleArtwork(fill) : fill(reference?.ctx ?? ctx);
     })) host.record(preferences.color);
     if (point && current.type === 'liquify' && current.points.length > 1) {
       if (host.layer().alphaLock) announce('Desative o bloqueio alfa para liquefazer a camada.');
@@ -681,7 +774,7 @@ export function connectDrawingTools(host) {
   }
 
   function observeStroke(gesture, point, screen) {
-    if (!preferences.smart || gesture.suppressSmart) return;
+    if ((!preferences.smart && !preferences.smartCurve) || gesture.suppressSmart) return;
     const points = gesture.path;
     if (!points.length || distance(points.at(-1), point) >= 2 / host.scale()) {
       if (points.length >= 1024) points.splice(1, 1);
@@ -693,13 +786,24 @@ export function connectDrawingTools(host) {
     if (points.length >= 5) {
       smartTimer = setTimeout(() => {
         if (!host.renderer().stroke) return;
-        const recognized = recognize(points, { ...style(), width: Math.max(1, host.brush()?.size || 8) });
+        const stroke = host.renderer().stroke;
+        if (!canCorrectBrush(stroke.brush)) return;
+        const channels = rgba(preferences.color);
+        const styled = { ...style(), stroke: hexColor(...channels.slice(0, 3),
+          Math.round(channels[3] * stroke.settings.opacity / 100)), width: stroke.settings.size };
+        const options = [];
+        const shape = preferences.smart ? recognize(points, styled, options) : null;
+        const curve = preferences.smartCurve ? organicCurve(points, { ...styled, fill: null }, preferences.curveStrength) : null;
+        const recognized = shape ?? curve;
         if (!recognized) return;
+        const all = [recognized, ...options, ...(curve ? [curve] : [])];
+        interpretations = [...new Map(all.map((item) => [item.kind, item])).values()];
+        smartOriginal = { points: [...points], layer: stroke.layer, settings: stroke.settings, brush: stroke.brush };
         host.cancelStroke();
-        draft = recognized;
+        draft = structuredClone(recognized);
         gesture.snapped = true;
         render();
-      }, 560);
+      }, px(preferences.smartHold || holdLimits.initial, holdLimits.min, holdLimits.max));
     }
   }
 
@@ -708,13 +812,31 @@ export function connectDrawingTools(host) {
     const reference = field('checkbox', { checked: fillReference });
     const gap = field('number', { value: fillGap, min: 0, max: 8, required: true });
     const all = field('checkbox', { checked: fillAll });
+    const expand = field('number', { value: fillExpand, min: 0, max: 8, required: true });
+    const smooth = field('checkbox', { checked: fillSmooth });
+    const layer = document.createElement('select');
+    layer.append(new Option('Camada ativa', ''));
+    for (const item of [...host.project().layers].reverse()) {
+      if (item.imagePlacement?.role !== 'guide') layer.append(new Option(item.name, item.id));
+    }
+    layer.value = [...layer.options].some((item) => item.value === fillLayerId) ? fillLayerId : '';
+    layer.disabled = reference.checked;
+    reference.onchange = () => { layer.disabled = reference.checked; };
     open('Balde de preenchimento', formWith('Salvar ajustes', () => {
       fillTolerance = Number(tolerance.value);
       fillGap = Number(gap.value);
       fillReference = reference.checked;
       fillAll = all.checked;
+      fillLayerId = layer.value;
+      host.project().fillLayerId = fillLayerId || undefined;
+      fillExpand = Number(expand.value);
+      fillSmooth = smooth.checked;
+      host.changed();
       host.close();
-    }, labelWith('Tolerância (0–255)', tolerance), labelWith('Fechar lacunas (0–8 px)', gap), labelWith('Usar todas as camadas visíveis', reference, true), labelWith('Preencher todos os pixels de cor semelhante', all, true)));
+    }, labelWith('Tolerância (0–255)', tolerance), labelWith('Fechar lacunas (0–8 px)', gap),
+    labelWith('Expandir preenchimento (0–8 px)', expand), labelWith('Suavizar borda do preenchimento', smooth, true),
+    labelWith('Camada de referência', layer), labelWith('Usar todas as camadas visíveis', reference, true),
+    labelWith('Preencher todos os pixels de cor semelhante', all, true)));
   }
 
   function clip() { return selection ? new Path2D(selectionData(selection)) : null; }
@@ -772,7 +894,8 @@ export function connectDrawingTools(host) {
     const controls = [button('Selecionar tudo', () => { host.close(); selectAll(); }, 'outlined', 'select-all')];
     if (selection) {
       controls.push(button('Adicionar à seleção', () => selectOperation('add'), 'outlined', 'select-add'),
-        button('Subtrair da seleção', () => selectOperation('subtract'), 'outlined', 'select-remove'));
+        button('Subtrair da seleção', () => selectOperation('subtract'), 'outlined', 'select-remove'),
+        button('Intersectar seleção', () => selectOperation('intersect'), 'outlined', 'selection'));
       controls.push(button('Copiar', () => { copy(); selectionDialog(); }, 'outlined', 'copy'),
         button('Recortar', () => {
           if (host.layer().alphaLock) { announce('Desbloqueie a transparência para recortar.'); return; }
@@ -781,6 +904,8 @@ export function connectDrawingTools(host) {
           host.close();
         }, 'outlined', 'cut'), button('Inverter', () => { selection.inverted = !selection.inverted; host.close(); render(); }, 'outlined', 'invert-select'),
         button('Transformar pixels', transformDialog, 'outlined', 'transform'),
+        button('Transformar no Canvas', startRasterDraft, 'outlined', 'transform'),
+        button('Ajustar bordas', selectionEdges, 'outlined', 'edit-select'),
         button('Desmarcar', () => { selection = null; selectionOperation = 'replace'; polygonPoints = []; host.close(); render(); }, 'outlined', 'deselect'));
     }
     if (clipBoard) controls.push(button('Colar', () => { rasterEdit((ctx) => {
@@ -789,6 +914,21 @@ export function connectDrawingTools(host) {
       ctx.drawImage(clipBoard, 0, 0); ctx.restore();
     }); host.close(); }, 'outlined', 'paste'));
     open('Editar seleção', actions(...controls));
+  }
+
+  function selectionEdges() {
+    const radius = field('number', { value: 3, min: 1, max: 24, required: true });
+    const operation = picker('Operação de borda', { expand: 'Expandir', contract: 'Contrair', smooth: 'Suavizar contorno' },
+      'expand', (kind) => { radius.disabled = kind === 'smooth'; });
+    open('Ajustar bordas da seleção', formWith('Aplicar borda', () => {
+      const { width, height } = host.project();
+      try {
+        const path = adjustSelection(width, height, selectionData(selection), radius.valueAsNumber, operation.value);
+        selection = path ? { path, shape: selection.shape, inverted: false } : null;
+        host.close();
+        render();
+      } catch (error) { announce(error.message); }
+    }, labelWith('Operação de borda', operation), labelWith('Distância (px)', radius)));
   }
 
   function transformDialog() {
@@ -817,6 +957,65 @@ export function connectDrawingTools(host) {
       selection = null;
       host.close(); render();
     }, ...inputs.map(([label, input]) => labelWith(label, input))));
+  }
+
+  function rasterFrame() {
+    const model = rasterDraft.model;
+    return { ...model, rx: model.rx * Math.abs(model.sx), ry: model.ry * Math.abs(model.sy) };
+  }
+
+  function rasterHandles(model) {
+    return [
+      { key: 'raster-size', ...world(model, { x: 1, y: 1 }) },
+      { key: 'raster-angle', ...world(model, { x: 0, y: -1 - 24 / (host.scale() * model.ry) }) }
+    ];
+  }
+
+  function clearRasterDraft() {
+    if (!rasterDraft) return;
+    for (const item of [rasterDraft.source, rasterDraft.work, rasterDraft.preview]) item.width = item.height = 1;
+    rasterDraft.preview.remove();
+    $('#artwork').style.visibility = '';
+    rasterDraft = null;
+  }
+
+  function renderRasterDraft() {
+    const { layer, work, preview } = rasterDraft;
+    const ctx = work.getContext('2d');
+    ctx.clearRect(0, 0, work.width, work.height);
+    ctx.drawImage(layer.canvas, 0, 0);
+    placeSelection(ctx, rasterDraft);
+    const visible = preview.getContext('2d');
+    visible.clearRect(0, 0, work.width, work.height);
+    host.renderer().composite(visible, { replacement: { layer, canvas: work } });
+  }
+
+  function startRasterDraft() {
+    const layer = host.layer();
+    if (layer.alphaLock || layer.objects || layer.pattern || layer.imagePlacement ||
+      layerLocked(host.project(), layer) || !layerVisible(host.project(), layer)) {
+      announce('Selecione uma camada raster visível e desbloqueada.');
+      host.close();
+      return;
+    }
+    rasterDraft = captureSelection(layer, clip());
+    host.close();
+    if (!rasterDraft) { announce('A seleção está vazia.'); return; }
+    rasterDraft.work = makeCanvas(layer.canvas.width, layer.canvas.height);
+    rasterDraft.preview = makeCanvas(layer.canvas.width, layer.canvas.height);
+    rasterDraft.preview.className = 'selection-preview';
+    rasterDraft.preview.setAttribute('aria-label', 'Prévia da transformação de pixels');
+    $('#artwork').style.visibility = 'hidden';
+    overlay.before(rasterDraft.preview);
+    renderRasterDraft();
+    render();
+  }
+
+  function applyRasterDraft() {
+    if (host.layer() !== rasterDraft.layer) { cancel(); return; }
+    if (rasterEdit((ctx) => placeSelection(ctx, rasterDraft), undefined, 'Transformar pixels')) selection = null;
+    clearRasterDraft();
+    render();
   }
 
   $('#guide-tool').onclick = guideDialog;
@@ -861,6 +1060,6 @@ export function connectDrawingTools(host) {
   }
 
   return { reset, render, mode, begin, update, end, cancel, observeStroke, filterDialog, stopTimer: () => clearTimeout(smartTimer),
-    clip, selectAll, selectionPath: () => selectionData(selection), draft: () => draft, smartStyle: () => !draft && !placingGuide, snap, mirror,
+    clip, selectAll, selectionPath: () => selectionData(selection), draft: () => draft ?? rasterDraft, smartStyle: () => !draft && !placingGuide, snap, mirror,
     hasGuide: () => Boolean(guide?.visible && guide.snap), forceSelectionsOff: () => { selection = null; selectionOperation = 'replace'; polygonPoints = []; render(); } };
 }

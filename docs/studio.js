@@ -11,6 +11,9 @@ import { distance, refreshVector, svgShape } from './geometry.js';
 import { blendModes, canvasBlob, databaseRequest, download, exportBackup, loadImage, openDatabase, prepareImage, projectRecord, readPreference, restoreProject, saveProject, writePreference } from './projects.js';
 import { fitImage, imageRoles, maxImageScale, minImageScale, paintPlacedLayer, placementPreview } from './image-placement.js';
 import { drawIcons } from './icons.js';
+import { clippingBase, layerGroup, layerLocked, layerVisible, maskPixelBudget, rasterLayer } from './layer-effects.js';
+import { connectLayerGroups } from './layer-groups.js';
+import { assistLevels, holdLimits, strokeAssist } from './smart-stroke.js';
 import { catalog, downloadTheme, normalizeTheme, themeIsOffline } from './design-system.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -24,7 +27,7 @@ const defaultPreferences = {
   theme: 'Dark', solidTheme: false, economyTheme: false, precisionOffset: 27, hand: 'direita', color: '#121014', secondary: '#f5e4c6', customPalettes: [], colorHistory: [], colorFavorites: [],
   tool: 'caneta', toolBrushes: {}, brushValues: {}, customBrushes: {}, favoriteBrushes: [], rotate: true, precision: false,
   velocity: false, intro: true, smart: false, undoTouch: false, workspaceMode: 'professional', recentBrushes: [],
-  deskGrid: false
+  deskGrid: false, smartCurve: false, curveStrength: 50, smartHold: holdLimits.initial, penInput: false
 };
 const preferences = { ...defaultPreferences, ...readPreference('editor', {}) };
 preferences.theme = normalizeTheme(preferences.theme);
@@ -62,6 +65,10 @@ let interaction;
 let renderFrame = 0;
 let saveTimer;
 let noticeTimer;
+let maskEditId = null;
+let maskPaint = 'hide';
+let brushEraser = false;
+let layerGroups;
 let saveQueue = Promise.resolve(true);
 let revision = 0;
 let savedRevision = 0;
@@ -172,6 +179,7 @@ function filename(extension) {
 function useProject(target) {
   clearTimeout(saveTimer);
   project = target;
+  maskEditId = null;
   revision = savedRevision = 0;
   history = new History();
   writePreference('lastProject', project.id);
@@ -188,7 +196,12 @@ function useProject(target) {
   if (!project.updated) changed();
 }
 
-function brushOptions() { return brushPanel.brush(); }
+function brushOptions() {
+  const brush = brushPanel.brush();
+  return brushEraser && brush && !brush.smudge && !brush.erase ? {
+    ...brush, label: 'Apagar · ' + brush.label, erase: true, texturedEraser: true
+  } : brush;
+}
 
 function updateActiveTool() {
   const style = describeTool(preferences.tool);
@@ -207,6 +220,8 @@ function contextHelp() {
 
 function selectTool(key) {
   if (renderer.stroke) return;
+  brushEraser = false;
+  if (!paintTools[key]?.initial) maskEditId = null;
   if (drawingTools.draft()) drawingTools.cancel();
   preferences.tool = key;
   savePreferences();
@@ -247,10 +262,27 @@ function renderLayers() {
   const focusLayer = focused?.dataset?.layer;
   const focusAction = focused?.dataset?.layerAction;
   list.replaceChildren();
+  const renderedGroups = new Set();
   for (const layer of [...project.layers].reverse()) {
+    const group = layerGroup(project, layer);
+    if (group && !renderedGroups.has(group.id)) {
+      renderedGroups.add(group.id);
+      const heading = document.createElement('div');
+      heading.className = 'layer group-row';
+      const expand = square((group.collapsed ? 'Expandir ' : 'Recolher ') + group.name,
+        group.collapsed ? 'chevron' : 'collapse', () => layerGroups.toggleCollapsed(group));
+      expand.setAttribute('aria-expanded', String(!group.collapsed));
+      const menu = button(group.name, () => layerGroups.groupMenu(group), 'layer-select', 'group');
+      if (group.locked) menu.append(icon('lock'));
+      if (!group.visible) menu.append(icon('hidden'));
+      heading.append(menu, expand);
+      list.append(heading);
+    }
+    if (group?.collapsed) continue;
     const row = document.createElement('div');
     const selected = project.activeId === layer.id;
     row.className = 'layer' + (selected ? ' active' : '');
+    if (group) row.classList.add('group-child');
     const select = button(layer.name, () => setActiveLayer(layer.id), 'layer-select');
     select.setAttribute('aria-pressed', String(selected));
     const image = makeCanvas(44, 38);
@@ -267,7 +299,20 @@ function renderLayers() {
       symbol.title = imageRoles[layer.imagePlacement.role];
       select.append(symbol);
     }
-    if (layer.locked) select.append(icon('lock'));
+    if (layer.clipped) {
+      const indicator = icon('clip-mask');
+      const base = clippingBase(project.layers, layer);
+      const description = base ? `Recorte em ${base.name}` : 'Recorte sem camada base';
+      indicator.title = description;
+      select.setAttribute('aria-description', description);
+      select.append(indicator);
+    }
+    if (layer.mask) {
+      const indicator = icon('layer-mask');
+      indicator.title = layer.mask.enabled ? 'Máscara ativa' : 'Máscara desativada';
+      select.append(indicator);
+    }
+    if (layerLocked(project, layer)) select.append(icon('lock'));
     const toggle = square((layer.visible ? 'Ocultar ' : 'Mostrar ') + layer.name, layer.visible ? 'eye' : 'hidden', () => editLayer(layer, 'visible', !layer.visible));
     for (const [element, action] of [[select, 'select'], [toggle, 'toggle']]) {
       element.dataset.layer = layer.id;
@@ -288,8 +333,11 @@ function renderLayers() {
 
 function setActiveLayer(id) {
   if (project.activeId === id) return;
+  if (drawingTools.draft()) drawingTools.cancel();
   project.activeId = id;
+  maskEditId = null;
   renderLayers();
+  drawingTools.mode();
   changed();
 }
 
@@ -299,8 +347,11 @@ function historyControls() {
 }
 
 function edited() {
+  const layer = activeLayer();
+  if (maskEditId && (layer.id !== maskEditId || !layer.mask?.enabled || layerLocked(project, layer) || !layerVisible(project, layer))) maskEditId = null;
   renderer.render();
   renderLayers();
+  drawingTools.mode();
   historyControls();
   changed();
 }
@@ -312,35 +363,38 @@ function undoRedo(action) {
   edited();
 }
 
-function editLayer(layer, key, value, previous = layer[key]) {
+function editLayer(layer, key, value, previous = layer[key], bytes = 0) {
   if (value === previous) return;
   layer[key] = value;
-  history.push({ bytes: 0, undo: () => { layer[key] = previous; }, redo: () => { layer[key] = value; } });
+  history.push({ bytes, undo: () => { layer[key] = previous; }, redo: () => { layer[key] = value; } });
   edited();
 }
 
-function changeLayerList(layers, activeId, bitmapCount = 0) {
+function changeLayerList(layers, activeId, bitmapCount = 0, groups = project.groups) {
   const before = project.layers;
+  const previousGroups = project.groups;
   const previousId = project.activeId;
-  const replace = (list, id) => Object.assign(project, { layers: list, activeId: id });
-  replace(layers, activeId);
+  const nextGroups = groups?.filter((group) => layers.some((layer) => layer.groupId === group.id));
+  const replace = (list, id, groups) => Object.assign(project, { layers: list, activeId: id, groups });
+  replace(layers, activeId, nextGroups);
   history.push({
     bytes: bitmapCount * project.width * project.height * 4,
-    undo: () => replace(before, previousId),
-    redo: () => replace(layers, activeId)
+    undo: () => replace(before, previousId, previousGroups),
+    redo: () => replace(layers, activeId, nextGroups)
   });
   edited();
 }
 
-function insertLayer(layer) {
-  const index = project.layers.indexOf(activeLayer()) + 1;
+function insertLayer(layer, index = project.layers.indexOf(activeLayer()) + 1, groupId = activeLayer().groupId) {
+  layer.groupId = groupId || undefined;
   const layers = [...project.layers];
   layers.splice(index, 0, layer);
-  changeLayerList(layers, layer.id, 1);
+  changeLayerList(layers, layer.id, 1 + Number(!!layer.mask));
 }
 
 function addLayer() {
   if (busy || project.layers.length >= MAX_LAYERS) return;
+  if (layerGroup(project, activeLayer())?.locked) { announce('Desbloqueie o grupo para adicionar uma camada.'); return; }
   let index = 1;
   while (project.layers.some((layer) => layer.name === `Camada ${index}`)) index++;
   insertLayer(layerFor(project, `Camada ${index}`));
@@ -382,7 +436,12 @@ function zoomBy(factor, from, to = from, angle = 0) {
 
 function clientPoint(event) {
   const rect = stage.getBoundingClientRect();
-  return { x: event.clientX - rect.x, y: event.clientY - rect.y, time: event.timeStamp, type: event.pointerType };
+  const point = { x: event.clientX - rect.x, y: event.clientY - rect.y, time: event.timeStamp, type: event.pointerType };
+  if (preferences.penInput && event.pointerType === 'pen') {
+    if (event.pressure > 0 && event.pressure <= 1) point.pressure = event.pressure;
+    if (Math.hypot(event.tiltX, event.tiltY) > 0) point.nibAngle = Math.atan2(event.tiltY, event.tiltX) - view.angle;
+  }
+  return point;
 }
 
 function canvasPoint(point, precision = true) {
@@ -392,7 +451,8 @@ function canvasPoint(point, precision = true) {
   const y = (point.y - offset - center.y - view.y) / view.scale;
   const sin = Math.sin(view.angle);
   const cos = Math.cos(view.angle);
-  return { x: project.width / 2 + x * cos + y * sin, y: project.height / 2 - x * sin + y * cos, time: point.time };
+  return { x: project.width / 2 + x * cos + y * sin, y: project.height / 2 - x * sin + y * cos,
+    time: point.time, pressure: point.pressure, nibAngle: point.nibAngle };
 }
 
 function inPaper(point) {
@@ -461,29 +521,36 @@ function startPointer(event) {
     return;
   }
   if (layer.objects || layer.pattern) {
-    const raster = [...project.layers].reverse().find((candidate) => !candidate.objects && !candidate.pattern && !candidate.imagePlacement && !candidate.locked && candidate.visible && candidate.opacity > 0);
+    const raster = [...project.layers].reverse().find((candidate) => rasterLayer(candidate) &&
+      !layerLocked(project, candidate) && layerVisible(project, candidate) && candidate.opacity > 0);
     if (!raster) { announce('Adicione uma camada raster para pintar.'); return; }
     setActiveLayer(raster.id);
     layer = raster;
   }
-  if (layer.locked || !layer.visible || layer.opacity === 0) {
-    announce(layer.locked ? 'A camada está bloqueada.' : 'A camada está oculta ou sem opacidade.');
+  if (layerLocked(project, layer) || !layerVisible(project, layer) || layer.opacity === 0 || layerGroup(project, layer)?.opacity === 0) {
+    announce(layerLocked(project, layer) ? 'A camada está bloqueada.' : 'A camada está oculta ou sem opacidade.');
     return;
   }
-  const options = brushOptions();
+  const currentBrush = brushOptions();
+  const paintingMask = maskEditId === layer.id && !!layer.mask?.enabled;
+  const options = paintingMask && currentBrush ? { ...currentBrush, erase: maskPaint === 'hide', smudge: false } : currentBrush;
   if (!options) return;
-  if (layer.alphaLock && options.erase) { announce('Desbloqueie a transparência para apagar.'); return; }
+  if (!paintingMask && layer.alphaLock && options.erase) { announce('Desbloqueie a transparência para apagar.'); return; }
   const projected = drawingTools.snap(point);
   const followsGuide = projected !== point && distance(projected, point) * view.scale <= 23;
   const first = followsGuide ? projected : point;
   const mirrored = drawingTools.mirror(point);
-  const smoothing = followsGuide ? 0 : options.smoothing;
+  const assistance = followsGuide ? { smoothing: 0 } : strokeAssist(preferences, options);
   const alpha = rgba(preferences.color)[3] / 255;
-  renderer.start(layer, first, { ...options, alpha, clip: drawingTools.clip(), mirror: mirrored ? drawingTools.mirror : null,
-    scale: view.scale, color: preferences.color.slice(0, 7), secondary: preferences.secondary, smoothing },
-    { ...options, velocity: options.erase ? 0 : Math.max(options.velocity, preferences.velocity ? 60 : 0) });
+  const clip = drawingTools.clip();
+  renderer.start(layer, first, { ...options, alpha: paintingMask ? 1 : alpha, clip, paintMask: paintingMask, mirror: mirrored ? drawingTools.mirror : null,
+    scale: view.scale, penInput: preferences.penInput && client.type === 'pen',
+    color: paintingMask ? '#ffffff' : preferences.color.slice(0, 7), secondary: preferences.secondary, ...assistance },
+    { ...options, velocity: options.erase && !options.texturedEraser ? 0 : Math.max(options.velocity, preferences.velocity ? 60 : 0) });
   cursorAt(client);
-  interaction = { type: 'drawing', id: event.pointerId, followsGuide, path: [], suppressSmart: Boolean(options.erase || options.smudge || followsGuide || mirrored) };
+  interaction = { type: 'drawing', id: event.pointerId, followsGuide, path: [],
+    suppressSmart: Boolean(paintingMask || layer.clipped || layer.mask || options.erase || options.smudge ||
+      followsGuide || mirrored || clip || first.pressure !== undefined) };
   drawingTools.observeStroke(interaction, point, client);
   if (!renderFrame) renderFrame = requestAnimationFrame(drawFrame);
 }
@@ -531,11 +598,12 @@ function endPointer(event) {
     let point = event.type === 'pointerup' ? canvasPoint(clientPoint(event)) : null;
     if (point && interaction.followsGuide) point = drawingTools.snap(point);
     const brush = renderer.stroke?.brush;
+    const paintingMask = renderer.stroke?.settings.paintMask;
     if (renderer.finish(point, history)) {
       historyControls();
       renderLayers();
       if (brush?.id) brushPanel.remember(brush.id);
-      if (!brush?.erase && !brush?.smudge) colorPanel.record(preferences.color);
+      if (!paintingMask && !brush?.erase && !brush?.smudge) colorPanel.record(preferences.color);
       changed();
     }
     $('#cursor').hidden = true;
@@ -567,7 +635,7 @@ function setHeaderExtras(open) {
 function quickBrushSettings() {
   const brush = brushPanel.brush();
   if (!brush) return;
-  const items = [['size', 'Espessura', 'px'], ['opacity', 'Opacidade', '%'], ['smoothing', 'Estabilização', '%']];
+  const items = [['size', 'Espessura', 'px'], ['opacity', 'Opacidade', '%']];
   const list = document.createElement('div');
   list.className = 'quick-brush-sliders';
   for (const [id, title, unit] of items) {
@@ -585,10 +653,70 @@ function quickBrushSettings() {
     };
     list.append(label);
   }
-  openDialog('Ajustes rápidos', paragraph(brush.label), list, button('Abrir painel de cor', () => {
+  const useBrushAsEraser = button(brushEraser ? 'Voltar a pintar' : 'Usar pincel como borracha', () => {
+    brushEraser = !brushEraser;
+    brushPanel.render();
+    updateActiveTool();
+    dialog.close();
+  }, 'outlined', 'eraser');
+  openDialog('Ajustes rápidos', paragraph(brush.label), list, assistanceControls(brush),
+    ...(!brush.erase && !brush.smudge ? [useBrushAsEraser] : []), button('Abrir painel de cor', () => {
     dialog.close();
     showPane('color', true);
   }, 'outlined', 'color'));
+}
+
+function assistanceControls(brush) {
+  const scope = document.createElement('select');
+  scope.append(new Option('Configuração global', 'global'));
+  if (brush) scope.append(new Option('Este pincel', 'brush'));
+  scope.value = brush?.strokeAssist ? 'brush' : 'global';
+  const preset = document.createElement('select');
+  for (const [value, title] of Object.entries({
+    inherit: 'Herdar padrão', off: 'Desativado', light: 'Leve', medium: 'Moderado', strong: 'Forte', custom: 'Personalizado'
+  })) preset.append(new Option(title, value));
+  const slider = field('range', { min: 0, max: 100 });
+  const intensity = labelWith('Intensidade do Smart Stroke', slider);
+  intensity.className = 'range';
+  const number = document.createElement('output');
+  intensity.append(number);
+  function selected() {
+    return scope.value === 'brush' ? preferences.brushValues[brush.id]?.strokeAssist : preferences.strokeAssist;
+  }
+  function sync() {
+    const value = selected();
+    preset.value = value?.level ?? 'inherit';
+    slider.value = value?.amount ?? (scope.value === 'brush' ? strokeAssist(preferences, { ...brush, strokeAssist: undefined }).smoothing : brush?.smoothing ?? 34);
+    number.value = slider.value + '%';
+  }
+  function update(level, amount) {
+    const options = level === 'inherit' ? undefined : { level, amount };
+    if (scope.value === 'brush') {
+      preferences.brushValues[brush.id] ??= {};
+      preferences.brushValues[brush.id].strokeAssist = options;
+    } else preferences.strokeAssist = options;
+    savePreferences();
+    brushPanel.render({ rebuild: false });
+  }
+  scope.onchange = sync;
+  preset.onchange = () => { update(preset.value, assistLevels[preset.value] ?? slider.valueAsNumber); sync(); };
+  slider.oninput = () => {
+    update('custom', slider.valueAsNumber);
+    preset.value = 'custom';
+    number.value = slider.value + '%';
+  };
+  const advanced = document.createElement('details');
+  advanced.className = 'settings-category';
+  const summary = Object.assign(document.createElement('summary'), { textContent: 'Perfis e alcance' });
+  const profile = document.createElement('div');
+  profile.append(labelWith('Aplicação', scope), labelWith('Perfil de estabilização', preset));
+  if (brush) profile.append(paragraph('A preferência deste pincel tem prioridade sobre o perfil global.'));
+  advanced.append(summary, profile);
+  const section = document.createElement('fieldset');
+  const title = Object.assign(document.createElement('legend'), { textContent: 'Lustero Smart Stroke — Assistência de traço' });
+  section.append(title, intensity, advanced);
+  sync();
+  return section;
 }
 
 function actions(...buttons) {
@@ -666,6 +794,13 @@ function imageDialog({ name, image, source, intent, layer }) {
   const frame = intent === 'project' ? { width: Math.max(64, image.width), height: Math.max(64, image.height) } : project;
   const { width, height } = frame;
   const index = layer ? project.layers.indexOf(layer) : project.layers.indexOf(activeLayer());
+  const groupId = activeLayer().groupId;
+  function insertionIndex() {
+    if (layer) return index;
+    if (!groupId) return index + Number(role.value === 'layer');
+    return role.value === 'layer' ? project.layers.findLastIndex((item) => item.groupId === groupId) + 1 :
+      project.layers.findIndex((item) => item.groupId === groupId);
+  }
   const placement = previous ? { ...previous } : {
     ...fitImage(image, width, height), angle: 0, flipX: false, flipY: false
   };
@@ -688,7 +823,7 @@ function imageDialog({ name, image, source, intent, layer }) {
   }
   function relativeLayers(above) {
     if (intent === 'project') return [];
-    const slot = index + Number(!layer && role.value === 'layer');
+    const slot = insertionIndex();
     return above ? project.layers.slice(slot + Number(Boolean(layer))) : project.layers.slice(0, slot);
   }
   const opacityFor = () => layer?.opacity ?? ({ reference: .55, guide: .35 })[role.value] ?? 1;
@@ -759,15 +894,15 @@ function imageDialog({ name, image, source, intent, layer }) {
     }
     if (!layer && project.layers.length >= MAX_LAYERS) return;
     const options = layer ? {
-      id: layer.id, opacity: layer.opacity, blend: layer.blend, visible: layer.visible, locked: layer.locked
+      id: layer.id, opacity: layer.opacity, blend: layer.blend, visible: layer.visible, locked: layer.locked, groupId: layer.groupId
     } : { opacity: opacityFor(), locked: role.value !== 'layer' };
     const placed = layerFor(project, name, options);
     paintPlacedLayer(placed, image, config);
     if (layer || role.value !== 'layer') {
       const list = [...project.layers];
-      list.splice(index, Number(Boolean(layer)), placed);
+      list.splice(insertionIndex(), Number(Boolean(layer)), placed);
       changeLayerList(list, project.activeId, 1);
-    } else insertLayer(placed);
+    } else insertLayer(placed, insertionIndex(), null);
     dialog.close();
     announce(layer ? 'Posicionamento atualizado.' : 'Imagem adicionada ao desenho.');
   }, ...(intent === 'project' ? [] : [roleField]), preview, fields, tools, hint);
@@ -781,21 +916,124 @@ function imageDialog({ name, image, source, intent, layer }) {
   }, { once: true });
 }
 
-function layerMenu() {
+function maskCanvas(layer, invert = false, x = 0, y = 0) {
+  const canvas = makeCanvas(project.width, project.height);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!layer.mask || invert) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  if (layer.mask) {
+    if (invert) ctx.globalCompositeOperation = 'destination-out';
+    ctx.drawImage(layer.mask.canvas, x, y);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  return { canvas, ctx, enabled: layer.mask?.enabled ?? true, bitmap: null };
+}
+
+function maskControls() {
   const layer = activeLayer();
-  const index = project.layers.indexOf(layer);
-  const duplicate = button('Duplicar', () => {
-    const copy = layerFor(project, (layer.name.slice(0, 72) + ' (cópia)'), {
-      visible: layer.visible, opacity: layer.opacity, blend: layer.blend, alphaLock: layer.alphaLock,
+  if (maskEditId !== layer.id || !layer.mask?.enabled) return [];
+  const note = Object.assign(document.createElement('span'), { className: 'mode-note', textContent: 'Máscara de camada' });
+  const options = [['hide', 'Ocultar'], ['reveal', 'Revelar']].map(([value, title]) => {
+    const action = button(title, () => { maskPaint = value; drawingTools.mode(); });
+    action.setAttribute('aria-pressed', String(maskPaint === value));
+    return action;
+  });
+  return [note, ...options, button('Concluir máscara', () => {
+    maskEditId = null;
+    drawingTools.mode();
+  }, 'primary', 'confirm')];
+}
+
+function maskMenu(layer) {
+  const pixels = project.width * project.height;
+  const bytes = pixels * 4;
+  const locked = layerLocked(project, layer);
+  const canEdit = !locked && layerVisible(project, layer);
+  if (!layer.mask) {
+    const create = button('Criar máscara', () => {
+      if ((project.layers.filter((item) => item.mask).length + 1) * pixels > maskPixelBudget) {
+        announce('Limite de memória de máscaras atingido neste documento.');
+        return;
+      }
+      editLayer(layer, 'mask', maskCanvas(layer), undefined, bytes);
+      maskMenu(layer);
+    }, 'primary', 'layer-mask');
+    create.disabled = !canEdit;
+    openDialog('Máscara de camada', paragraph('Pinte a máscara para ocultar ou revelar partes da camada.'), actions(create));
+    return;
+  }
+  const edit = button('Editar máscara', () => {
+    dialog.close();
+    if (!brushOptions()) selectTool('caneta');
+    maskEditId = layer.id;
+    maskPaint = 'hide';
+    if (narrow.matches) setInspector(false);
+    drawingTools.mode();
+  }, 'primary', 'layer-mask');
+  edit.disabled = !canEdit || !layer.mask.enabled;
+  const toggle = button(layer.mask.enabled ? 'Desativar máscara' : 'Ativar máscara', () => {
+    editLayer(layer, 'mask', { ...layer.mask, enabled: !layer.mask.enabled });
+    maskMenu(layer);
+  }, 'outlined', 'layer-mask');
+  toggle.disabled = locked;
+  const invert = button('Inverter máscara', () => {
+    editLayer(layer, 'mask', maskCanvas(layer, true), layer.mask, bytes);
+    maskMenu(layer);
+  }, 'outlined', 'invert-select');
+  invert.disabled = !canEdit;
+  const remove = button('Excluir máscara', () => {
+    editLayer(layer, 'mask', undefined, layer.mask, bytes);
+    dialog.close();
+  }, 'outlined', 'layer-delete');
+  remove.disabled = locked;
+  const apply = button('Aplicar máscara…', () => {
+    openDialog('Aplicar máscara aos pixels?', paragraph('A máscara será incorporada à camada. É possível desfazer na sessão atual.'), actions(
+      button('Aplicar aos pixels', () => {
+        const replacement = layerFor(project, layer.name, {
+          id: layer.id, visible: layer.visible, opacity: layer.opacity, blend: layer.blend,
+          alphaLock: layer.alphaLock, clipped: layer.clipped, groupId: layer.groupId
+        });
+        replacement.ctx.drawImage(layer.canvas, 0, 0);
+        replacement.ctx.globalCompositeOperation = 'destination-in';
+        replacement.ctx.drawImage(layer.mask.canvas, 0, 0);
+        replacement.ctx.globalCompositeOperation = 'source-over';
+        changeLayerList(project.layers.map((item) => item === layer ? replacement : item), layer.id, 2);
+        dialog.close();
+      }, 'primary', 'confirm'), button('Cancelar', () => maskMenu(layer), 'outlined', 'cancel')));
+  }, 'outlined', 'rasterize');
+  apply.disabled = !canEdit || !layer.mask.enabled;
+  openDialog('Máscara de camada', paragraph(layer.mask.enabled ? 'Máscara ativa' : 'Máscara desativada'),
+    actions(edit, toggle, invert, remove, apply));
+}
+
+function cloneLayer(layer, x, y) {
+  const moving = x !== undefined;
+  const copy = layerFor(project, moving ? layer.name : layer.name.slice(0, 72) + ' (cópia)', {
+      visible: layer.visible, opacity: layer.opacity, blend: layer.blend, alphaLock: layer.alphaLock, clipped: layer.clipped,
+      groupId: layer.groupId, ...(moving ? { id: layer.id, locked: layer.locked } : {}),
+      ...(layer.mask ? { mask: maskCanvas(layer, false, x, y) } : {}),
       ...(layer.imagePlacement ? { imagePlacement: { ...layer.imagePlacement }, locked: layer.locked } : {}),
       ...(layer.pattern ? { pattern: { ...layer.pattern }, patternImage: layer.patternImage } : {}),
       ...(layer.objects ? { objects: layer.objects.map((item) => ({ ...structuredClone(item), id: crypto.randomUUID() })) } : {})
-    });
-    copy.ctx.drawImage(layer.canvas, 0, 0);
+  });
+  copy.ctx.drawImage(layer.canvas, x ?? 0, y ?? 0);
+  return copy;
+}
+
+function layerMenu() {
+  const layer = activeLayer();
+  const index = project.layers.indexOf(layer);
+  const group = layerGroup(project, layer);
+  const locked = layerLocked(project, layer);
+  const duplicate = button('Duplicar', () => {
+    const copy = cloneLayer(layer);
     insertLayer(copy);
     dialog.close();
   }, 'outlined', 'layer-copy');
-  duplicate.disabled = project.layers.length >= MAX_LAYERS;
+  duplicate.disabled = project.layers.length >= MAX_LAYERS || group?.locked ||
+    (layer.mask && (project.layers.filter((item) => item.mask).length + 1) * project.width * project.height > maskPixelBudget);
 
   function move(offset) {
     const layers = [...project.layers];
@@ -805,9 +1043,9 @@ function layerMenu() {
   }
 
   const raise = button('Subir', () => move(1), 'outlined', 'layer-up');
-  raise.disabled = index === project.layers.length - 1;
+  raise.disabled = index === project.layers.length - 1 || group?.locked || layer.groupId !== project.layers[index + 1]?.groupId;
   const lower = button('Descer', () => move(-1), 'outlined', 'layer-down');
-  lower.disabled = index === 0;
+  lower.disabled = index === 0 || group?.locked || layer.groupId !== project.layers[index - 1]?.groupId;
   const remove = button('Excluir camada', () => {
     openDialog('Excluir camada?', paragraph(layer.name), actions(button('Excluir', () => {
       const layers = project.layers.filter((candidate) => layer !== candidate);
@@ -815,7 +1053,7 @@ function layerMenu() {
       dialog.close();
     }, 'primary', 'layer-delete'), button('Cancelar', layerMenu, 'outlined', 'cancel')));
   }, 'outlined', 'layer-delete');
-  remove.disabled = project.layers.length === 1;
+  remove.disabled = project.layers.length === 1 || group?.locked;
   const blend = document.createElement('select');
   for (const [value, title] of Object.entries(blendModes)) blend.append(new Option(title, value));
   blend.value = layer.blend ?? 'source-over';
@@ -823,8 +1061,23 @@ function layerMenu() {
   const alphaLock = field('checkbox', { checked: !!layer.alphaLock, disabled: !!layer.objects || !!layer.pattern || !!layer.imagePlacement });
   alphaLock.onchange = () => editLayer(layer, 'alphaLock', alphaLock.checked);
   const extra = [];
-  if (!layer.objects && !layer.pattern && !layer.imagePlacement && !layer.locked && layer.visible) extra.push(button('Filtros da camada', drawingTools.filterDialog, 'outlined', 'filter'));
-  if (layer.imagePlacement && !layer.locked) {
+  if (!group?.locked) {
+    if ((project.groups ?? []).some((item) => item.id !== layer.groupId && !item.locked)) {
+      extra.push(button('Mover para grupo…', () => layerGroups.addToGroup(layer), 'outlined', 'group'));
+    }
+    if (group) extra.push(button('Retirar do grupo', () => layerGroups.removeFromGroup(layer), 'outlined', 'ungroup'));
+  }
+  if (rasterLayer(layer)) {
+    const base = clippingBase(project.layers, layer);
+    const clip = button(layer.clipped ? 'Desativar recorte' : 'Recortar na camada abaixo', () => {
+      editLayer(layer, 'clipped', !layer.clipped);
+      layerMenu();
+    }, 'outlined', 'clip-mask');
+    clip.disabled = locked || (!layer.clipped && !base);
+    extra.push(clip, button('Máscara de camada', () => maskMenu(layer), 'outlined', 'layer-mask'));
+  }
+  if (rasterLayer(layer) && !locked && layerVisible(project, layer)) extra.push(button('Filtros da camada', drawingTools.filterDialog, 'outlined', 'filter'));
+  if (layer.imagePlacement && !locked) {
     extra.push(button('Posicionar imagem', () => work(async () => {
       const { source, role: intent } = layer.imagePlacement;
       const image = await loadImage(source, (image) => image);
@@ -835,7 +1088,7 @@ function layerMenu() {
       dialog.close();
     }, 'outlined', 'rasterize'));
   }
-  if (layer.objects) {
+  if (layer.objects && !group?.locked) {
     extra.push(button('Rasterizar objetos', () => {
       const objects = layer.objects;
       const change = (next) => { layer.objects = next; };
@@ -847,7 +1100,7 @@ function layerMenu() {
     }, 'outlined', 'rasterize'));
   }
   const lowerLayer = project.layers[index - 1];
-  if (layer.pattern && !layer.locked) extra.push(button('Editar padrão', () => patternPanel.edit(layer), 'outlined', 'edit-pattern'),
+  if (layer.pattern && !locked) extra.push(button('Editar padrão', () => patternPanel.edit(layer), 'outlined', 'edit-pattern'),
     button('Rasterizar padrão', () => {
       const previous = layer.pattern;
       const image = layer.patternImage;
@@ -856,10 +1109,11 @@ function layerMenu() {
       history.push({ bytes: 0, undo: () => { change(previous); refreshPattern(layer); }, redo: () => change(undefined) });
       edited(); dialog.close();
     }, 'outlined', 'raster-pattern'));
-  if (lowerLayer && !layer.pattern && !lowerLayer.pattern && !layer.imagePlacement && !lowerLayer.imagePlacement && !layer.objects && !lowerLayer.objects && layer.visible && lowerLayer.visible &&
-      !layer.locked && !lowerLayer.locked && [layer.blend, lowerLayer.blend].every((mode) => !mode || mode === 'source-over')) {
+  if (lowerLayer && rasterLayer(layer) && rasterLayer(lowerLayer) && !layer.mask && !lowerLayer.mask && !layer.clipped && !lowerLayer.clipped && layer.visible && lowerLayer.visible &&
+      layer.groupId === lowerLayer.groupId && !locked && !layerLocked(project, lowerLayer) &&
+      [layer.blend, lowerLayer.blend].every((mode) => !mode || mode === 'source-over')) {
     extra.push(button('Mesclar abaixo', () => {
-      const merged = layerFor(project, lowerLayer.name);
+      const merged = layerFor(project, lowerLayer.name, { groupId: layer.groupId });
       merged.ctx.globalAlpha = lowerLayer.opacity;
       merged.ctx.drawImage(lowerLayer.canvas, 0, 0);
       merged.ctx.globalAlpha = layer.opacity;
@@ -971,13 +1225,25 @@ function exportDialog() {
       dialog.close();
     } finally { canvas.width = canvas.height = 1; }
   });
-  const vectors = project.layers.filter((layer) => layer.visible && layer.opacity > 0 && layer.objects?.length);
+  const vectors = project.layers.filter((layer) => layerVisible(project, layer) && layer.opacity > 0 && layer.objects?.length);
   const exportSvg = button('SVG vetorial', () => {
-    const body = vectors.map((layer) => {
+    const vectorContents = (layer) => {
       const blend = layer.blend && layer.blend !== 'source-over' ? ` style="mix-blend-mode:${layer.blend}"` : '';
       const paths = layer.objects.map(svgShape);
       return `<g opacity="${layer.opacity}"${blend}>${paths.join('')}</g>`;
-    }).join('');
+    };
+    let body = '';
+    let currentGroup = null;
+    for (const layer of vectors) {
+      const nextGroup = layerGroup(project, layer) || null;
+      if (nextGroup !== currentGroup) {
+        if (currentGroup) body += '</g>';
+        currentGroup = nextGroup;
+        if (currentGroup) body += `<g opacity="${currentGroup.opacity}">`;
+      }
+      body += vectorContents(layer);
+    }
+    if (currentGroup) body += '</g>';
     download(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${project.width}" height="${project.height}" viewBox="0 0 ${project.width} ${project.height}">${body}</svg>`],
       { type: 'image/svg+xml' }), filename('svg'));
     dialog.close();
@@ -1117,8 +1383,22 @@ function settingsDialog() {
     category('Temas', themeSettings()),
     category('Aparência', setting('deskGrid', 'Mostrar pontos ao redor do papel', setTheme), setting('intro', 'Mostrar marca na abertura')),
     category('Espaço de trabalho', labelWith('Modo de trabalho', profile), labelWith('Posição das ferramentas', hand)),
-    category('Desenho', setting('smart', 'Corrigir forma ao manter o dedo pressionado', drawingTools.mode)),
-    category('Pincéis', setting('velocity', 'Variar espessura em todos os pincéis', () => brushPanel.render())),
+    category('Desenho', assistanceControls(brushPanel.brush()),
+      setting('smart', 'Corrigir forma ao manter o dedo pressionado', drawingTools.mode),
+      setting('smartCurve', 'Suavizar curvas orgânicas ao manter o dedo pressionado'),
+      labelWith('Retenção para Smart Shape e Smart Curve (ms)', Object.assign(field('number', {
+        value: preferences.smartHold, min: holdLimits.min, max: holdLimits.max, step: 1
+      }), { onchange: (event) => {
+        const input = event.target;
+        preferences.smartHold = clamp(input.valueAsNumber || holdLimits.initial, holdLimits.min, holdLimits.max);
+        input.value = preferences.smartHold;
+        savePreferences();
+      } })),
+      labelWith('Intensidade da curva orgânica (%)', Object.assign(field('range', {
+        value: preferences.curveStrength, min: 0, max: 100
+      }), { oninput: (event) => { preferences.curveStrength = event.target.valueAsNumber; savePreferences(); } }))),
+    category('Pincéis', setting('velocity', 'Variar espessura em todos os pincéis', () => brushPanel.render()),
+      setting('penInput', 'Usar pressão e inclinação da caneta quando disponíveis')),
     category('Gestos', setting('rotate', 'Rotação com dois dedos'), setting('undoTouch', 'Anular com toque de dois dedos')),
     category('Navegação', button('Reenquadrar desenho', () => { dialog.close(); $('#fit').click(); }, 'outlined', 'center')),
     category('Acessibilidade', setting('solidTheme', 'Reduzir transparência', setTheme), setting('precision', 'Cursor deslocado do dedo'), distanceLabel, distanceOutput),
@@ -1136,7 +1416,7 @@ function aboutDialog() {
   for (const [file, alt] of [['logo-ds-192.png', 'Lustero Drawing Studio'], ['logo-oficial.webp', 'Marca institucional da Lustero Company']]) {
     marks.append(Object.assign(document.createElement('img'), { src: './assets/' + file, alt, width: 88, height: 88 }));
   }
-  openDialog('Sobre o estúdio', marks, paragraph('Lustero Drawing Studio · 0.5.0-alpha.5'),
+  openDialog('Sobre o estúdio', marks, paragraph('Lustero Drawing Studio · 0.5.0-alpha.6'),
     paragraph('Desenvolvido pela Lustero Company. Seus projetos ficam neste dispositivo.'));
 }
 
@@ -1189,17 +1469,31 @@ function paletteForm(entry, save) {
 function connect() {
   makeToolRail({ list: $('#tools'), button, selectTool });
   const panel = { $, preferences, button, labelWith, formWith, field, actions, icon,
-    changedTool: () => { if (drawingTools?.draft()) drawingTools.cancel(); drawingTools?.mode(); updateActiveTool(); },
+    changedTool: () => { brushEraser = false; if (drawingTools?.draft()) drawingTools.cancel(); drawingTools?.mode(); updateActiveTool(); },
     open: openDialog, close: () => dialog.close(), notify: announce, save: savePreferences };
+  layerGroups = connectLayerGroups({ ...panel, project: () => project, active: activeLayer,
+    change: changeLayerList, clone: cloneLayer, announce });
   brushPanel = connectBrushes(panel);
   colorPanel = connectColors({ ...panel, paletteForm, onChange: () => brushPanel.render({ rebuild: false }) });
   drawingTools = connectDrawingTools({ ...panel, announce, selectTool, layer: activeLayer, history: () => history, project: () => project,
     renderer: () => renderer, scale: () => view.scale, edited, changed, brush: brushOptions, record: colorPanel.record,
-    cancelStroke: () => { renderer.finish(null, history); $('#cursor').hidden = true; }
+    maskControls,
+    cancelStroke: () => { renderer.finish(null, history); $('#cursor').hidden = true; },
+    keepStroke: ({ points, layer, settings, brush }) => {
+      if (!project.layers.includes(layer) || layerLocked(project, layer) || !layerVisible(project, layer)) return;
+      renderer.start(layer, points[0], settings, brush);
+      for (const point of points.slice(1, -1)) renderer.move(point);
+      if (renderer.finish(points.at(-1), history)) {
+        brushPanel.remember(brush.id);
+        colorPanel.record(preferences.color);
+        edited();
+      }
+    }
   });
   patternPanel = connectPatterns({ ...panel, color: () => preferences.color, makeBrush: brushPanel.addPattern,
     selection: drawingTools.selectionPath, apply: (layer, name, pattern, image) => {
       if (!layer) {
+        if (layerGroup(project, activeLayer())?.locked) { announce('Desbloqueie o grupo para adicionar um padrão.'); return false; }
         if (project.layers.length >= MAX_LAYERS) { announce('Libere uma camada para o padrão.'); return false; }
         const next = layerFor(project, name, { pattern, patternImage: image });
         refreshPattern(next);
@@ -1272,6 +1566,7 @@ function connect() {
   $('#close-dialog').onclick = () => dialog.close();
   $('#add-layer').onclick = newLayerMenu;
   $('#layer-more').onclick = layerMenu;
+  $('#organize-layers').onclick = layerGroups.organize;
   $('#import-image').onclick = () => openImageFile('reference');
   const reference = $('#floating-reference');
   const referenceImage = $('#reference-preview');

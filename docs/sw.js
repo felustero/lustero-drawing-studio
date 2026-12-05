@@ -1,5 +1,5 @@
 // Change VERSION for every release that changes a cached file.
-const VERSION = '0.5.0-alpha.5';
+const VERSION = '0.5.0-alpha.6';
 importScripts('./art-release.js');
 const PREFIX = 'lustero-studio-';
 const CACHE = PREFIX + VERSION + '-root';
@@ -7,7 +7,7 @@ const SHELL = [
   './', './studio.css', './design-system.css', './design-catalog.js', './design-system.js', './review.html', './review.js', './review.css', './interface-layout.css', './interface-tools.js', './studio.js', './engine.js', './projects.js', './image-placement.js',
   './materials.js', './material-revision.js', './brush-collection.js', './brush-exchange.js', './masks.js', './patterns.js', './pattern-panel.js',
   './vendor/jsqr.js', './vendor/qrcode.js', './vendor/fflate.js',
-  './brushes.js', './brush-panel.js', './colors.js', './color-panel.js', './geometry.js', './drawing-tools.js', './raster.js',
+  './brushes.js', './brush-panel.js', './colors.js', './color-panel.js', './geometry.js', './drawing-tools.js', './raster.js', './smart-stroke.js', './layer-effects.js', './layer-groups.js', './selection-edit.js',
   './icons.js', './icon-fallbacks.js', './art-release.js', './manifest.webmanifest',
   './assets/logo-ds-32.png', './assets/logo-ds-180.png', './assets/logo-ds-192.png', './assets/logo-ds-512.png',
   './assets/logo-ds-maskable-512.png',

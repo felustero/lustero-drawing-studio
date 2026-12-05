@@ -171,7 +171,8 @@ export class Dabs {
     ctx.save();
     ctx.globalAlpha = brush.flow / 100 * (.28 + .72 * contact) * (brush.pigment === undefined ? 1 : .45 + brush.pigment * .0055);
     ctx.translate(x, y);
-    ctx.rotate((brush.tilt + (brush.rotation ?? 0) + (noise(index, 29) - .5) * (brush.jitter ?? 0)) * Math.PI / 180 + (brush.follows ? angle : 0));
+    const orientation = point.nibAngle ?? (brush.follows ? angle : 0);
+    ctx.rotate((brush.tilt + (brush.rotation ?? 0) + (noise(index, 29) - .5) * (brush.jitter ?? 0)) * Math.PI / 180 + orientation);
     ctx.drawImage(stamp, -width / 2, -height / 2, width, height);
     ctx.restore();
   }
@@ -198,7 +199,8 @@ export class Dabs {
     while (traveled <= distance) {
       const fraction = traveled / distance;
       const diameter = this.previous.size + (size - this.previous.size) * fraction;
-      this.dab({ x: this.previous.x + dx * fraction, y: this.previous.y + dy * fraction }, diameter, angle, this.traveled + traveled, velocity);
+      this.dab({ x: this.previous.x + dx * fraction, y: this.previous.y + dy * fraction,
+        nibAngle: point.nibAngle ?? this.previous.nibAngle }, diameter, angle, this.traveled + traveled, velocity);
       traveled += this.step(diameter);
     }
     this.traveled += distance;

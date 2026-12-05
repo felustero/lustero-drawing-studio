@@ -113,17 +113,20 @@ function fitArc(points, style) {
   if (radius > 2600 || error > radius * .068) return null;
   const angle = Math.atan2(first.y - center.y, first.x - center.x);
   let sweep = 0;
+  let traveled = 0;
   let previous = angle;
   for (const point of points.slice(1)) {
     const next = Math.atan2(point.y - center.y, point.x - center.x);
-    sweep += Math.atan2(Math.sin(next - previous), Math.cos(next - previous));
+    const turn = Math.atan2(Math.sin(next - previous), Math.cos(next - previous));
+    sweep += turn;
+    traveled += Math.abs(turn);
     previous = next;
   }
-  if (Math.abs(sweep) < .32 || Math.abs(sweep) > TAU) return null;
+  if (Math.abs(sweep) < .32 || Math.abs(sweep) > TAU || Math.abs(sweep) < .75 * traveled) return null;
   return { ...center, rx: radius, ry: radius, angle, sweep, kind: 'arc', closed: false, ...style };
 }
 
-export function recognize(raw, style) {
+export function recognize(raw, style, alternatives = []) {
   if (raw.length < 5) return null;
   const points = uniform(raw);
   const box = bounds(points);
@@ -140,8 +143,12 @@ export function recognize(raw, style) {
     if (fit && fit.rms < .082 && fit.max < .24) {
       const ratio = Math.min(fit.rx, fit.ry) / Math.max(fit.rx, fit.ry);
       const { rms, max, ...shape } = fit;
-      if (ratio > .88) shape.rx = shape.ry = (fit.rx + fit.ry) / 2;
-      return { ...shape, kind: ratio > .88 ? 'circle' : 'ellipse', closed: true, ...style };
+      const ellipse = { ...shape, kind: 'ellipse', closed: true, ...style };
+      const round = (fit.rx + fit.ry) / 2;
+      const circle = { ...ellipse, kind: 'circle', rx: round, ry: round };
+      alternatives.push(ellipse, { ...ellipse, kind: 'oval' });
+      if (ratio > .78) alternatives.push(circle);
+      return ratio > .88 ? circle : ellipse;
     }
     const index = points.reduce((best, point, i) => distance(point, first) > distance(points[best], first) ? i : best, 0);
     const loop = [...simplify(points.slice(0, index + 1), span * .045).slice(0, -1),
@@ -165,15 +172,76 @@ export function recognize(raw, style) {
         return { ...center, rx: square ? (rx + ry) / 2 : rx, ry: square ? (rx + ry) / 2 : ry, angle, closed: true, kind: square ? 'square' : 'rect', ...style };
       }
     }
-    if (corners.length >= 3 && corners.length <= 10) {
+    const angular = (corner) => {
+      const index = points.reduce((best, point, i) => distance(point, corner) < distance(points[best], corner) ? i : best, 0);
+      const a = offset(corner, points[(index - 3 + points.length) % points.length]);
+      const b = offset(points[(index + 3) % points.length], corner);
+      return (a.x * b.x + a.y * b.y) / Math.max(1, Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y)) < .82;
+    };
+    if (corners.length >= 3 && corners.length <= 10 && corners.every(angular)) {
       return fromPoints(corners.length === 3 ? 'triangle' : 'polygon', corners, style, true);
     }
   } else {
     const arc = fitArc(points, style);
     if (arc) return arc;
   }
-  const nodes = simplify(points, span * .028).slice(0, 32);
-  return fromPoints('curve', nodes, style);
+  return null;
+}
+
+export function organicCurve(raw, style, amount = 50) {
+  if (raw.length < 5) return null;
+  const box = bounds(raw);
+  const span = 2 * Math.hypot(box.rx, box.ry);
+  if (span < 14) return null;
+  const closed = distance(raw[0], raw.at(-1)) < span * .09;
+  const sampled = uniform(closed ? [...raw, raw[0]] : raw, 72);
+  if (closed) sampled.pop();
+  const length = sampled.length;
+  const at = (index) => sampled[closed ? (index + length) % length : clamp(index, 0, length - 1)];
+  const turns = sampled.map((point, index) => {
+    const a = offset(point, at(index - 3));
+    const b = offset(at(index + 3), point);
+    return (a.x * b.x + a.y * b.y) / Math.max(.001, Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y));
+  });
+  const strength = clamp(amount / 100, 0, 1);
+  const points = sampled.map((point, index) => {
+    const corner = index > 0 && index < length - 1 && turns[index] < .43 &&
+      turns[index] <= turns[index - 1] && turns[index] <= turns[index + 1];
+    if (corner || index === 0 || (!closed && index === length - 1)) return { ...point, corner };
+    const near = [at(index - 2), at(index - 1), at(index + 1), at(index + 2)];
+    const fraction = strength * .68;
+    return {
+      x: point.x * (1 - fraction) + fraction * near.reduce((sum, item) => sum + item.x, 0) / 4,
+      y: point.y * (1 - fraction) + fraction * near.reduce((sum, item) => sum + item.y, 0) / 4
+    };
+  });
+  // Simplify separate spans so a detected intentional corner cannot be removed.
+  const cuts = [0, ...points.flatMap((point, index) => point.corner ? [index] : []), closed ? length : length - 1];
+  if (closed) points.push(points[0]);
+  const anchors = [points[0]];
+  for (let index = 1; index < cuts.length; index++) {
+    const section = points.slice(cuts[index - 1], cuts[index] + 1);
+    anchors.push(...simplify(section, Math.max(.65, span * (.004 + strength * .009))).slice(1));
+  }
+  if (closed) anchors.pop();
+  if (anchors.length < (closed ? 3 : 2)) return null;
+  const count = anchors.length;
+  const nodes = anchors.map((point, index) => {
+    const previous = anchors[index ? index - 1 : closed ? count - 1 : index];
+    const next = anchors[index < count - 1 ? index + 1 : closed ? 0 : index];
+    if (point.corner) return { ...point, u: (next.x - point.x) / 3, v: (next.y - point.y) / 3,
+      inU: (previous.x - point.x) / 3, inV: (previous.y - point.y) / 3 };
+    const size = Math.min(distance(point, previous) || Infinity, distance(point, next) || Infinity, span) / 3;
+    const length = distance(next, previous) || 1;
+    return { ...point, u: (next.x - previous.x) * size / length, v: (next.y - previous.y) * size / length };
+  });
+  const shape = fromPoints('bezier', nodes, style, closed);
+  shape.nodes.forEach((node, index) => {
+    if (!node.corner) return;
+    node.inU = nodes[index].inU / shape.rx;
+    node.inV = nodes[index].inV / shape.ry;
+  });
+  return shape;
 }
 
 export function nodesFor(shape) {

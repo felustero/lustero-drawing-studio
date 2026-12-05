@@ -215,7 +215,7 @@ export function combineSelection(width, height, first, second, operation) {
   try {
     const ctx = scratch.getContext('2d', { willReadFrequently: true });
     ctx.fill(new Path2D(first), 'evenodd');
-    ctx.globalCompositeOperation = operation === 'subtract' ? 'destination-out' : 'source-over';
+    ctx.globalCompositeOperation = { subtract: 'destination-out', intersect: 'destination-in' }[operation] ?? 'source-over';
     ctx.fill(new Path2D(second), 'evenodd');
     const { data } = ctx.getImageData(0, 0, width, height);
     return traceSelection(width, height, (index) => data[index * 4 + 3] >= 128);
@@ -248,7 +248,64 @@ function traceSelection(width, height, includes) {
   return rectangles.map(([left, top, right, bottom]) => `M${left} ${top}H${right}V${bottom}H${left}Z`).join(' ');
 }
 
-export function flood(layer, sample, point, color, tolerance, matchAll = false, clip = null, gap = 0) {
+function expandCoverage({ width, height, visited }, radius, smooth) {
+  const limit = radius + Number(smooth);
+  const distance = new Uint8Array(visited.length);
+  distance.fill(limit + 1);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (visited[i] === 1) distance[i] = 0;
+      else distance[i] = Math.min(distance[i], 1 + Math.min(
+        x ? distance[i - 1] : limit, y ? distance[i - width] : limit));
+    }
+  }
+  for (let y = height - 1; y >= 0; y--) {
+    for (let x = width - 1; x >= 0; x--) {
+      const i = y * width + x;
+      distance[i] = Math.min(distance[i], 1 + Math.min(
+        x + 1 < width ? distance[i + 1] : limit,
+        y + 1 < height ? distance[i + width] : limit));
+    }
+  }
+  return distance;
+}
+
+export function adjustSelection(width, height, path, amount, operation) {
+  const canvas = makeCanvas(width, height);
+  try {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fill(new Path2D(path), 'evenodd');
+    const { data } = ctx.getImageData(0, 0, width, height);
+    const visited = new Uint8Array(width * height);
+    const contract = operation === 'contract';
+    for (let i = 0; i < visited.length; i++) visited[i] = Number((data[i * 4 + 3] >= 128) !== contract);
+    if (operation === 'smooth') {
+      return traceSelection(width, height, (index) => {
+        const x = index % width;
+        const y = Math.floor(index / width);
+        let count = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (x + dx >= 0 && x + dx < width && y + dy >= 0 && y + dy < height) count += visited[index + dy * width + dx];
+          }
+        }
+        return count >= 5;
+      });
+    }
+    const distance = expandCoverage({ width, height, visited }, amount, false);
+    return traceSelection(width, height, (index) => {
+      if (!contract) return distance[index] <= amount;
+      const x = index % width;
+      const y = Math.floor(index / width);
+      return distance[index] > amount && Math.min(x + 1, y + 1, width - x, height - y) > amount;
+    });
+  } finally {
+    canvas.width = canvas.height = 1;
+  }
+}
+
+export function flood(layer, sample, point, color, tolerance, matchAll = false, clip = null, gap = 0, expand = 0, smooth = false) {
   const painted = sampleRegion(sample, point, tolerance, matchAll, gap);
   if (!painted?.count) return false;
   const { width, height } = painted;
@@ -256,8 +313,13 @@ export function flood(layer, sample, point, color, tolerance, matchAll = false, 
   const ctx = mask.getContext('2d');
   const image = ctx.createImageData(width, height);
   const components = rgba(color);
+  const distance = expand || smooth ? expandCoverage(painted, expand, smooth) : null;
   for (let index = 0; index < painted.visited.length; index++) {
-    if (painted.visited[index] === 1) image.data.set(components, index * 4);
+    if (painted.visited[index] === 1 || (distance && distance[index] <= expand)) image.data.set(components, index * 4);
+    else if (smooth && distance[index] === expand + 1) {
+      image.data.set(components, index * 4);
+      image.data[index * 4 + 3] = components[3] * .36;
+    }
   }
   ctx.putImageData(image, 0, 0);
   layer.ctx.save();

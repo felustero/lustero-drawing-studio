@@ -15,7 +15,7 @@ const types = {
 let browser;
 let server;
 let url;
-let workerVersion = '0.5.0-alpha.5';
+let workerVersion = '0.5.0-alpha.6';
 let disconnectServer = false;
 
 before(async () => {
@@ -27,7 +27,7 @@ before(async () => {
     const file = path.slice(prefix.length) || 'index.html';
     try {
       let body = await readFile(new URL('../docs/' + file, import.meta.url));
-      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.5'", `VERSION = '${workerVersion}'`);
+      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.6'", `VERSION = '${workerVersion}'`);
       response.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-store' }).end(body);
     } catch {
       response.writeHead(404).end();
@@ -438,7 +438,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     await ready(next);
     await next.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.includes('lustero-studio-0.4.1-test-root') && !keys.includes('lustero-studio-0.5.0-alpha.5-root');
+      return keys.includes('lustero-studio-0.4.1-test-root') && !keys.includes('lustero-studio-0.5.0-alpha.6-root');
     });
     assert.equal(await opaquePixels(next), connectedArt);
     assert.deepEqual(errors, []);
@@ -601,10 +601,10 @@ test('círculos e elipses imperfeitos, edição de nós, transformação, SVG e 
   try {
     await enableSmart(page);
     await roughEllipse(page, [172, 146], [66, 63], .2);
-    await page.locator('#mode-bar').getByText('Círculo', { exact: true }).waitFor();
+    await page.locator('#mode-bar .mode-note').getByText('Círculo', { exact: true }).waitFor();
     await choose(page, 'Aplicar');
     await roughEllipse(page, [400, 260], [107, 57], .39);
-    await page.locator('#mode-bar').getByText('Elipse', { exact: true }).waitFor();
+    await page.locator('#mode-bar .mode-note').getByText('Elipse', { exact: true }).waitFor();
     await choose(page, 'Ajustar');
     await page.getByLabel('Posição X', { exact: true }).fill('835');
     await page.getByLabel('Altura', { exact: true }).fill('218');
@@ -1469,6 +1469,441 @@ test('galeria filtra nomes e exporta JPEG e WebP sem modificar os pixels do proj
       assert.equal(corner, alpha);
     }
     assert.equal(await opaquePixels(page), art);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+async function addBlank(page) {
+  await choose(page, 'Adicionar camada');
+  await choose(page, 'Camada vazia');
+}
+
+async function nameLayer(page, name) {
+  await choose(page, 'Editar camada');
+  await choose(page, 'Renomear');
+  await page.getByRole('textbox', { name: 'Nome' }).fill(name);
+  await choose(page, 'Salvar nome');
+}
+
+async function inkColor(page, hex) {
+  await choose(page, 'Cor');
+  const color = page.getByRole('textbox', { name: 'Hexadecimal' });
+  await color.fill(hex);
+  await color.press('Tab');
+}
+
+async function roughCurve(page) {
+  const paper = await page.locator('#paper').boundingBox();
+  const point = (i) => {
+    const t = i / 36;
+    return [paper.x + paper.width * (.22 + .54 * t),
+      paper.y + paper.height * (.48 + .17 * Math.sin(t * Math.PI * 2) + .007 * Math.sin(i * 2.1))];
+  };
+  await page.mouse.move(...point(0));
+  await page.mouse.down();
+  for (let index = 1; index <= 36; index++) await page.mouse.move(...point(index));
+  await page.getByText('Curva orgânica', { exact: true }).waitFor();
+  await page.mouse.up();
+}
+
+test('Smart Stroke conserva perfis e Smart Curve permite manter o traço ou editar o vetor', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await choose(page, 'Ajustes rápidos do pincel');
+    await page.locator('summary').getByText('Perfis e alcance', { exact: true }).click();
+    await page.getByLabel('Perfil de estabilização').selectOption('strong');
+    assert.equal(await page.getByLabel('Intensidade do Smart Stroke').inputValue(), '75');
+    await page.getByLabel('Aplicação').selectOption('brush');
+    await page.getByLabel('Perfil de estabilização').selectOption('light');
+    assert.equal(await page.getByLabel('Intensidade do Smart Stroke').inputValue(), '25');
+    await choose(page, 'Fechar');
+    await page.reload();
+    await ready(page);
+    await choose(page, 'Ajustes rápidos do pincel');
+    assert.equal(await page.getByLabel('Intensidade do Smart Stroke').inputValue(), '25');
+    await choose(page, 'Fechar');
+    await choose(page, 'Configurações');
+    await page.locator('summary').getByText('Desenho', { exact: true }).click();
+    await page.getByLabel('Suavizar curvas orgânicas ao manter o dedo pressionado').check();
+    await page.getByLabel('Retenção para Smart Shape e Smart Curve (ms)').fill('300');
+    await choose(page, 'Fechar');
+    await roughCurve(page);
+    await choose(page, 'Cancelar');
+    assert.equal(await opaquePixels(page), 0);
+    await roughCurve(page);
+    await choose(page, 'Manter à mão livre');
+    assert.ok(await opaquePixels(page) > 1000);
+    await choose(page, 'Desfazer');
+    assert.equal(await opaquePixels(page), 0);
+    await roughCurve(page);
+    assert.ok(await page.locator('[data-handle="node"]').count() > 3);
+    if (process.env.STUDIO_ORDER49_CAPTURES) {
+      await page.screenshot({ path: join(process.env.STUDIO_ORDER49_CAPTURES, 'curva-organica.png'), animations: 'disabled' });
+    }
+    await choose(page, 'Aplicar');
+    await choose(page, 'Objetos e nós');
+    const paper = await page.locator('#paper').boundingBox();
+    await page.mouse.click(paper.x + paper.width * .49, paper.y + paper.height * .48);
+    await choose(page, 'Ajustar');
+    await page.getByRole('spinbutton', { name: 'Espessura', exact: true }).fill('24');
+    await choose(page, 'Aplicar ajustes');
+    await choose(page, 'Salvar objeto');
+    await choose(page, 'Exportar');
+    const download = page.waitForEvent('download');
+    await choose(page, 'SVG vetorial');
+    const svg = await readFile(await (await download).path(), 'utf8');
+    assert.match(svg, /stroke-width="24"/);
+    assert.match(svg, / C/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('recortes acumulam camadas e a máscara de alfa sobrevive ao backup e à transferência', async () => {
+  const { context, page, errors } = await open();
+  let backup;
+  try {
+    await choose(page, 'Camadas');
+    await nameLayer(page, 'Base');
+    await choose(page, 'Ajustes rápidos do pincel');
+    await page.getByLabel('Espessura do pincel').fill('145');
+    await choose(page, 'Fechar');
+    await stroke(page, [.30, .5], [.62, .5]);
+    await addBlank(page);
+    await nameLayer(page, 'Sombras');
+    await inkColor(page, '#ae305e');
+    await choose(page, 'Camadas');
+    await stroke(page, [.13, .5], [.80, .5]);
+    assert.ok((await sample(page, .16, .5))[3] > 245);
+    await choose(page, 'Editar camada');
+    await choose(page, 'Recortar na camada abaixo');
+    await choose(page, 'Fechar');
+    assert.equal((await sample(page, .16, .5))[3], 0);
+    assert.ok((await sample(page, .40, .5)).every((value, index) => Math.abs(value - [174, 48, 94, 255][index]) <= 2));
+    await addBlank(page);
+    await nameLayer(page, 'Luz');
+    await inkColor(page, '#3672be');
+    await choose(page, 'Camadas');
+    await choose(page, 'Editar camada');
+    await choose(page, 'Recortar na camada abaixo');
+    await choose(page, 'Fechar');
+    await stroke(page, [.14, .5], [.84, .5]);
+    assert.ok((await sample(page, .40, .5)).every((value, index) => Math.abs(value - [54, 114, 190, 255][index]) <= 2));
+    assert.equal((await sample(page, .78, .5))[3], 0);
+    await choose(page, 'Base');
+    await choose(page, 'Editar camada');
+    await choose(page, 'Máscara de camada');
+    await choose(page, 'Criar máscara');
+    await choose(page, 'Editar máscara');
+    await stroke(page, [.40, .48], [.42, .52]);
+    await choose(page, 'Concluir máscara');
+    assert.equal((await sample(page, .41, .5))[3], 0);
+    assert.equal((await sample(page, .57, .5))[3], 255);
+    await choose(page, 'Editar camada');
+    await choose(page, 'Máscara de camada');
+    await choose(page, 'Desativar máscara');
+    assert.equal((await sample(page, .41, .5))[3], 255);
+    await choose(page, 'Ativar máscara');
+    assert.equal((await sample(page, .41, .5))[3], 0);
+    await choose(page, 'Fechar');
+    await choose(page, 'Organizar');
+    await page.getByLabel('Selecionar camada Sombras', { exact: true }).check();
+    await page.getByLabel('Selecionar camada Luz', { exact: true }).check();
+    await choose(page, 'Criar grupo');
+    await page.getByLabel('Nome do grupo', { exact: true }).fill('Arte-final');
+    await choose(page, 'Agrupar camadas');
+    await choose(page, 'Arte-final');
+    await page.getByLabel('Opacidade do grupo (%)').fill('50');
+    await choose(page, 'Salvar grupo');
+    assert.ok(Math.abs((await sample(page, .57, .5))[3] - 128) <= 1);
+    await choose(page, 'Recolher Arte-final');
+    assert.equal(await page.getByRole('button', { name: 'Sombras', exact: true }).count(), 0);
+    await choose(page, 'Expandir Arte-final');
+    await choose(page, 'Arte-final');
+    await choose(page, 'Ocultar grupo');
+    assert.equal(await opaquePixels(page), 0);
+    await choose(page, 'Mostrar grupo');
+    await choose(page, 'Fechar');
+    if (process.env.STUDIO_ORDER49_CAPTURES) {
+      await page.screenshot({ path: join(process.env.STUDIO_ORDER49_CAPTURES, 'camadas-e-mascara.png'), animations: 'disabled' });
+    }
+    await choose(page, 'Exportar');
+    const pending = page.waitForEvent('download', { timeout: 15000 });
+    await choose(page, 'Backup editável');
+    backup = await readFile(await (await pending).path());
+    const record = JSON.parse(backup);
+    assert.equal(record.version, 2);
+    assert.equal(record.groups[0].name, 'Arte-final');
+    assert.equal(record.layers.filter(layer => layer.clipped).length, 2);
+    assert.equal(record.layers[0].mask.enabled, true);
+    assert.ok(record.layers[0].mask.png.startsWith('data:image/png;base64,'));
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+  const targetEngine = process.env.STUDIO_WEBKIT ? await (await import('playwright')).webkit.launch() : browser;
+  const receiving = await targetEngine.newContext({ viewport: { width: 1180, height: 820 } });
+  try {
+    const target = await receiving.newPage();
+    await target.goto(url);
+    await ready(target);
+    await choose(target, 'Galeria');
+    await target.locator('#backup-file').setInputFiles({ name: 'Arte-final.lustero', mimeType: 'application/json', buffer: backup });
+    await target.getByRole('dialog').waitFor({ state: 'hidden' });
+    await ready(target);
+    assert.equal((await sample(target, .41, .5))[3], 0);
+    assert.ok(Math.abs((await sample(target, .57, .5))[3] - 128) <= 1);
+    await choose(target, 'Camadas');
+    await choose(target, 'Sombras');
+    await choose(target, 'Editar camada');
+    await choose(target, 'Desativar recorte');
+    await choose(target, 'Fechar');
+    assert.ok((await sample(target, .16, .5))[3] > 100);
+  } finally {
+    await receiving.close();
+    if (targetEngine !== browser) await targetEngine.close();
+  }
+});
+
+test('balde expande a cor sob o contorno de uma camada de referência independente', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await choose(page, 'Camadas');
+    await nameLayer(page, 'Cor base');
+    await addBlank(page);
+    await nameLayer(page, 'Contorno');
+    await stroke(page, [.30, .30], [.66, .30]);
+    await stroke(page, [.66, .30], [.66, .66]);
+    await stroke(page, [.66, .66], [.30, .66]);
+    await stroke(page, [.30, .66], [.30, .30]);
+    await choose(page, 'Ocultar Contorno');
+    await choose(page, 'Cor base');
+    await inkColor(page, '#c65a40');
+    await choose(page, 'Balde');
+    await choose(page, 'Ajustes do balde');
+    await page.getByLabel('Camada de referência').selectOption({ label: 'Contorno' });
+    await page.getByLabel('Expandir preenchimento (0–8 px)').fill('4');
+    await page.getByLabel('Suavizar borda do preenchimento').check();
+    await choose(page, 'Salvar ajustes');
+    const paper = await page.locator('#paper').boundingBox();
+    await page.mouse.click(paper.x + paper.width * .49, paper.y + paper.height * .48);
+    assert.deepEqual(await sample(page, .49, .48), [198, 90, 64, 255]);
+    assert.equal((await sample(page, .1, .49))[3], 0);
+    await choose(page, 'Desfazer');
+    assert.equal(await opaquePixels(page), 0);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('borracha usa a textura real do pincel sem editar o preset', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await choose(page, 'Gradiente');
+    await stroke(page);
+    if (!(await page.locator('#brush-search').isVisible())) await choose(page, 'Biblioteca de pincéis');
+    await page.getByRole('searchbox', { name: 'Buscar pincéis' }).fill('Carvão');
+    await choose(page, 'Carvão');
+    await choose(page, 'Ajustes rápidos do pincel');
+    await page.getByLabel('Espessura do pincel').fill('160');
+    await choose(page, 'Usar pincel como borracha');
+    await stroke(page);
+    const alphas = await page.locator('#artwork').evaluate(canvas => {
+      const values = canvas.getContext('2d').getImageData(canvas.width * .41, canvas.height * .45, 160, 96).data;
+      const set = new Set();
+      for (let i = 3; i < values.length; i += 4) set.add(values[i]);
+      return set.size;
+    });
+    assert.ok(alphas > 15);
+    await choose(page, 'Desfazer');
+    assert.equal((await sample(page, .50, .5))[3], 255);
+    await choose(page, 'Ajustes rápidos do pincel');
+    await choose(page, 'Voltar a pintar');
+    assert.equal(await page.locator('#active-tool').textContent(), 'Carvão');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('transformação por alças preserva a camada até aplicar e permite desfazer', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await stroke(page, [.24, .32], [.45, .32]);
+    const original = await opaquePixels(page);
+    assert.ok(original > 0);
+    await choose(page, 'Seleção');
+    await stroke(page, [.21, .23], [.48, .43]);
+    await choose(page, 'Editar seleção');
+    await choose(page, 'Transformar no Canvas');
+    assert.equal(await page.locator('[data-handle^="raster-"]').count(), 2);
+    assert.equal(await page.locator('#artwork').evaluate(node => getComputedStyle(node).visibility), 'hidden');
+    await choose(page, 'Espelhar H');
+    await choose(page, 'Cancelar');
+    assert.equal(await opaquePixels(page), original);
+    await choose(page, 'Editar seleção');
+    await choose(page, 'Transformar no Canvas');
+    const paper = await page.locator('#paper').boundingBox();
+    await page.mouse.move(paper.x + .34 * paper.width, paper.y + .32 * paper.height);
+    await page.mouse.down();
+    await page.mouse.move(paper.x + .59 * paper.width, paper.y + .58 * paper.height);
+    await page.mouse.up();
+    await choose(page, 'Espelhar V');
+    await choose(page, 'Aplicar transformação');
+    assert.equal((await sample(page, .35, .32))[3], 0);
+    assert.ok((await sample(page, .59, .58))[3] > 100);
+    await choose(page, 'Desfazer');
+    assert.equal(await opaquePixels(page), original);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('a prancha usa o motor real nos quinze gestos e mede o custo local da assistência', async () => {
+  const { context, page, errors } = await open();
+  try {
+    const { fixtures, irregular } = await import('./stroke-fixtures.mjs');
+    const samples = fixtures.map(([label, points, kind]) => [label, irregular(points), kind ?? null]);
+    const output = await page.evaluate(async (samples) => {
+      const { AdaptiveStroke } = await import('./smart-stroke.js');
+      const { organicCurve, recognize, paintShape } = await import('./geometry.js');
+      const { Trail } = await import('./engine.js');
+      const levels = [0, 25, 50, 75, 100];
+      const style = { stroke: '#8d267a', fill: null, width: 3.5 };
+      const round = { tip: 'solid', spacing: 12, flow: 100, hardness: 100, aspect: 1 };
+      const canvas = document.createElement('canvas');
+      canvas.width = 1320;
+      canvas.height = 1677;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff9ef';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#241521';
+      ctx.font = 'bold 25px Georgia';
+      ctx.fillText('Lustero Smart Stroke', 24, 36);
+      ctx.font = '14px system-ui';
+      ctx.fillText('Mesmos gestos em cinco intensidades e prévia vetorial', 24, 60);
+      ctx.font = '600 15px system-ui';
+      ['Original · 0%', 'Leve · 25%', 'Moderado · 50%', 'Forte · 75%', '100%', 'Smart Shape / Curve'].forEach((label, column) =>
+        ctx.fillText(label, 178 + column * 186, 87));
+      samples.forEach(([label, points, kind], row) => {
+        const y = 98 + row * 104;
+        ctx.fillStyle = row % 2 ? '#f4e7dd' : '#fbf1e8';
+        ctx.fillRect(20, y, 1280, 101);
+        ctx.fillStyle = '#312332';
+        ctx.fillText(label, 30, y + 55);
+        const tile = document.createElement('canvas');
+        tile.width = 280;
+        tile.height = 200;
+        const surface = tile.getContext('2d');
+        for (const [column, level] of levels.entries()) {
+          surface.clearRect(0, 0, tile.width, tile.height);
+          const trail = new Trail(surface, points[0], { size: 4, smoothing: level, adaptive: true,
+            scale: 1, color: '#241521' }, round);
+          for (const point of points.slice(1, -1)) trail.move(point);
+          trail.move(points.at(-1), true);
+          ctx.drawImage(tile, 183 + column * 186, y, 140, 100);
+        }
+        surface.clearRect(0, 0, tile.width, tile.height);
+        const edited = label === 'Traço expressivo' ? null : (kind ? recognize(points, style) : organicCurve(points, style, 50));
+        if (edited) paintShape(surface, edited);
+        else {
+          surface.beginPath();
+          for (const point of points) surface.lineTo(point.x, point.y);
+          surface.lineWidth = 3.5;
+          surface.strokeStyle = '#241521';
+          surface.stroke();
+        }
+        ctx.drawImage(tile, 183 + levels.length * 186, y, 140, 100);
+      });
+
+      function measure(task, times) {
+        const timings = [];
+        for (let run = 0; run < 7; run++) {
+          const start = performance.now();
+          for (let i = 0; i < times; i++) task();
+          if (run) timings.push((performance.now() - start) / times);
+        }
+        return timings.sort((a, b) => a - b);
+      }
+      const sampleCount = samples.reduce((total, [, points]) => total + points.length, 0);
+      const timings = levels.map(level => [level, measure(() => {
+        for (const [, points] of samples) {
+          const assist = new AdaptiveStroke(points[0], level);
+          for (const point of points.slice(1)) assist.move(point);
+        }
+      }, 200)]);
+      const geometry = measure(() => {
+        for (const [, points] of samples) { recognize(points, style); organicCurve(points, style, 50); }
+      }, 40);
+      return { pixels: canvas.toDataURL().split(',')[1], sampleCount, timings, geometry };
+    }, samples);
+    assert.equal(output.timings.length, 5);
+    assert.equal(output.geometry.length, 6);
+    const png = Buffer.from(output.pixels, 'base64');
+    assert.equal(png.readUInt32BE(16), 1320);
+    assert.equal(png.readUInt32BE(20), 1677);
+    if (process.env.STUDIO_ORDER49_CAPTURES) {
+      const { writeFile } = await import('node:fs/promises');
+      const { pixels, ...measurements } = output;
+      await writeFile(join(process.env.STUDIO_ORDER49_CAPTURES, 'comparacao-smart-stroke.png'), png);
+      await writeFile(join(process.env.STUDIO_ORDER49_CAPTURES, 'medicoes.json'), JSON.stringify(measurements, null, 2));
+    }
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('expansão, contração e interseção alteram a área real da seleção', async () => {
+  const { context, page, errors } = await open();
+  try {
+    const metrics = await page.evaluate(async () => {
+      const { adjustSelection, combineSelection } = await import('./raster.js');
+      const rect = 'M10 10H20V20H10Z';
+      const ctx = document.createElement('canvas').getContext('2d');
+      const selected = (path, x, y) => ctx.isPointInPath(new Path2D(path), x, y, 'evenodd');
+      const expanded = adjustSelection(40, 40, rect, 3, 'expand');
+      const contracted = adjustSelection(40, 40, rect, 3, 'contract');
+      const smooth = adjustSelection(40, 40, rect, 1, 'smooth');
+      const intersection = combineSelection(40, 40, rect, 'M16 16H30V30H16Z', 'intersect');
+      return [
+        selected(expanded, 7.5, 14.5), selected(expanded, 6.5, 14.5),
+        selected(contracted, 14.5, 14.5), selected(contracted, 11.5, 14.5),
+        selected(smooth, 10.5, 10.5), selected(smooth, 15.5, 15.5),
+        selected(intersection, 17.5, 17.5), selected(intersection, 14.5, 14.5), selected(intersection, 24.5, 24.5)
+      ];
+    });
+    assert.deepEqual(metrics, [true, false, true, false, false, true, true, false, false]);
+    await choose(page, 'Seleção');
+    await stroke(page, [.2, .2], [.45, .45]);
+    await choose(page, 'Editar seleção');
+    await choose(page, 'Ajustar bordas');
+    await page.getByLabel('Operação de borda').selectOption('contract');
+    await page.getByLabel('Distância (px)').fill('24');
+    await choose(page, 'Aplicar borda');
+    assert.ok(await page.locator('#overlay path.outline').count());
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('Pointer Events de caneta variam a largura quando autorizados pelo ajuste', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await choose(page, 'Ajustes rápidos do pincel');
+    await page.getByLabel('Espessura do pincel').fill('60');
+    await choose(page, 'Fechar');
+    await choose(page, 'Configurações');
+    await page.locator('summary').getByText('Pincéis', { exact: true }).click();
+    await page.getByRole('checkbox', { name: /Usar pressão e inclinação da caneta/ }).check();
+    await choose(page, 'Fechar');
+    const p = await page.locator('#paper').boundingBox();
+    const cdp = await context.newCDPSession(page);
+    const move = (type, offset, force) => cdp.send('Input.dispatchMouseEvent', {
+      type, x: p.x + p.width * offset, y: p.y + p.height * .54,
+      button: 'left', buttons: type === 'mouseReleased' ? 0 : 1,
+      pointerType: 'pen', force, tiltX: 28, tiltY: 16
+    });
+    await move('mousePressed', .2, .22);
+    for (let i = 1; i <= 20; i++) await move('mouseMoved', .2 + i * .028, i < 9 ? .22 : .90);
+    await move('mouseReleased', .76, 0);
+    const widths = await page.locator('#artwork').evaluate(canvas => [.29, .67].map(fraction => {
+      const alpha = canvas.getContext('2d').getImageData(Math.floor(fraction * canvas.width), 0, 1, canvas.height).data;
+      let count = 0;
+      for (let i = 3; i < alpha.length; i += 4) if (alpha[i] > 100) count++;
+      return count;
+    }));
+    assert.ok(widths[0] > 5 && widths[1] > widths[0] * 1.6, String(widths));
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

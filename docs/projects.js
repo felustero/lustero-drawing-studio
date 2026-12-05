@@ -2,6 +2,7 @@ import { refreshPattern, validPattern } from './patterns.js';
 import { refreshVector, validShape } from './geometry.js';
 import { MAX_LAYERS, MAX_SIDE, layerFor, makeCanvas } from './engine.js';
 import { imageRoles, minImageScale, maxImageScale, paintPlacedLayer } from './image-placement.js';
+import { maskPixelBudget, rasterLayer } from './layer-effects.js';
 
 const FORMAT = 'lustero-drawing-studio';
 const VERSION = 2;
@@ -44,7 +45,8 @@ export async function saveProject(db, record, previousUpdate) {
   // Some WebKit storage contexts reject Blob-backed records. Store the PNG bytes
   // in the object store while keeping the renderer's reusable Blob cache.
   const layers = await Promise.all(record.layers.map(async (layer) => ({
-    ...layer, png: await layer.png.arrayBuffer()
+    ...layer, png: await layer.png.arrayBuffer(),
+    ...(layer.mask ? { mask: { ...layer.mask, png: await layer.mask.png.arrayBuffer() } } : {})
   })));
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE, 'readwrite');
@@ -136,28 +138,38 @@ function validateImagePlacement(data) {
   return { source, role, x, y, scale, angle, flipX, flipY };
 }
 
-async function layerRecord(layer) {
+function bitmapFor(layer) {
   if (!layer.bitmap) {
     const pending = canvasBlob(layer.canvas);
     layer.bitmap = pending;
     pending.catch(() => { if (layer.bitmap === pending) layer.bitmap = null; });
   }
-  const { id, name, visible, locked, opacity, bitmap, blend, alphaLock, pattern, imagePlacement } = layer;
+  return layer.bitmap;
+}
+
+async function layerRecord(layer) {
+  const { id, name, visible, locked, opacity, blend, alphaLock, pattern, imagePlacement, clipped, mask, groupId } = layer;
   const objects = layer.objects;
-  return { id, name, visible, locked, opacity, png: await bitmap,
+  const maskEnabled = mask?.enabled;
+  const [png, maskPng] = await Promise.all([bitmapFor(layer), mask && bitmapFor(mask)]);
+  return { id, name, visible, locked, opacity, png,
     ...(objects ? { objects } : {}), ...(pattern ? { pattern } : {}),
+    ...(clipped ? { clipped: true } : {}), ...(maskPng ? { mask: { enabled: maskEnabled, png: maskPng } } : {}), ...(groupId ? { groupId } : {}),
     ...(imagePlacement ? { imagePlacement } : {}), blend: blend ?? 'source-over', alphaLock: Boolean(alphaLock) };
 }
 
 export async function projectRecord(project) {
-  const { id, name, width, height, activeId, guide } = project;
+  const { id, name, width, height, activeId, guide, fillLayerId, groups } = project;
   const updated = Date.now();
-  return { id, name, width, height, activeId, updated, guide, format: FORMAT, version: VERSION, layers: await Promise.all(project.layers.map(layerRecord)) };
+  return { id, name, width, height, activeId, updated, guide, fillLayerId, groups, format: FORMAT, version: VERSION, layers: await Promise.all(project.layers.map(layerRecord)) };
 }
 
 export async function exportBackup(project) {
   const record = await projectRecord(project);
-  for (const layer of record.layers) layer.png = await fileData(layer.png);
+  for (const layer of record.layers) {
+    layer.png = await fileData(layer.png);
+    if (layer.mask) layer.mask.png = await fileData(layer.mask.png);
+  }
   return new Blob([JSON.stringify(record)], { type: 'application/json' });
 }
 
@@ -171,11 +183,26 @@ export async function restoreProject(record, asCopy = false) {
   }
   const id = asCopy ? crypto.randomUUID() : record.id;
   const project = { id, name, width, height, updated: asCopy ? 0 : record.updated, layers: [] };
+  if (version === 2 && record.groups !== undefined) {
+    if (!Array.isArray(record.groups) || record.groups.length > MAX_LAYERS) throw new Error('Grupos inválidos no projeto.');
+    const ids = new Set();
+    project.groups = record.groups.map((group) => {
+      if (!group || typeof group.id !== 'string' || ids.has(group.id) || !validName(group.name) ||
+        !Number.isFinite(group.opacity) || group.opacity < 0 || group.opacity > 1 ||
+        ['visible', 'locked', 'collapsed'].some((key) => typeof group[key] !== 'boolean')) throw new Error('Grupo inválido no projeto.');
+      ids.add(group.id);
+      const { id, name, opacity, visible, locked, collapsed } = group;
+      return { id, name, opacity, visible, locked, collapsed };
+    });
+  }
   const guide = record.guide;
   const guideKinds = ['ellipse', 'circle', 'line', 'curve', 'french', 'radial', 'symmetry', 'grid', 'perspective', 'perspective2', 'perspective3', 'lab'];
   if (guide && guideKinds.includes(guide.kind) && ['x', 'y', 'rx', 'ry', 'angle'].every((key) =>
     Number.isFinite(guide[key]) && Math.abs(guide[key]) < 9600) && guide.rx >= 8 && guide.ry >= 8) {
     project.guide = { ...guide, opacity: Number.isFinite(guide.opacity) ? Math.max(10, Math.min(100, guide.opacity)) : 70, visible: guide.visible === true, snap: guide.snap === true };
+  }
+  if (version === 2 && layers.filter((item) => item?.mask !== undefined).length * width * height > maskPixelBudget) {
+    throw new Error('As máscaras excedem o orçamento de memória do projeto.');
   }
   const ids = new Set();
   for (const item of layers) {
@@ -212,9 +239,36 @@ export async function restoreProject(record, asCopy = false) {
       if (pattern.type === 'custom') layer.patternImage = await loadImage(pattern.asset, (image) => image);
       refreshPattern(layer);
     } else if (!imagePlacement && source instanceof Blob) layer.bitmap = Promise.resolve(source);
+    if (version === 2 && rasterLayer(layer)) {
+      if (item.clipped === true) layer.clipped = true;
+      if (item.mask !== undefined) {
+        const { enabled, png } = item.mask ?? {};
+        if (typeof enabled !== 'boolean' || (!(png instanceof Blob) && !(png instanceof ArrayBuffer) &&
+          (typeof png !== 'string' || !/^data:image\/png;base64,iVBORw0KGgo/.test(png)))) {
+          throw new Error('O projeto contém uma máscara inválida.');
+        }
+        const canvas = makeCanvas(width, height);
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const source = png instanceof ArrayBuffer ? new Blob([png], { type: 'image/png' }) : png;
+        await loadImage(source, (image) => {
+          if (image.width !== width || image.height !== height) throw new Error('Dimensões da máscara inválidas.');
+          ctx.drawImage(image, 0, 0);
+        });
+        layer.mask = { canvas, ctx, enabled, bitmap: source instanceof Blob ? Promise.resolve(source) : null };
+      }
+    }
+    if (version === 2 && item.groupId !== undefined) {
+      if (!project.groups?.some((group) => group.id === item.groupId)) throw new Error('A camada pertence a um grupo inválido.');
+      layer.groupId = item.groupId;
+    }
     project.layers.push(layer);
   }
+  for (const group of project.groups ?? []) {
+    const positions = project.layers.flatMap((layer, index) => layer.groupId === group.id ? [index] : []);
+    if (positions.length && positions.at(-1) - positions[0] + 1 !== positions.length) throw new Error('O grupo está fragmentado.');
+  }
   project.activeId = ids.has(record.activeId) ? record.activeId : layers.at(-1).id;
+  if (ids.has(record.fillLayerId)) project.fillLayerId = record.fillLayerId;
   return project;
 }
 
