@@ -38,3 +38,7 @@ Uma ponta PNG é reduzida a uma máscara 64 × 64. Os 4.096 bytes de intensidade
 - Projetos, imagens originais e configurações da câmera ficam no dispositivo. A autorização da câmera é solicitada pelo navegador ao tocar **Ler com a câmera** e a transmissão é encerrada ao fechar ou concluir a leitura.
 
 `renderVersion` é um campo opcional da configuração de um material. O valor `2` seleciona a implementação da revisão 0.4.0, quando disponível para o material. Ausência ou `1` mantém o comportamento anterior. O campo viaja no mesmo JSON em arquivos, pacotes e QR nativo. Presets pessoais legados continuam importáveis.
+
+## Pressão e espessura do Dynamic Ink
+
+O objeto `brush.dynamicInk` é opcional. `mode` é `virtual`, `pen` ou `mix`. `cap` é `round` ou `point`. `min` e `max` vão de 2 a 200% do tamanho nominal e `min` não pode ultrapassar `max`. `slow`, `medium` e `fast` definem a curva de pressão virtual em três velocidades. `sensitivity`, `smoothing`, `start`, `end` e `mix` controlam sensibilidade, amortecimento de espessura, afinamento e peso da pressão física, respectivamente. Esses oito campos usam 0 a 100%. Os pincéis raster compatíveis mantêm a configuração ao exportar ou importar, enquanto os formatos anteriores continuam válidos.

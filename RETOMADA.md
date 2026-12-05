@@ -2,6 +2,10 @@
 
 A revisão 0.4.0 partiu de `fd4222abd5ca5d97051f2dabdfe316c354321a56`, a versão 0.3.0 em `main:/docs`. O trabalho funcional foi desenvolvido na branch `release/materials-interface`. O catálogo dos quatro temas, os arquivos oficiais e o pacote de integração ficam no Google Drive, na pasta LUSTERO DRAWING STUDIO — DESIGN SYSTEM.
 
+## Ordem 50 · Dynamic Ink
+
+A alpha.7 estende a arte-final com perfis de pressão e espessura, afilamento, curvas Bézier com largura variável, guias adicionais e oito paletas. [Relatório e homologação](ORDEM-50.md)
+
 ## Ordem 49 · Arte-final
 
 A candidata 0.5.0-alpha.6 entrega Smart Stroke, Smart Shape, Smart Curve, recortes, máscaras de camada, grupos e seleção múltipla. Inclui balde por referência, transformação por alças e borracha da ponta ativa. A branch `development/arte-final-49` foi publicada no endereço experimental após 42 testes. [Relatório e roteiro no iPhone](ORDEM-49.md)
