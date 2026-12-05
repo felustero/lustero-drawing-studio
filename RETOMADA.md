@@ -2,7 +2,11 @@
 
 A revisão 0.4.0 partiu de `fd4222abd5ca5d97051f2dabdfe316c354321a56`, a versão 0.3.0 em `main:/docs`. O trabalho funcional foi desenvolvido na branch `release/materials-interface`. O catálogo dos quatro temas, os arquivos oficiais e o pacote de integração ficam no Google Drive, na pasta LUSTERO DRAWING STUDIO — DESIGN SYSTEM.
 
-## Ponto atual de retomada · Ordem 48
+## Ordem 49 · Arte-final
+
+A candidata 0.5.0-alpha.6 entrega Smart Stroke, Smart Shape, Smart Curve, recortes, máscaras de camada, grupos e seleção múltipla. Inclui balde por referência, transformação por alças e borracha da ponta ativa. A branch `development/arte-final-49` foi publicada no endereço experimental após 42 testes. [Relatório e roteiro no iPhone](ORDEM-49.md)
+
+## Ordem 48
 
 `development/editor-profissional-48` parte de `a83fee38`, a alpha.4 com os PNGs oficiais do Icon System 2.0. A alpha.5 evolui o fluxo essencial de desenho com importação, posicionamento, recuperação de imagens e criação de documentos a partir de arquivo. O registro da etapa, a matriz das 26 seções e o roteiro físico estão no [relatório da Ordem 48](ORDEM-48.md).
 
