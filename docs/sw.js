@@ -2,7 +2,8 @@
 const VERSION = '0.5.0-alpha.8';
 importScripts('./art-release.js', './art-expansion-51.js');
 const PREFIX = 'lustero-studio-';
-const CACHE = PREFIX + VERSION + '-root';
+const CACHE = PREFIX + VERSION + '-root-1';
+const REVIEW = new URL('./review', self.registration.scope).pathname;
 const SHELL = [
   './', './studio.css', './design-system.css', './design-catalog.js', './design-system.js', './review.html', './review.js', './review.css', './interface-layout.css', './interface-tools.js', './studio.js', './engine.js', './projects.js', './image-placement.js',
   './materials.js', './material-revision.js', './brush-collection.js', './brush-exchange.js', './masks.js', './patterns.js', './pattern-panel.js',
@@ -77,6 +78,14 @@ self.addEventListener('fetch', (event) => {
       url.pathname === new URL('./index.html', self.location).pathname)) {
       // Static hosts can redirect index.html to the directory URL.
       return (await cache.match('./')) ?? fetch(request);
+    }
+    if (request.mode === 'navigate' && [REVIEW, REVIEW + '.html', REVIEW + '/'].includes(url.pathname)) {
+      const review = await cache.match('./review.html');
+      if (review?.redirected) {
+        // Safari rejects cached navigation responses marked as redirected.
+        return new Response(review.body, { headers: review.headers, status: review.status });
+      }
+      return review ?? fetch(request);
     }
     const cached = await cache.match(request, { ignoreSearch: true });
     // Safari often asks for byte ranges to start an MP4.

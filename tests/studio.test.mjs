@@ -21,10 +21,14 @@ let disconnectServer = false;
 before(async () => {
   server = createServer(async (request, response) => {
     if (disconnectServer) { response.destroy(); return; }
-    const path = new URL(request.url, 'http://localhost').pathname;
+    const { pathname: path, search } = new URL(request.url, 'http://localhost');
     if (!path.startsWith(prefix)) { response.writeHead(404).end(); return; }
     if (path === prefix + 'index.html') { response.writeHead(307, { Location: prefix }).end(); return; }
-    const file = path.slice(prefix.length) || 'index.html';
+    if (path === prefix + 'review.html') {
+      response.writeHead(307, { Location: prefix + 'review' + search }).end();
+      return;
+    }
+    const file = path === prefix + 'review' ? 'review.html' : path.slice(prefix.length) || 'index.html';
     try {
       let body = await readFile(new URL('../docs/' + file, import.meta.url));
       if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.8'", `VERSION = '${workerVersion}'`);
@@ -438,7 +442,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     await ready(next);
     await next.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.includes('lustero-studio-0.4.1-test-root') && !keys.includes('lustero-studio-0.5.0-alpha.8-root');
+      return keys.includes('lustero-studio-0.4.1-test-root-1') && !keys.includes('lustero-studio-0.5.0-alpha.8-root-1');
     });
     assert.equal(await opaquePixels(next), connectedArt);
     assert.deepEqual(errors, []);
@@ -1268,6 +1272,9 @@ test('cache de tema completo, variante de 256 px offline e prévia navegável', 
     }
     await page.goto(url + 'review.html?tema=Classic');
     assert.equal(await page.locator('#review-list li').count(), 213);
+    await page.goto(url + 'review?tema=Classic&colecao=expansao&tamanho=48');
+    assert.equal(await page.getByLabel('Tamanho', { exact: true }).inputValue(), '48');
+    assert.equal(await page.locator('#review-list li').count(), 12);
     const expansionItems = await page.evaluate(async () => {
       const cache = await caches.open('lustero-art-work-2-expansion-51-Classic');
       return (await cache.keys()).filter((request) => request.url.endsWith('.png')).length;
