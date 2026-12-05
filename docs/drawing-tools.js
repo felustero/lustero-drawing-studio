@@ -145,6 +145,7 @@ export function connectDrawingTools(host) {
       const note = document.createElement('span');
       note.className = 'mode-note';
       note.textContent = smartOriginal && draft.kind === 'bezier' ? 'Curva orgânica' : shapeNames[draft.kind];
+      if (smartOriginal) note.prepend(host.icon(draft.kind === 'bezier' ? 'smart-curve' : 'smart-shape'));
       controls.push(note);
       if (interpretations.length > 1) {
         controls.push(picker('Interpretação do traço', Object.fromEntries(interpretations.map((item) =>
@@ -178,7 +179,7 @@ export function connectDrawingTools(host) {
         preferences.smart = !preferences.smart;
         save();
         mode();
-      }));
+      }, '', 'smart-shape'));
     } else if (tool === 'objetos') {
       const note = document.createElement('span');
       note.className = 'mode-note';
@@ -920,7 +921,7 @@ export function connectDrawingTools(host) {
     if (selection) {
       controls.push(button('Adicionar à seleção', () => selectOperation('add'), 'outlined', 'select-add'),
         button('Subtrair da seleção', () => selectOperation('subtract'), 'outlined', 'select-remove'),
-        button('Intersectar seleção', () => selectOperation('intersect'), 'outlined', 'selection'));
+        button('Intersectar seleção', () => selectOperation('intersect'), 'outlined', 'select-intersect'));
       controls.push(button('Copiar', () => { copy(); selectionDialog(); }, 'outlined', 'copy'),
         button('Recortar', () => {
           if (host.layer().alphaLock) { announce('Desbloqueie a transparência para recortar.'); return; }

@@ -1,0 +1,14 @@
+{
+  "layer-group": "e66ec6ff09c2c5f4ec7b21dd973f21e3c2bf2d62158f9e48bc0c8066428a0c07",
+  "layer-select-multiple": "0093ea59b94aec7c9a1c36b9a6d4a1c7625dd475ec72925b32de88ff224f687a",
+  "select-intersect": "92d480a7705ec2d1bf6f4e89c76957b669f939aa3037c4ef8974bf8cfa97d2bc",
+  "mask-invert": "897ae326938135aff259ac77f69109cbc7ead684037d39264049009826340cbd",
+  "project-from-image": "b264f14a9e3b5465df8b26b5a357eac1bf38991f68ddf93246c59af39b5ca4eb",
+  "image-fit-canvas": "7144c19e2428ee64515481c35946b813d922b5b404ca1858453406fbf7cf3b00",
+  "image-replace": "58089e4903d41b5798b31bfc56e94e1be37a211e2a6ee9cbcdfe75b21b6e22aa",
+  "select-feather": "09f3994a69cec00495b7c7e56ce4e781fbebf59a495cbb70e5790753d309f5ac",
+  "smart-stroke": "9c7f899294dd74da3993cb34d2cc9b64de9c287d4a00ebeb27cfae484af79e81",
+  "smart-shape": "6d95b8ef7dabe114d492445beeb7b22e878dd46d89d28c270405b4762506441d",
+  "smart-curve": "a82a0394f8feb679fe2476741149abbd9a4f072e2f29c32bea12acc626a1875b",
+  "dynamic-ink": "856f3245774f89f01f7dcc3b039f0b10e9445cde7e7f41b829447fbde9d0e496"
+}

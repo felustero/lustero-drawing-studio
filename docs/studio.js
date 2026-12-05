@@ -13,6 +13,7 @@ import { fitImage, imageRoles, maxImageScale, minImageScale, paintPlacedLayer, p
 import { drawIcons } from './icons.js';
 import { clippingBase, layerGroup, layerLocked, layerVisible, maskPixelBudget, rasterLayer } from './layer-effects.js';
 import { connectLayerGroups } from './layer-groups.js';
+import { paperDefaults, paperTile, paperTileSize, paperTones } from './vintage-paper.js';
 import { assistLevels, holdLimits, strokeAssist } from './smart-stroke.js';
 import { catalog, downloadTheme, normalizeTheme, themeIsOffline } from './design-system.js';
 
@@ -69,6 +70,7 @@ let maskEditId = null;
 let maskPaint = 'hide';
 let brushEraser = false;
 let layerGroups;
+let finishPreview;
 let saveQueue = Promise.resolve(true);
 let revision = 0;
 let savedRevision = 0;
@@ -184,6 +186,7 @@ function useProject(target) {
   history = new History();
   writePreference('lastProject', project.id);
   renderer.setProject(project);
+  renderFinishPaper();
   $('#overlay').setAttribute('viewBox', `0 0 ${project.width} ${project.height}`);
   drawingTools.reset();
   $('#project-name').textContent = project.name;
@@ -272,7 +275,7 @@ function renderLayers() {
       const expand = square((group.collapsed ? 'Expandir ' : 'Recolher ') + group.name,
         group.collapsed ? 'chevron' : 'collapse', () => layerGroups.toggleCollapsed(group));
       expand.setAttribute('aria-expanded', String(!group.collapsed));
-      const menu = button(group.name, () => layerGroups.groupMenu(group), 'layer-select', 'group');
+      const menu = button(group.name, () => layerGroups.groupMenu(group), 'layer-select', 'layer-group');
       if (group.locked) menu.append(icon('lock'));
       if (!group.visible) menu.append(icon('hidden'));
       heading.append(menu, expand);
@@ -350,6 +353,7 @@ function edited() {
   const layer = activeLayer();
   if (maskEditId && (layer.id !== maskEditId || !layer.mask?.enabled || layerLocked(project, layer) || !layerVisible(project, layer))) maskEditId = null;
   renderer.render();
+  renderFinishPaper();
   renderLayers();
   drawingTools.mode();
   historyControls();
@@ -662,7 +666,7 @@ function quickBrushSettings() {
     dialog.close();
   }, 'outlined', 'eraser');
   openDialog('Ajustes rápidos', paragraph(brush.label), list, assistanceControls(brush),
-    button('Lustero Dynamic Ink', brushPanel.editInk, 'outlined', 'brush-edit'),
+    button('Lustero Dynamic Ink', brushPanel.editInk, 'outlined', 'dynamic-ink'),
     ...(!brush.erase && !brush.smudge ? [useBrushAsEraser] : []), button('Abrir painel de cor', () => {
     dialog.close();
     showPane('color', true);
@@ -717,6 +721,8 @@ function assistanceControls(brush) {
   advanced.append(summary, profile);
   const section = document.createElement('fieldset');
   const title = Object.assign(document.createElement('legend'), { textContent: 'Lustero Smart Stroke — Assistência de traço' });
+  title.className = 'themed-label';
+  title.prepend(icon('smart-stroke'));
   section.append(title, intensity, advanced);
   sync();
   return section;
@@ -774,10 +780,10 @@ function renameDialog(layer) {
   input.select();
 }
 
-let imageIntent = 'layer';
+let imageRequest = { intent: 'layer' };
 
-function openImageFile(intent) {
-  imageIntent = intent;
+function openImageFile(intent, layer) {
+  imageRequest = { intent, layer, project };
   $('#image-file').click();
 }
 
@@ -787,7 +793,7 @@ function newLayerMenu() {
     button('Importar imagem', () => openImageFile('layer'), 'outlined', 'image')));
 }
 
-function imageDialog({ name, image, source, intent, layer }) {
+function imageDialog({ name, image, source, intent, layer, previousSize }) {
   const previous = layer?.imagePlacement;
   const role = document.createElement('select');
   if (intent === 'project') role.add(new Option('Novo projeto', 'project'));
@@ -808,6 +814,10 @@ function imageDialog({ name, image, source, intent, layer }) {
     ...fitImage(image, width, height), angle: 0, flipX: false, flipY: false
   };
   if (!previous) placement.scale = Math.min(1, placement.scale);
+  if (previousSize) {
+    placement.scale = clamp(placement.scale * Math.min(previousSize.width / image.width,
+      previousSize.height / image.height), minImageScale, maxImageScale);
+  }
   const preview = makeCanvas(1, 1);
   preview.className = 'placement-preview';
   preview.setAttribute('role', 'img');
@@ -858,7 +868,7 @@ function imageDialog({ name, image, source, intent, layer }) {
   const fit = button('Ajustar', () => {
     Object.assign(placement, fitImage(image, width, height, placement.angle));
     syncFields();
-  }, 'outlined', 'center');
+  }, 'outlined', 'image-fit-canvas');
   fit.setAttribute('aria-label', 'Ajustar ao Canvas');
   fit.title = 'Ajustar ao Canvas';
   const hint = paragraph('');
@@ -881,7 +891,12 @@ function imageDialog({ name, image, source, intent, layer }) {
   const tools = actions(fit, flip('flipX', 'Espelhar H', 'Espelhar horizontal', 'flip-h'),
     flip('flipY', 'Espelhar V', 'Espelhar vertical', 'flip-v'));
   tools.classList.add('placement-tools');
-  const form = formWith(intent === 'project' ? 'Criar projeto' : 'Confirmar imagem', () => {
+  const form = formWith(intent === 'project' ? 'Criar projeto' : previousSize ? 'Confirmar substituição' : 'Confirmar imagem', () => {
+    if (layer && (project.layers[index] !== layer || layerLocked(project, layer))) {
+      announce('A camada original mudou. Abra o posicionamento novamente.');
+      dialog.close();
+      return;
+    }
     const config = {
       source, x: placement.x, y: placement.y, scale: placement.scale, angle: placement.angle,
       flipX: placement.flipX, flipY: placement.flipY, role: intent === 'project' ? 'layer' : role.value
@@ -907,13 +922,13 @@ function imageDialog({ name, image, source, intent, layer }) {
       changeLayerList(list, project.activeId, 1);
     } else insertLayer(placed, insertionIndex(), null);
     dialog.close();
-    announce(layer ? 'Posicionamento atualizado.' : 'Imagem adicionada ao desenho.');
+    announce(previousSize ? 'Imagem substituída.' : layer ? 'Posicionamento atualizado.' : 'Imagem adicionada ao desenho.');
   }, ...(intent === 'project' ? [] : [roleField]), preview, fields, tools, hint);
   form.className = 'placement-form';
   form.lastElementChild.append(button('Cancelar', () => dialog.close(), 'outlined', 'cancel'));
   syncFields();
   updateRole();
-  openDialog('Posicionar imagem', form);
+  openDialog(previousSize ? 'Substituir imagem' : 'Posicionar imagem', form);
   dialog.addEventListener('close', () => {
     if (!dialog.open && form.parentNode === content) form.remove();
   }, { once: true });
@@ -984,7 +999,7 @@ function maskMenu(layer) {
   const invert = button('Inverter máscara', () => {
     editLayer(layer, 'mask', maskCanvas(layer, true), layer.mask, bytes);
     maskMenu(layer);
-  }, 'outlined', 'invert-select');
+  }, 'outlined', 'mask-invert');
   invert.disabled = !canEdit;
   const remove = button('Excluir máscara', () => {
     editLayer(layer, 'mask', undefined, layer.mask, bytes);
@@ -1086,6 +1101,7 @@ function layerMenu() {
       const image = await loadImage(source, (image) => image);
       imageDialog({ name: layer.name, image, source, intent, layer });
     }), 'outlined', 'transform'));
+    extra.push(button('Substituir imagem', () => openImageFile(layer.imagePlacement.role, layer), 'outlined', 'image-replace'));
     if (layer.imagePlacement.role === 'layer') extra.push(button('Rasterizar imagem', () => {
       editLayer(layer, 'imagePlacement', undefined);
       dialog.close();
@@ -1170,7 +1186,7 @@ function openGallery() {
   return work(async () => {
     if (database) await flush();
     const toolbar = actions(button('Novo desenho', newProjectDialog, 'primary', 'project-new'),
-      button('Novo a partir de imagem', () => openImageFile('project'), 'outlined', 'image'),
+      button('Novo a partir de imagem', () => openImageFile('project'), 'outlined', 'project-from-image'),
       button('Restaurar backup', () => $('#backup-file').click(), 'outlined', 'backup-restore'));
     const rows = document.createElement('div');
     rows.className = 'gallery-list';
@@ -1218,12 +1234,66 @@ function openGallery() {
   });
 }
 
+function renderFinishPaper() {
+  const finish = project.paperFinish;
+  if (finishPreview?.project === project && finishPreview.finish === finish) return;
+  const paper = $('#paper');
+  const tile = finish?.enabled ? paperTile(finish) : null;
+  if (finishPreview?.tile) finishPreview.tile.width = finishPreview.tile.height = 1;
+  finishPreview = { project, finish, tile };
+  paper.style.backgroundImage = tile ? `url(${tile.toDataURL()})` : '';
+  paper.style.backgroundSize = tile ? `${100 * paperTileSize / project.width}% ${100 * paperTileSize / project.height}%` : '';
+}
+
+function vintagePaperDialog() {
+  if (!project) return;
+  const previous = project.paperFinish;
+  const values = previous ?? paperDefaults;
+  const enabled = field('checkbox', { checked: values.enabled });
+  const tone = document.createElement('select');
+  tone.setAttribute('aria-label', 'Tipo de papel');
+  for (const [key, entry] of Object.entries(paperTones)) tone.append(new Option(entry.label, key));
+  tone.value = values.tone;
+  const grain = field('range', { min: 0, max: 100, value: values.grain });
+  const grainLabel = labelWith('Intensidade do grão', grain);
+  grainLabel.className = 'range';
+  const meter = Object.assign(document.createElement('output'), { value: grain.value + '%' });
+  grainLabel.append(meter);
+  const inExport = field('checkbox', { checked: values.inExport });
+  const swatch = makeCanvas(240, 44);
+  swatch.className = 'paper-sample';
+  swatch.setAttribute('aria-label', 'Amostra de papel');
+  swatch.setAttribute('role', 'img');
+  const snapshot = () => ({ enabled: enabled.checked, tone: tone.value, grain: grain.valueAsNumber, inExport: inExport.checked });
+  const preview = () => {
+    const ctx = swatch.getContext('2d');
+    const tile = paperTile(snapshot());
+    meter.value = grain.value + '%';
+    ctx.fillStyle = ctx.createPattern(tile, 'repeat');
+    ctx.fillRect(0, 0, swatch.width, swatch.height);
+    tile.width = tile.height = 1;
+  };
+  tone.onchange = grain.oninput = preview;
+  preview();
+  openDialog('Lustero Vintage Finish', paragraph('O papel aparece atrás da arte. A exportação transparente preserva o canal alfa.'), swatch,
+    formWith('Aplicar acabamento', () => {
+      const next = snapshot();
+      const set = (value) => { project.paperFinish = value; };
+      set(next);
+      history.push({ label: 'Papel vintage', bytes: 0, undo: () => set(previous), redo: () => set(next) });
+      edited();
+      dialog.close();
+    }, labelWith('Exibir acabamento de papel', enabled, true), labelWith('Tipo de papel', tone), grainLabel,
+    labelWith('Incluir em PNG com papel e JPEG', inExport, true)));
+}
+
 function exportDialog() {
   const exportImage = (type, extension, opaque, quality) => work(async () => {
     const canvas = makeCanvas(project.width, project.height);
     const context = canvas.getContext('2d');
     try {
-      renderer.artwork(context, opaque);
+      const tile = opaque && project.paperFinish?.inExport ? finishPreview?.tile : null;
+      renderer.artwork(context, opaque, tile ? context.createPattern(tile, 'repeat') : PAPER);
       download(await canvasBlob(canvas, type, quality), filename(extension));
       dialog.close();
     } finally { canvas.width = canvas.height = 1; }
@@ -1349,10 +1419,12 @@ function themeSettings() {
 }
 
 function settingsDialog() {
-  function setting(key, label, update = () => {}) {
+  function setting(key, label, update = () => {}, symbol) {
     const checkbox = field('checkbox', { checked: preferences[key] });
     checkbox.onchange = () => { preferences[key] = checkbox.checked; savePreferences(); update(); };
-    return labelWith(label, checkbox, true);
+    const row = labelWith(label, checkbox, true);
+    if (symbol) checkbox.after(icon(symbol));
+    return row;
   }
   function category(name, ...items) {
     const section = document.createElement('details');
@@ -1384,11 +1456,12 @@ function settingsDialog() {
   };
   openDialog('Configurações',
     category('Temas', themeSettings()),
-    category('Aparência', setting('deskGrid', 'Mostrar pontos ao redor do papel', setTheme), setting('intro', 'Mostrar marca na abertura')),
+    category('Aparência', setting('deskGrid', 'Mostrar pontos ao redor do papel', setTheme), setting('intro', 'Mostrar marca na abertura'),
+      button('Lustero Vintage Finish', vintagePaperDialog, 'outlined', 'png-paper')),
     category('Espaço de trabalho', labelWith('Modo de trabalho', profile), labelWith('Posição das ferramentas', hand)),
     category('Desenho', assistanceControls(brushPanel.brush()),
-      setting('smart', 'Corrigir forma ao manter o dedo pressionado', drawingTools.mode),
-      setting('smartCurve', 'Suavizar curvas orgânicas ao manter o dedo pressionado'),
+      setting('smart', 'Corrigir forma ao manter o dedo pressionado', drawingTools.mode, 'smart-shape'),
+      setting('smartCurve', 'Suavizar curvas orgânicas ao manter o dedo pressionado', undefined, 'smart-curve'),
       labelWith('Retenção para Smart Shape e Smart Curve (ms)', Object.assign(field('number', {
         value: preferences.smartHold, min: holdLimits.min, max: holdLimits.max, step: 1
       }), { onchange: (event) => {
@@ -1419,7 +1492,7 @@ function aboutDialog() {
   for (const [file, alt] of [['logo-ds-192.png', 'Lustero Drawing Studio'], ['logo-oficial.webp', 'Marca institucional da Lustero Company']]) {
     marks.append(Object.assign(document.createElement('img'), { src: './assets/' + file, alt, width: 88, height: 88 }));
   }
-  openDialog('Sobre o estúdio', marks, paragraph('Lustero Drawing Studio · 0.5.0-alpha.7'),
+  openDialog('Sobre o estúdio', marks, paragraph('Lustero Drawing Studio · 0.5.0-alpha.8'),
     paragraph('Desenvolvido pela Lustero Company. Seus projetos ficam neste dispositivo.'));
 }
 
@@ -1602,13 +1675,18 @@ function connect() {
   $('#image-file').onchange = (event) => {
     const [file] = event.target.files;
     event.target.value = '';
-    const intent = imageIntent;
-    imageIntent = 'layer';
-    if (!file || (intent !== 'project' && project.layers.length >= MAX_LAYERS)) return;
+    const { intent, layer, project: owner } = imageRequest;
+    imageRequest = { intent: 'layer' };
+    if (!file || (owner && owner !== project) ||
+      (!layer && intent !== 'project' && project.layers.length >= MAX_LAYERS)) return;
     work(async () => {
+      if (layer && (!project.layers.includes(layer) || layerLocked(project, layer))) return;
       const name = file.name.replace(/\.[^.]+$/, '').trim().slice(0, 80) || 'Imagem';
       const asset = await prepareImage(file);
-      imageDialog({ name, ...asset, intent });
+      const previousSize = layer && await loadImage(layer.imagePlacement.source, (image) => ({
+        width: image.naturalWidth, height: image.naturalHeight
+      }));
+      imageDialog({ name: layer?.name ?? name, ...asset, intent, layer, previousSize });
     });
   };
   $('#backup-file').onchange = (event) => {

@@ -367,13 +367,13 @@ export class Renderer {
     ctx.drawImage(source, ...area, ...area);
   }
 
-  artwork(ctx, opaque) {
+  artwork(ctx, opaque, paper = PAPER) {
     const hasGuide = this.project.layers.some((layer) => layer.visible && layer.opacity && layer.imagePlacement?.role === 'guide');
     if (hasGuide) this.composite(ctx, { includeGuides: false });
     if (opaque) {
       ctx.save();
       if (hasGuide) ctx.globalCompositeOperation = 'destination-over';
-      ctx.fillStyle = PAPER;
+      ctx.fillStyle = paper;
       ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       ctx.restore();
     }

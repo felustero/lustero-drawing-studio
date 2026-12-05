@@ -189,7 +189,7 @@ function stampPad(options, color, secondary) {
   return { canvas, clean };
 }
 
-export function connectBrushes({ $, preferences, save, button, labelWith, formWith, field, open, close, notify, changedTool, actions }) {
+export function connectBrushes({ $, preferences, save, button, icon, labelWith, formWith, field, open, close, notify, changedTool, actions }) {
   const catalog = () => ({ ...presets, ...preferences.customBrushes });
   const list = $('#brush-list');
   const category = $('#brush-category');
@@ -389,7 +389,9 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
     const inkGroup = document.createElement('details');
     inkGroup.className = 'settings-category ink-editor';
     inkGroup.open = showInk;
-    inkGroup.append(Object.assign(document.createElement('summary'), { textContent: 'Lustero Dynamic Ink' }));
+    const inkTitle = Object.assign(document.createElement('summary'), { textContent: 'Lustero Dynamic Ink' });
+    inkTitle.prepend(icon('dynamic-ink'));
+    inkGroup.append(inkTitle);
     const inkControls = document.createElement('div');
     inkControls.append(labelWith('Ativar Dynamic Ink', inkEnabled, true), labelWith('Perfil inicial', startingProfile),
       labelWith('Origem da pressão', inkMode), labelWith('Extremidades', inkCap),

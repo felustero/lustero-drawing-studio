@@ -1,0 +1,698 @@
+[
+  {
+    "id": "layer-group",
+    "pt": "Grupo de camadas",
+    "en": "Layer group",
+    "description": "Pasta com duas folhas empilhadas.",
+    "category": "camadas",
+    "order": "48–49",
+    "status": "exportado_homologacao_pendente",
+    "implementation": "a confirmar no aplicativo",
+    "previous_id": null,
+    "kind": "novo",
+    "size": "256x256",
+    "variants": {
+      "Classic": {
+        "path": "Classic/png/256/layer-group.png",
+        "master": "Classic/masters/layer-group.png",
+        "sha256": "584effc7c38e6909b16ecc83faab6a844ec3d4fdf3de6644d07d388e5536d845",
+        "master_size": [
+          307,
+          307
+        ],
+        "master_sha256": "4ba0c4152e452c29579ff3ea6555e25b24fe86958b59866a1535918407b09afd"
+      },
+      "Glass": {
+        "path": "Glass/png/256/layer-group.png",
+        "master": "Glass/masters/layer-group.png",
+        "sha256": "e66ec6ff09c2c5f4ec7b21dd973f21e3c2bf2d62158f9e48bc0c8066428a0c07",
+        "master_size": [
+          305,
+          305
+        ],
+        "master_sha256": "3d575ca18a00ebc1c6eab3cb7515ab47aed91531571508df19a1fb5e0d0c64c8"
+      },
+      "Dark": {
+        "path": "Dark/png/256/layer-group.png",
+        "master": "Dark/masters/layer-group.png",
+        "sha256": "8c8080557df57bd08bfb5432257c8d0d39e69c4ea6bc4e043d2abff4372430ea",
+        "master_size": [
+          304,
+          304
+        ],
+        "master_sha256": "ba653b812f9c9b13e96f45f618c1b97356f453103feeddb3e2694da59b900eef"
+      },
+      "Light": {
+        "path": "Light/png/256/layer-group.png",
+        "master": "Light/masters/layer-group.png",
+        "sha256": "fa343e8c13924ad5535c969375352c215f6ebe130625088b76e6454afb5624ec",
+        "master_size": [
+          308,
+          308
+        ],
+        "master_sha256": "55f035fe49d2734b0001468be99676bb5c5a550463418d63db2ca7a1206ef340"
+      }
+    },
+    "source_sheet": "Prancha_01_Camadas_Mascaras.png",
+    "source_row": 1,
+    "category_type": "subferramenta ou ação contextual"
+  },
+  {
+    "id": "layer-select-multiple",
+    "pt": "Seleção múltipla de camadas",
+    "en": "Select multiple layers",
+    "description": "Duas camadas marcadas entre três.",
+    "category": "camadas",
+    "order": "48–49",
+    "status": "exportado_homologacao_pendente",
+    "implementation": "a confirmar no aplicativo",
+    "previous_id": null,
+    "kind": "novo",
+    "size": "256x256",
+    "variants": {
+      "Classic": {
+        "path": "Classic/png/256/layer-select-multiple.png",
+        "master": "Classic/masters/layer-select-multiple.png",
+        "sha256": "ef1b33eecc3d377e8b56406fb90c0fafb0321ab488b475e4af5982e70eae9bc3",
+        "master_size": [
+          307,
+          307
+        ],
+        "master_sha256": "8735ac8378926455d82981a4b7a9d8427e66b8647bcc0437d6002d560b6ea895"
+      },
+      "Glass": {
+        "path": "Glass/png/256/layer-select-multiple.png",
+        "master": "Glass/masters/layer-select-multiple.png",
+        "sha256": "0093ea59b94aec7c9a1c36b9a6d4a1c7625dd475ec72925b32de88ff224f687a",
+        "master_size": [
+          305,
+          305
+        ],
+        "master_sha256": "0c3c90cd03ac2e2821d05174026f3cddf98f60f41143466cfd7f3116a321d1a0"
+      },
+      "Dark": {
+        "path": "Dark/png/256/layer-select-multiple.png",
+        "master": "Dark/masters/layer-select-multiple.png",
+        "sha256": "a546f17b9286679b886af9de89777d00645432fbc10d118781a57b040ea15aa5",
+        "master_size": [
+          304,
+          304
+        ],
+        "master_sha256": "16db614defe14deb96dc56cf6c3bbf6a569323f28a61cb940c01788c9d2f42cb"
+      },
+      "Light": {
+        "path": "Light/png/256/layer-select-multiple.png",
+        "master": "Light/masters/layer-select-multiple.png",
+        "sha256": "57bf6d7e4145d94b3bcda41ec527cc2e659127ae6dd65dc0787aa4fa6a8928ad",
+        "master_size": [
+          308,
+          308
+        ],
+        "master_sha256": "ae9df27321e908eb955cb074a07daff587615685f502e39ec163a6f01b8d4a4f"
+      }
+    },
+    "source_sheet": "Prancha_01_Camadas_Mascaras.png",
+    "source_row": 2,
+    "category_type": "subferramenta ou ação contextual"
+  },
+  {
+    "id": "select-intersect",
+    "pt": "Intersectar seleção",
+    "en": "Intersect selection",
+    "description": "Realçar somente a sobreposição de duas regiões.",
+    "category": "seleção",
+    "order": "48–49",
+    "status": "exportado_homologacao_pendente",
+    "implementation": "a confirmar no aplicativo",
+    "previous_id": null,
+    "kind": "novo",
+    "size": "256x256",
+    "variants": {
+      "Classic": {
+        "path": "Classic/png/256/select-intersect.png",
+        "master": "Classic/masters/select-intersect.png",
+        "sha256": "d818ec4eac138aefff8fd71238319c91bf4c2794f0f6c45481bdc1efdf1f0762",
+        "master_size": [
+          307,
+          307
+        ],
+        "master_sha256": "9f59a4ed11322dc5c2de764f31661c078fabadffab1c2754dc3549a6374ffb7b"
+      },
+      "Glass": {
+        "path": "Glass/png/256/select-intersect.png",
+        "master": "Glass/masters/select-intersect.png",
+        "sha256": "92d480a7705ec2d1bf6f4e89c76957b669f939aa3037c4ef8974bf8cfa97d2bc",
+        "master_size": [
+          306,
+          306
+        ],
+        "master_sha256": "1c5b19ec1655372d648889b8ceb39d877443bda76ec7084c050ae5c9c227a84b"
+      },
+      "Dark": {
+        "path": "Dark/png/256/select-intersect.png",
+        "master": "Dark/masters/select-intersect.png",
+        "sha256": "ff147147ea4bc565169f8308c914717e12a85968c3a140b986ed0f5bf5994352",
+        "master_size": [
+          305,
+          305
+        ],
+        "master_sha256": "8f57b174033888a4c3072243f6692fa57c35e1c5ebfa0e12f86efb0ee07f738b"
+      },
+      "Light": {
+        "path": "Light/png/256/select-intersect.png",
+        "master": "Light/masters/select-intersect.png",
+        "sha256": "4d35e113bb9b7be73a870e7f1d5ed4cc2a02bb6c2a9216956b263465e2ae2336",
+        "master_size": [
+          308,
+          308
+        ],
+        "master_sha256": "322cd4cbcf894d18cbcf2262c0742e9c3ab72c163f13a32b12d130a3b6a693b6"
+      }
+    },
+    "source_sheet": "Prancha_01_Camadas_Mascaras.png",
+    "source_row": 3,
+    "category_type": "subferramenta ou ação contextual"
+  },
+  {
+    "id": "mask-invert",
+    "pt": "Inverter máscara",
+    "en": "Invert layer mask",
+    "description": "Trocar regiões de máscara clara e escura.",
+    "category": "camadas",
+    "order": "48–49",
+    "status": "exportado_homologacao_pendente",
+    "implementation": "a confirmar no aplicativo",
+    "previous_id": null,
+    "kind": "novo",
+    "size": "256x256",
+    "variants": {
+      "Classic": {
+        "path": "Classic/png/256/mask-invert.png",
+        "master": "Classic/masters/mask-invert.png",
+        "sha256": "3f8b9f808ad1e0343d13daa4f46bbbdd12882f20e4a1b92d0a802932f4d548b4",
+        "master_size": [
+          307,
+          307
+        ],
+        "master_sha256": "ca3ae147fff5089a2150b871da70b3ad7e897a9d2b3299b9b837ff46b0ae74fb"
+      },
+      "Glass": {
+        "path": "Glass/png/256/mask-invert.png",
+        "master": "Glass/masters/mask-invert.png",
+        "sha256": "897ae326938135aff259ac77f69109cbc7ead684037d39264049009826340cbd",
+        "master_size": [
+          305,
+          305
+        ],
+        "master_sha256": "4d83eea985f9f9613169014a3affd364f87f362f4f6fc819b893e15cd6dd51b6"
+      },
+      "Dark": {
+        "path": "Dark/png/256/mask-invert.png",
+        "master": "Dark/masters/mask-invert.png",
+        "sha256": "b36573e9f20ba33e89b56280024a3ecebb6258e60021d54a4076926cefe05d3c",
+        "master_size": [
+          306,
+          306
+        ],
+        "master_sha256": "d9f699a5ca59cd27c394185d82f64893dadde131649fc8050e2856b4ebd1a1f7"
+      },
+      "Light": {
+        "path": "Light/png/256/mask-invert.png",
+        "master": "Light/masters/mask-invert.png",
+        "sha256": "42dff68c8466c8ecc0421e6cffcd399bdac296c6990fba956c098479fea31275",
+        "master_size": [
+          308,
+          308
+        ],
+        "master_sha256": "da4da43407634ab73abcaee9d02f690433d5a8671e4af441799f0c19b4c12ea9"
+      }
+    },
+    "source_sheet": "Prancha_01_Camadas_Mascaras.png",
+    "source_row": 4,
+    "category_type": "subferramenta ou ação contextual"
+  },
+  {
+    "id": "project-from-image",
+    "pt": "Criar projeto a partir de imagem",
+    "en": "New project from image",
+    "description": "Criar documento a partir de imagem.",
+    "category": "importação",
+    "order": "48–49",
+    "status": "exportado_homologacao_pendente",
+    "implementation": "a confirmar no aplicativo",
+    "previous_id": null,
+    "kind": "novo",
+    "size": "256x256",
+    "variants": {
+      "Classic": {
+        "path": "Classic/png/256/project-from-image.png",
+        "master": "Classic/masters/project-from-image.png",
+        "sha256": "bc872fb749697ea7d67c5bcaff6d46b9d49c9f586bd23fe00dba14c5bcdabf77",
+        "master_size": [
+          300,
+          300
+        ],
+        "master_sha256": "2d00713817e2cd0b2e7210b6a00cc4e1f670290b64752dff979f61adb65391ae"
+      },
+      "Glass": {
+        "path": "Glass/png/256/project-from-image.png",
+        "master": "Glass/masters/project-from-image.png",
+        "sha256": "b264f14a9e3b5465df8b26b5a357eac1bf38991f68ddf93246c59af39b5ca4eb",
+        "master_size": [
+          301,
+          301
+        ],
+        "master_sha256": "43cd7505309d653c80ba8445a9cd4fb70c60f0e2c97969c6678ec649d3831b17"
+      },
+      "Dark": {
+        "path": "Dark/png/256/project-from-image.png",
+        "master": "Dark/masters/project-from-image.png",
+        "sha256": "e317296f0f59545e274218c1ef76d5292572c1faae199de2bf355c5ed12db093",
+        "master_size": [
+          299,
+          299
+        ],
+        "master_sha256": "72137c3be8215854005886729b0735d6040632acb9a1b61b9f69efd74e5026e6"
+      },
+      "Light": {
+        "path": "Light/png/256/project-from-image.png",
+        "master": "Light/masters/project-from-image.png",
+        "sha256": "02f5a617f6b3d6f46c250771d2ffa61096ed85e3bf610fc26ead96b91bea1cb6",
+        "master_size": [
+          300,
+          300
+        ],
+        "master_sha256": "b568fac779455821d555816b62eb388b4702b486a5a8e8be34d4f65c9aa1266d"
+      }
+    },
+    "source_sheet": "Prancha_02_Importacao_Selecao.png",
+    "source_row": 1,
+    "category_type": "subferramenta ou ação contextual"
+  },
+  {
+    "id": "image-fit-canvas",
+    "pt": "Ajustar imagem ao canvas",
+    "en": "Fit image to canvas",
+    "description": "Enquadrar a imagem no canvas.",
+    "category": "importação",
+    "order": "48–49",
+    "status": "exportado_homologacao_pendente",
+    "implementation": "a confirmar no aplicativo",
+    "previous_id": null,
+    "kind": "novo",
+    "size": "256x256",
+    "variants": {
+      "Classic": {
+        "path": "Classic/png/256/image-fit-canvas.png",
+        "master": "Classic/masters/image-fit-canvas.png",
+        "sha256": "600e943edecf14104525c561cb627dfe2247f4110b8cf09b75338a370fb55cda",
+        "master_size": [
+          301,
+          301
+        ],
+        "master_sha256": "bc4cde50ef82934cdd1312b9dffbe076e2e71a1f77b49fa8a431f83b6171f3c5"
+      },
+      "Glass": {
+        "path": "Glass/png/256/image-fit-canvas.png",
+        "master": "Glass/masters/image-fit-canvas.png",
+        "sha256": "7144c19e2428ee64515481c35946b813d922b5b404ca1858453406fbf7cf3b00",
+        "master_size": [
+          302,
+          302
+        ],
+        "master_sha256": "4ec3ec954749ad997766f2a6edd5e30b3e4e60a82e15cf49d69f7017514a6625"
+      },
+      "Dark": {
+        "path": "Dark/png/256/image-fit-canvas.png",
+        "master": "Dark/masters/image-fit-canvas.png",
+        "sha256": "04017204cf55499ba457a206d96f3efc4d50d84e94f9191bf3e0939315170464",
+        "master_size": [
+          300,
+          300
+        ],
+        "master_sha256": "95e2d74de8d81811cf3ad9393a9429a6ff68aa3bce6476ab5e909d8eb7c215f8"
+      },
+      "Light": {
+        "path": "Light/png/256/image-fit-canvas.png",
+        "master": "Light/masters/image-fit-canvas.png",
+        "sha256": "1b8d0771ad8a9ae2fbd7b6dc726d2fb5423ad619f688962777f3d1ba4035dc43",
+        "master_size": [
+          301,
+          301
+        ],
+        "master_sha256": "ed3c66778ddfe93efe4ed58620aa45c40b536430b5242648c8ecd238ba75f170"
+      }
+    },
+    "source_sheet": "Prancha_02_Importacao_Selecao.png",
+    "source_row": 2,
+    "category_type": "subferramenta ou ação contextual"
+  },
+  {
+    "id": "image-replace",
+    "pt": "Substituir imagem",
+    "en": "Replace image",
+    "description": "Trocar imagem atual por outra.",
+    "category": "importação",
+    "order": "48–49",
+    "status": "exportado_homologacao_pendente",
+    "implementation": "a confirmar no aplicativo",
+    "previous_id": null,
+    "kind": "novo",
+    "size": "256x256",
+    "variants": {
+      "Classic": {
+        "path": "Classic/png/256/image-replace.png",
+        "master": "Classic/masters/image-replace.png",
+        "sha256": "7afd77600f51f56799cfa72653be6ee923614ed808a966bf38fdffcf5d9fe1e9",
+        "master_size": [
+          301,
+          301
+        ],
+        "master_sha256": "ec3792bb53ebcb9d1ea2667cdeb0a788312bf9444a53e9ffd6f689bc1d13641c"
+      },
+      "Glass": {
+        "path": "Glass/png/256/image-replace.png",
+        "master": "Glass/masters/image-replace.png",
+        "sha256": "58089e4903d41b5798b31bfc56e94e1be37a211e2a6ee9cbcdfe75b21b6e22aa",
+        "master_size": [
+          302,
+          302
+        ],
+        "master_sha256": "8e7863183989d361ba5cb79fc26337a801ab046202bba0b744944055c04c41bf"
+      },
+      "Dark": {
+        "path": "Dark/png/256/image-replace.png",
+        "master": "Dark/masters/image-replace.png",
+        "sha256": "c2732cdbddb6f224bf48e1d343d5d090ee65682b14ea4f44963b206728c385fd",
+        "master_size": [
+          301,
+          301
+        ],
+        "master_sha256": "b13bd22c150184f7d85fa2caf1896fa3737b7cf996e5c8446ab6640195a52af8"
+      },
+      "Light": {
+        "path": "Light/png/256/image-replace.png",
+        "master": "Light/masters/image-replace.png",
+        "sha256": "50892fc9d614c34a1fe5744499cc77a550447185eb10f58ae391c67ac535c4d5",
+        "master_size": [
+          301,
+          301
+        ],
+        "master_sha256": "8003e4ba33310aa34beae424834d6749f0ef0b9351286285125dcc57e0ac108c"
+      }
+    },
+    "source_sheet": "Prancha_02_Importacao_Selecao.png",
+    "source_row": 3,
+    "category_type": "subferramenta ou ação contextual"
+  },
+  {
+    "id": "select-feather",
+    "pt": "Suavizar borda da seleção",
+    "en": "Feather selection",
+    "description": "Aplicar transição suave à máscara de seleção.",
+    "category": "seleção",
+    "order": "48–49",
+    "status": "exportado_homologacao_pendente",
+    "implementation": "a confirmar no aplicativo",
+    "previous_id": null,
+    "kind": "novo",
+    "size": "256x256",
+    "variants": {
+      "Classic": {
+        "path": "Classic/png/256/select-feather.png",
+        "master": "Classic/masters/select-feather.png",
+        "sha256": "2de2ac4618f541cd511adb98b6e857574c3155090462e0d010ccdbfbd780eb46",
+        "master_size": [
+          301,
+          301
+        ],
+        "master_sha256": "24c995c2d180dd69164837f9c19a00ffda238ad63ea46abfe9c38061b103c636"
+      },
+      "Glass": {
+        "path": "Glass/png/256/select-feather.png",
+        "master": "Glass/masters/select-feather.png",
+        "sha256": "09f3994a69cec00495b7c7e56ce4e781fbebf59a495cbb70e5790753d309f5ac",
+        "master_size": [
+          301,
+          301
+        ],
+        "master_sha256": "6859f1721984910355ead95f4293c04d970618aff8b485260b6bfeb666f638d0"
+      },
+      "Dark": {
+        "path": "Dark/png/256/select-feather.png",
+        "master": "Dark/masters/select-feather.png",
+        "sha256": "c8a075fd1ef187c66e521ce46a9abaf32484a0c6475bc89928e059bc9f6b73d2",
+        "master_size": [
+          300,
+          300
+        ],
+        "master_sha256": "552f4bf6d3c009dadd369084bd68fd15424a7db3ec73620c25c82e87b16951e7"
+      },
+      "Light": {
+        "path": "Light/png/256/select-feather.png",
+        "master": "Light/masters/select-feather.png",
+        "sha256": "23cda66473c4d071af7a5e379d77a47747256e14b678492225074cf06033088e",
+        "master_size": [
+          300,
+          300
+        ],
+        "master_sha256": "46ac84b687c915992bfcef833902e54a4f35193e963576dd0daabd7bdc0f16ca"
+      }
+    },
+    "source_sheet": "Prancha_02_Importacao_Selecao.png",
+    "source_row": 4,
+    "category_type": "subferramenta ou ação contextual"
+  },
+  {
+    "id": "smart-stroke",
+    "pt": "Smart Stroke",
+    "en": "Smart Stroke",
+    "description": "Assistência inteligente ao traço: transição de traço irregular para suave.",
+    "category": "assistência ao traço",
+    "order": "49–50",
+    "status": "exportado_homologacao_pendente",
+    "implementation": "a confirmar no aplicativo",
+    "previous_id": null,
+    "kind": "novo",
+    "size": "256x256",
+    "variants": {
+      "Classic": {
+        "path": "Classic/png/256/smart-stroke.png",
+        "master": "Classic/masters/smart-stroke.png",
+        "sha256": "14cc6499ab48941f39d9866514677abea538505e052433a917c50637e58a383c",
+        "master_size": [
+          311,
+          311
+        ],
+        "master_sha256": "86b337301af710c772ec220cbf55a7d72500e342bc0ef5b060657b4c6df52530"
+      },
+      "Glass": {
+        "path": "Glass/png/256/smart-stroke.png",
+        "master": "Glass/masters/smart-stroke.png",
+        "sha256": "9c7f899294dd74da3993cb34d2cc9b64de9c287d4a00ebeb27cfae484af79e81",
+        "master_size": [
+          311,
+          311
+        ],
+        "master_sha256": "722c7fd693e3e1b352aaa702b641c090270d0eeda2ebe035ed571fb53e79ab7f"
+      },
+      "Dark": {
+        "path": "Dark/png/256/smart-stroke.png",
+        "master": "Dark/masters/smart-stroke.png",
+        "sha256": "cd1ec1d1941671075c0402e9c894b849aa156f158906a15951d403fe14d9e1a0",
+        "master_size": [
+          311,
+          311
+        ],
+        "master_sha256": "cf119074de514acb427948707b3038db0aa21c8a321b87307be8a0a978bc3218"
+      },
+      "Light": {
+        "path": "Light/png/256/smart-stroke.png",
+        "master": "Light/masters/smart-stroke.png",
+        "sha256": "61c4f03943af596b5f6b90f8648c85f0f0955f0893441371b470aa7b056c495c",
+        "master_size": [
+          313,
+          313
+        ],
+        "master_sha256": "f59af0ab50200c60bd001f1cbfb487396bd5ecf6fb832363bf2d8da0d954a05f"
+      }
+    },
+    "source_sheet": "Prancha_03_Smart_Stroke_Dynamic_Ink.png",
+    "source_row": 1,
+    "category_type": "ferramenta principal ou modo de assistência"
+  },
+  {
+    "id": "smart-shape",
+    "pt": "Smart Shape",
+    "en": "Smart Shape",
+    "description": "Reconhecimento e correção de formas geométricas.",
+    "category": "assistência geométrica",
+    "order": "49–50",
+    "status": "exportado_homologacao_pendente",
+    "implementation": "a confirmar no aplicativo",
+    "previous_id": null,
+    "kind": "novo",
+    "size": "256x256",
+    "variants": {
+      "Classic": {
+        "path": "Classic/png/256/smart-shape.png",
+        "master": "Classic/masters/smart-shape.png",
+        "sha256": "9b7836772041700168bfd6bdbca9053729f3638846b1d1898828da9dbf4e33fa",
+        "master_size": [
+          311,
+          311
+        ],
+        "master_sha256": "6f2f4a0910bc2585b21b6542dbabaf3db6a18f8e5c21cfa7c78b9089ef66d700"
+      },
+      "Glass": {
+        "path": "Glass/png/256/smart-shape.png",
+        "master": "Glass/masters/smart-shape.png",
+        "sha256": "6d95b8ef7dabe114d492445beeb7b22e878dd46d89d28c270405b4762506441d",
+        "master_size": [
+          311,
+          311
+        ],
+        "master_sha256": "3f82a6fb2d467104cb623c7a88d25061e854345eac21a1737b0e6c5381ea75cc"
+      },
+      "Dark": {
+        "path": "Dark/png/256/smart-shape.png",
+        "master": "Dark/masters/smart-shape.png",
+        "sha256": "f350a1b57dee5562ada02bb17d23ee054fac4d7948c9219e1dc518d763fab776",
+        "master_size": [
+          311,
+          311
+        ],
+        "master_sha256": "bd185331bf0ef26a46f389bb459746916441cf10606b3ead4fb9716d99fd0d1d"
+      },
+      "Light": {
+        "path": "Light/png/256/smart-shape.png",
+        "master": "Light/masters/smart-shape.png",
+        "sha256": "42bac945c2a7054d275238e0e11abfc6222dc62717472514a8ea5f7949e8308a",
+        "master_size": [
+          313,
+          313
+        ],
+        "master_sha256": "de07f660946157824e60006ec508a52180785645b6ab2bce8025fd24add996a2"
+      }
+    },
+    "source_sheet": "Prancha_03_Smart_Stroke_Dynamic_Ink.png",
+    "source_row": 2,
+    "category_type": "ferramenta principal ou modo de assistência"
+  },
+  {
+    "id": "smart-curve",
+    "pt": "Smart Curve",
+    "en": "Smart Curve",
+    "description": "Reconhecimento e correção editável de curvas orgânicas.",
+    "category": "assistência de curvas",
+    "order": "49–50",
+    "status": "exportado_homologacao_pendente",
+    "implementation": "a confirmar no aplicativo",
+    "previous_id": null,
+    "kind": "novo",
+    "size": "256x256",
+    "variants": {
+      "Classic": {
+        "path": "Classic/png/256/smart-curve.png",
+        "master": "Classic/masters/smart-curve.png",
+        "sha256": "7a66388ccd59874251d00b4f010def8747242f9ab218b4d76c89adcb7f4a6a5f",
+        "master_size": [
+          313,
+          313
+        ],
+        "master_sha256": "73cb0ddb87cb9e5b185637c1a93486ca296bc8ecc49a04504f5e39cd92d7d868"
+      },
+      "Glass": {
+        "path": "Glass/png/256/smart-curve.png",
+        "master": "Glass/masters/smart-curve.png",
+        "sha256": "a82a0394f8feb679fe2476741149abbd9a4f072e2f29c32bea12acc626a1875b",
+        "master_size": [
+          313,
+          313
+        ],
+        "master_sha256": "3fcd242bb7cb3400faea6986c1c5940e3a13f0b409194e72fc7ad0911c743a50"
+      },
+      "Dark": {
+        "path": "Dark/png/256/smart-curve.png",
+        "master": "Dark/masters/smart-curve.png",
+        "sha256": "85e634d883cae1c13cc0be6112c6c8cf5e0a4b0165068409f5ab97a742153b1b",
+        "master_size": [
+          313,
+          313
+        ],
+        "master_sha256": "1b1e64d93a7a97d217e17515287d570aff63fa10753e58e98fc2815dc8586a53"
+      },
+      "Light": {
+        "path": "Light/png/256/smart-curve.png",
+        "master": "Light/masters/smart-curve.png",
+        "sha256": "574781aff07c536348082728110f5ca83fbb45b8ccac7991c3436a527089d4f4",
+        "master_size": [
+          313,
+          313
+        ],
+        "master_sha256": "73a243960ea784f9c690ce5bc3257e2bb8f26e3f66218b20a8a0bd71000e658e"
+      }
+    },
+    "source_sheet": "Prancha_03_Smart_Stroke_Dynamic_Ink.png",
+    "source_row": 3,
+    "category_type": "ferramenta principal ou modo de assistência"
+  },
+  {
+    "id": "dynamic-ink",
+    "pt": "Dynamic Ink",
+    "en": "Dynamic Ink",
+    "description": "Dinâmica de tinta e perfil de espessura variável.",
+    "category": "dinâmica de tinta",
+    "order": "49–50",
+    "status": "exportado_homologacao_pendente",
+    "implementation": "a confirmar no aplicativo",
+    "previous_id": null,
+    "kind": "novo",
+    "size": "256x256",
+    "variants": {
+      "Classic": {
+        "path": "Classic/png/256/dynamic-ink.png",
+        "master": "Classic/masters/dynamic-ink.png",
+        "sha256": "1c9f817663772d200e781bfef017552bd3e877a9f6959f5f20d71a3ea696ba7f",
+        "master_size": [
+          311,
+          311
+        ],
+        "master_sha256": "224975ae0edf44ccab9690ee2365199fe6896de72a56bd84756068cb13fe9be4"
+      },
+      "Glass": {
+        "path": "Glass/png/256/dynamic-ink.png",
+        "master": "Glass/masters/dynamic-ink.png",
+        "sha256": "856f3245774f89f01f7dcc3b039f0b10e9445cde7e7f41b829447fbde9d0e496",
+        "master_size": [
+          311,
+          311
+        ],
+        "master_sha256": "114c48e06ccebe04996213f4d310b17b55f771c4ede572e745d6f4c0114de880"
+      },
+      "Dark": {
+        "path": "Dark/png/256/dynamic-ink.png",
+        "master": "Dark/masters/dynamic-ink.png",
+        "sha256": "b84ef093c150eee32afd01cc866f40362929ce28654c405b813fcaa5577de52c",
+        "master_size": [
+          311,
+          311
+        ],
+        "master_sha256": "72e833ec4fff5378ed01be105c83f678cd95ec63c50cda0382834bdfab8b9493"
+      },
+      "Light": {
+        "path": "Light/png/256/dynamic-ink.png",
+        "master": "Light/masters/dynamic-ink.png",
+        "sha256": "d487476c97907006426c3024c7f4cd15db77cb38a7d8c196ba1882b87e9c4b14",
+        "master_size": [
+          313,
+          313
+        ],
+        "master_sha256": "aa34e9066b5bc8e95cf51637d886104f7becabe02d1cc00afc3145fdeb179efa"
+      }
+    },
+    "source_sheet": "Prancha_03_Smart_Stroke_Dynamic_Ink.png",
+    "source_row": 4,
+    "category_type": "ferramenta principal ou modo de assistência"
+  }
+]

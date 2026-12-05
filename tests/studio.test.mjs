@@ -15,7 +15,7 @@ const types = {
 let browser;
 let server;
 let url;
-let workerVersion = '0.5.0-alpha.7';
+let workerVersion = '0.5.0-alpha.8';
 let disconnectServer = false;
 
 before(async () => {
@@ -27,7 +27,7 @@ before(async () => {
     const file = path.slice(prefix.length) || 'index.html';
     try {
       let body = await readFile(new URL('../docs/' + file, import.meta.url));
-      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.7'", `VERSION = '${workerVersion}'`);
+      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.8'", `VERSION = '${workerVersion}'`);
       response.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-store' }).end(body);
     } catch {
       response.writeHead(404).end();
@@ -438,7 +438,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     await ready(next);
     await next.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.includes('lustero-studio-0.4.1-test-root') && !keys.includes('lustero-studio-0.5.0-alpha.7-root');
+      return keys.includes('lustero-studio-0.4.1-test-root') && !keys.includes('lustero-studio-0.5.0-alpha.8-root');
     });
     assert.equal(await opaquePixels(next), connectedArt);
     assert.deepEqual(errors, []);
@@ -1151,10 +1151,10 @@ test('fogo revisado forma um núcleo contínuo e mantém o fogo anterior em Lega
   } finally { await context.close(); }
 });
 
-test('o acervo oferece 201 funções nos quatro temas, com dimensões e hashes dos PNGs oficiais', async () => {
+test('o acervo-base mantém 201 funções, dimensões e hashes dos PNGs oficiais', async () => {
   const { artwork, catalog, iconAsset } = await import('../docs/design-system.js');
-  const ids = Object.keys(catalog.icons);
   const work = JSON.parse(await readFile(new URL('../design-system/icon-system-2/Manifesto.json', import.meta.url), 'utf8'));
+  const ids = Object.keys(work.Classic);
   const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
   assert.equal(ids.length, 201);
   assert.equal(catalog.revision, 'work-2-test');
@@ -1267,7 +1267,16 @@ test('cache de tema completo, variante de 256 px offline e prévia navegável', 
       await page.screenshot({ path: join(process.env.STUDIO_DESIGN_CAPTURES, 'classic-iphone.png') });
     }
     await page.goto(url + 'review.html?tema=Classic');
-    assert.equal(await page.locator('#review-list li').count(), 201);
+    assert.equal(await page.locator('#review-list li').count(), 213);
+    const expansionItems = await page.evaluate(async () => {
+      const cache = await caches.open('lustero-art-work-2-expansion-51-Classic');
+      return (await cache.keys()).filter((request) => request.url.endsWith('.png')).length;
+    });
+    assert.equal(expansionItems, 12);
+    await page.getByLabel('Coleção', { exact: true }).selectOption('expansion');
+    assert.equal(await page.locator('#review-list li').count(), 12);
+    await page.waitForFunction(() => document.querySelector('#review-list i[data-icon="dynamic-ink"] picture[data-ready] img')?.naturalWidth === 256);
+    await page.getByLabel('Coleção', { exact: true }).selectOption('all');
     await page.getByRole('searchbox', { name: 'Buscar' }).fill('Luminosidade');
     assert.equal(await page.locator('#review-list li').count(), 1);
     await page.getByLabel('Tamanho', { exact: true }).selectOption('64');
@@ -2073,4 +2082,255 @@ test('renderiza no Canvas uma amostra original de cachos, contorno, óculos e ha
     }
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
+});
+
+test('a expansão preserva 48 binários RGBA oficiais e 12 IDs independentes', async () => {
+  const { artwork, expansion, catalog, iconAsset } = await import('../docs/design-system.js');
+  const digest = (data) => createHash('sha256').update(data).digest('hex');
+  const source = JSON.parse(await readFile(new URL('../design-system/expansion-51/Manifesto_Expansao_48_49_50.json', import.meta.url), 'utf8'));
+  const compatibility = JSON.parse(await readFile(new URL('../design-system/expansion-51/Manifesto_Compatibilidade_48_49_50.json', import.meta.url), 'utf8'));
+  assert.equal(Object.keys(catalog.icons).length, 213);
+  assert.deepEqual(Object.keys(expansion.icons).sort(), source.map(item => item.id).sort());
+  assert.equal(Object.keys(expansion.icons).filter(id => expansion.icons[id].status === 'catalogued').join(), 'select-feather');
+  const known = new Set();
+  for (const theme of catalog.themes) {
+    const manifest = expansion.integrity[theme];
+    const bytes = await readFile(new URL('../docs/' + manifest.path, import.meta.url));
+    assert.equal(digest(bytes), manifest.sha256);
+    const published = JSON.parse(bytes);
+    assert.equal(Object.keys(published).length, 12);
+    for (const { id, previous_id: previous, variants } of source) {
+      assert.equal(previous, null);
+      assert.ok(!Object.hasOwn(compatibility.base[theme], id));
+      const asset = iconAsset(id, theme, 48, 3);
+      assert.equal(asset.revision, expansion.revision);
+      assert.ok(asset.url.endsWith('/' + artwork.folders[theme] + '/' + id + '.png'));
+      const png = await readFile(new URL(asset.url));
+      assert.equal(png.readUInt32BE(16), 256);
+      assert.equal(png.readUInt32BE(20), 256);
+      assert.equal(png[25], 6);
+      assert.equal(digest(png), variants[theme].sha256);
+      assert.equal(published[id], variants[theme].sha256);
+      assert.ok(!known.has(published[id]));
+      known.add(published[id]);
+    }
+  }
+  assert.equal(known.size, 48);
+});
+
+test('a arte da expansão renderiza em controles reais e no catálogo a 24, 32 e 48 px', async () => {
+  const { context, page, errors } = await open({ viewport: { width: 1180, height: 850 }, deviceScaleFactor: 3 });
+  const themes = { Classic: '05_PNG_CLASSIC', Glass: '06_PNG_GLASS', Dark: '07_PNG_DARK', Light: '08_PNG_LIGHT' };
+  const shots = process.env.STUDIO_EXPANSION_CAPTURES;
+  async function showTheme(theme) {
+    await choose(page, 'Configurações');
+    await page.getByRole('radio', { name: theme, exact: true }).check();
+    await page.locator('summary').getByText('Desenho', { exact: true }).click();
+  }
+  try {
+    for (const [theme, folder] of Object.entries(themes)) {
+      await showTheme(theme);
+      for (const id of ['smart-stroke', 'smart-shape', 'smart-curve']) {
+        const icon = page.locator(`#dialog i[data-icon="${id}"] picture[data-ready] img`);
+        await icon.waitFor();
+        assert.ok((await icon.getAttribute('src')).includes('/work-2-expansion-51/' + folder + '/'));
+        assert.equal(await icon.evaluate(node => node.naturalWidth), 256);
+      }
+      if (shots) await page.screenshot({ path: join(shots, 'editor-' + theme.toLowerCase() + '.png'), scale: 'css' });
+      await choose(page, 'Fechar');
+    }
+    await choose(page, 'Ajustes rápidos do pincel');
+    await page.locator('button:has(i[data-icon="dynamic-ink"] picture[data-ready])').waitFor();
+    await choose(page, 'Lustero Dynamic Ink');
+    await page.locator('summary:has(i[data-icon="dynamic-ink"] picture[data-ready])').waitFor();
+    if (shots) await page.screenshot({ path: join(shots, 'dynamic-ink-dark.png'), scale: 'css' });
+    await choose(page, 'Fechar');
+    await choose(page, 'Galeria');
+    await page.locator('button:has(i[data-icon="project-from-image"] picture[data-ready])').waitFor();
+    await choose(page, 'Fechar');
+    await choose(page, 'Camadas');
+    await page.locator('#organize-layers i[data-icon="layer-select-multiple"] picture[data-ready]').waitFor();
+    await choose(page, 'Organizar');
+    await choose(page, 'Criar grupo');
+    await page.getByLabel('Nome do grupo').fill('Grupo de revisão');
+    await choose(page, 'Agrupar camadas');
+    await page.locator('.group-row i[data-icon="layer-group"] picture[data-ready]').waitFor();
+    await choose(page, 'Editar camada');
+    await choose(page, 'Máscara de camada');
+    await choose(page, 'Criar máscara');
+    await page.locator('#dialog i[data-icon="mask-invert"] picture[data-ready]').waitFor();
+    await choose(page, 'Fechar');
+    await choose(page, 'Seleção');
+    await stroke(page, [.2, .23], [.51, .52]);
+    await choose(page, 'Editar seleção');
+    await page.locator('#dialog i[data-icon="select-intersect"] picture[data-ready]').waitFor();
+    assert.equal(await page.locator('i[data-icon="select-feather"]').count(), 0);
+    await choose(page, 'Fechar');
+
+    for (const [theme, folder] of Object.entries(themes)) {
+      await page.goto(url + 'review.html?colecao=expansao&tema=' + theme);
+      assert.equal(await page.locator('#review-list li').count(), 12);
+      assert.equal(await page.getByText('select-feather · previsto · no catálogo', { exact: true }).count(), 1);
+      for (const size of [24, 32, 48]) {
+        await page.getByLabel('Tamanho', { exact: true }).selectOption(String(size));
+        await page.waitForFunction(({ size, folder }) => {
+          const icons = [...document.querySelectorAll('#review-list i[data-art-ready] img')];
+          return icons.length === 12 && icons.every((img) => img.naturalWidth === 256 && img.naturalHeight === 256 &&
+            img.currentSrc.includes('/work-2-expansion-51/' + folder + '/') &&
+            img.getBoundingClientRect().width === size && img.getBoundingClientRect().height === size &&
+            getComputedStyle(img).objectFit === 'contain' && getComputedStyle(img).filter === 'none');
+        }, { size, folder });
+        if (shots) await page.screenshot({ path: join(shots, `catalogo-${theme.toLowerCase()}-${size}.png`), scale: 'css' });
+      }
+    }
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('substituir imagem preserva a camada e o histórico e usa os PNGs da expansão', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await choose(page, 'Camadas');
+    await choose(page, 'Adicionar camada');
+    await choose(page, 'Importar imagem');
+    await importFixture(page, 'Imagem original.png');
+    await page.locator('#dialog i[data-icon="image-fit-canvas"] picture[data-ready]').waitFor();
+    await page.getByRole('spinbutton', { name: 'Rotação (°)' }).fill('20');
+    await choose(page, 'Confirmar imagem');
+    const original = await pixelAt(page, 640, 480);
+    const replacement = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 96; canvas.height = 160;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#5A9870';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL().split(',')[1];
+    });
+    const attach = () => page.locator('#image-file').setInputFiles({
+      name: 'Outra.png', mimeType: 'image/png', buffer: Buffer.from(replacement, 'base64')
+    });
+    await choose(page, 'Editar camada');
+    await page.locator('#dialog i[data-icon="image-replace"] picture[data-ready]').waitFor();
+    await choose(page, 'Substituir imagem');
+    await attach();
+    await page.getByRole('heading', { name: 'Substituir imagem' }).waitFor();
+    assert.equal(await page.getByRole('spinbutton', { name: 'Rotação (°)' }).inputValue(), '20');
+    await choose(page, 'Cancelar');
+    assert.deepEqual(await pixelAt(page, 640, 480), original);
+    await choose(page, 'Editar camada');
+    await choose(page, 'Substituir imagem');
+    await attach();
+    await choose(page, 'Confirmar substituição');
+    assert.equal(await page.locator('#layer-list .layer').count(), 2);
+    assert.equal(await page.getByRole('button', { name: 'Imagem original', exact: true }).count(), 1);
+    const changed = await pixelAt(page, 640, 480);
+    assert.deepEqual(changed, [90, 152, 112, 255]);
+    await choose(page, 'Desfazer');
+    assert.deepEqual(await pixelAt(page, 640, 480), original);
+    await choose(page, 'Refazer');
+    await ready(page);
+    await page.reload();
+    await ready(page);
+    assert.deepEqual(await pixelAt(page, 640, 480), changed);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('papel vintage mantém os pixels e só é incluído em exportações com papel', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await stroke(page);
+    await ready(page);
+    const art = await opaquePixels(page);
+    await choose(page, 'Configurações');
+    await page.locator('summary').getByText('Aparência', { exact: true }).click();
+    await choose(page, 'Lustero Vintage Finish');
+    await page.getByLabel('Exibir acabamento de papel').check();
+    await page.getByRole('combobox', { name: 'Tipo de papel' }).selectOption('sepia');
+    await page.getByLabel('Intensidade do grão').fill('0');
+    await page.getByLabel('Incluir em PNG com papel e JPEG').check();
+    await choose(page, 'Aplicar acabamento');
+    assert.equal(await opaquePixels(page), art);
+    assert.match(await page.locator('#paper').evaluate(node => node.style.backgroundImage), /data:image\/png/);
+    await choose(page, 'Desfazer');
+    assert.equal(await page.locator('#paper').evaluate(node => node.style.backgroundImage), '');
+    await choose(page, 'Refazer');
+    await ready(page);
+    await page.reload();
+    await ready(page);
+    assert.match(await page.locator('#paper').evaluate(node => node.style.backgroundImage), /data:image\/png/);
+    for (const [name, rgba] of [['PNG com papel', [210,175,126,255]], ['PNG transparente', [0,0,0,0]]]) {
+      await choose(page, 'Exportar');
+      const pending = page.waitForEvent('download', { timeout: 15000 });
+      await choose(page, name);
+      const bytes = await readFile(await (await pending).path());
+      const pixel = await page.evaluate(async (base64) => {
+        const image = new Image();
+        image.src = 'data:image/png;base64,' + base64;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0);
+        return [...ctx.getImageData(0, 0, 1, 1).data];
+      }, bytes.toString('base64'));
+      assert.deepEqual(pixel, rgba);
+    }
+    assert.equal(await opaquePixels(page), art);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('a expansão reutiliza o cache-base e usa PNG oficial quando uma rede falha', async () => {
+  const current = await open({ viewport: { width: 1200, height: 840 } });
+  try {
+    const { page, context } = current;
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    assert.equal(await page.evaluate(async () => {
+      const cache = await caches.open('lustero-art-work-2-expansion-51-Dark');
+      return (await cache.keys()).length;
+    }), 0);
+    await page.evaluate(async () => {
+      // Reproduce the readiness marker written by the previous candidate.
+      const { artwork } = await import('./design-system.js');
+      const marker = new URL(artwork.root + artwork.folders.Dark + '/integrity-ready', location.href);
+      await (await caches.open('lustero-art-work-2-test-Dark')).put(marker, new Response('ready'));
+    });
+    const manifestRequests = [];
+    page.on('request', request => {
+      if (request.url().endsWith('/integrity.json')) manifestRequests.push(new URL(request.url()).pathname);
+    });
+    const statuses = await page.evaluate(async () => {
+      const { themeIsOffline, downloadTheme } = await import('./design-system.js');
+      const before = await themeIsOffline('Dark');
+      await downloadTheme('Dark');
+      return [before, await themeIsOffline('Dark')];
+    });
+    assert.deepEqual(statuses, [false, true]);
+    assert.equal(manifestRequests.length, 1);
+    assert.match(manifestRequests[0], /work-2-expansion-51/);
+    await context.setOffline(true);
+    await page.reload();
+    await ready(page);
+    await choose(page, 'Ajustes rápidos do pincel');
+    await page.locator('button:has(i[data-icon="dynamic-ink"] picture[data-ready])').waitFor();
+    await choose(page, 'Fechar');
+    assert.deepEqual(current.errors, []);
+  } finally { await current.context.close(); }
+
+  const fresh = await open({ serviceWorkers: 'block', viewport: { width: 1200, height: 840 } });
+  try {
+    const { context, page } = fresh;
+    const route = '**/work-2-expansion-51/**/dynamic-ink.png';
+    await context.route(route, request => request.abort());
+    await choose(page, 'Ajustes rápidos do pincel');
+    const icon = page.locator('i[data-icon="dynamic-ink"]');
+    await icon.locator('picture[data-ready] img').waitFor();
+    assert.match(await icon.locator('img').getAttribute('src'), /work-2-test\/07_PNG_DARK\/brush-edit\.png$/);
+    assert.equal(await icon.locator('svg').count(), 0);
+    await context.unroute(route);
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await page.waitForFunction(() => document.querySelector('i[data-icon="dynamic-ink"] picture[data-ready] img')
+      ?.currentSrc.includes('/work-2-expansion-51/'));
+    assert.deepEqual(fresh.errors, []);
+  } finally { await fresh.context.close(); }
 });

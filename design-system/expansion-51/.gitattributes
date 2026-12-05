@@ -1,0 +1,2 @@
+# Preserve the original Work inventory and its CRLF line endings.
+*.csv -text whitespace=cr-at-eol

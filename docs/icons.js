@@ -51,16 +51,20 @@ export function drawIcon(node, theme = normalizeTheme(document.documentElement.d
   image.alt = '';
   image.decoding = 'async';
   image.loading = 'lazy';
+  const backupId = catalog.icons[id]?.fallback;
+  const backup = backupId && iconAsset(backupId, theme, size, window.devicePixelRatio || 1)?.url;
   image.addEventListener('load', () => {
     if (picture.parentNode !== node) return;
     picture.dataset.ready = '';
     node.dataset.artReady = '';
-    if (image.src !== asset.url || image.naturalWidth !== asset.size) recordFallback(node, id, theme, size, 'densidade-canônica', 'PNG canônico');
+    if (image.src === backup) recordFallback(node, id, theme, size, 'arte-indisponível', 'PNG oficial · ' + backupId);
+    else if (image.src !== asset.url || image.naturalWidth !== asset.size) recordFallback(node, id, theme, size, 'densidade-canônica', 'PNG canônico');
   });
   image.addEventListener('error', () => {
     if (picture.parentNode !== node) return;
     const canonical = iconAsset(id, theme, artwork.canonicalSize).url;
-    if (image.src !== canonical) image.src = canonical;
+    if (image.src !== canonical && image.src !== backup) image.src = canonical;
+    else if (backup && image.src !== backup) image.src = backup;
     else provisional('arte-indisponível');
   });
   image.src = asset.url;

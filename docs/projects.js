@@ -3,6 +3,7 @@ import { refreshVector, validShape } from './geometry.js';
 import { MAX_LAYERS, MAX_SIDE, layerFor, makeCanvas } from './engine.js';
 import { imageRoles, minImageScale, maxImageScale, paintPlacedLayer } from './image-placement.js';
 import { maskPixelBudget, rasterLayer } from './layer-effects.js';
+import { validPaperFinish } from './vintage-paper.js';
 
 const FORMAT = 'lustero-drawing-studio';
 const VERSION = 2;
@@ -159,9 +160,10 @@ async function layerRecord(layer) {
 }
 
 export async function projectRecord(project) {
-  const { id, name, width, height, activeId, guide, fillLayerId, groups } = project;
+  const { id, name, width, height, activeId, guide, fillLayerId, groups, paperFinish } = project;
   const updated = Date.now();
-  return { id, name, width, height, activeId, updated, guide, fillLayerId, groups, format: FORMAT, version: VERSION, layers: await Promise.all(project.layers.map(layerRecord)) };
+  return { id, name, width, height, activeId, updated, guide, fillLayerId, groups, paperFinish,
+    format: FORMAT, version: VERSION, layers: await Promise.all(project.layers.map(layerRecord)) };
 }
 
 export async function exportBackup(project) {
@@ -183,6 +185,11 @@ export async function restoreProject(record, asCopy = false) {
   }
   const id = asCopy ? crypto.randomUUID() : record.id;
   const project = { id, name, width, height, updated: asCopy ? 0 : record.updated, layers: [] };
+  if (version === 2 && record.paperFinish !== undefined) {
+    if (!validPaperFinish(record.paperFinish)) throw new Error('Acabamento de papel inválido.');
+    const { enabled, tone, grain, inExport } = record.paperFinish;
+    project.paperFinish = { enabled, tone, grain, inExport };
+  }
   if (version === 2 && record.groups !== undefined) {
     if (!Array.isArray(record.groups) || record.groups.length > MAX_LAYERS) throw new Error('Grupos inválidos no projeto.');
     const ids = new Set();

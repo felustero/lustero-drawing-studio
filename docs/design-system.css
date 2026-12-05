@@ -194,6 +194,10 @@ dialog { width: min(510px, calc(100% - 24px)); }
 .about-marks img { object-fit: contain; border-radius: 8px; }
 .settings-category { border-bottom: 1px solid var(--edge); }
 .settings-category summary { cursor: pointer; min-height: 44px; padding: .7rem .35rem; font-weight: 650; }
+:is(.settings-category summary, .mode-note, .themed-label) > i[data-icon] {
+  margin-inline-end: .35em;
+  vertical-align: middle;
+}
 .settings-category > div { display: grid; gap: .6rem; padding: 0 .35rem .75rem; }
 .settings-category fieldset { margin: 0; min-width: 0; }
 .quick-brush-sliders { display: grid; gap: .5rem; }

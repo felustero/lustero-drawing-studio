@@ -1,6 +1,6 @@
 // Change VERSION for every release that changes a cached file.
-const VERSION = '0.5.0-alpha.7';
-importScripts('./art-release.js');
+const VERSION = '0.5.0-alpha.8';
+importScripts('./art-release.js', './art-expansion-51.js');
 const PREFIX = 'lustero-studio-';
 const CACHE = PREFIX + VERSION + '-root';
 const SHELL = [
@@ -8,17 +8,17 @@ const SHELL = [
   './materials.js', './material-revision.js', './brush-collection.js', './brush-exchange.js', './masks.js', './patterns.js', './pattern-panel.js',
   './vendor/jsqr.js', './vendor/qrcode.js', './vendor/fflate.js',
   './brushes.js', './brush-panel.js', './colors.js', './color-panel.js', './geometry.js', './drawing-tools.js', './raster.js', './smart-stroke.js', './layer-effects.js', './layer-groups.js', './selection-edit.js', './dynamic-ink.js', './vector-ink.js',
-  './icons.js', './icon-fallbacks.js', './art-release.js', './manifest.webmanifest',
+  './icons.js', './icon-fallbacks.js', './art-release.js', './art-expansion-51.js', './vintage-paper.js', './manifest.webmanifest',
   './assets/logo-ds-32.png', './assets/logo-ds-180.png', './assets/logo-ds-192.png', './assets/logo-ds-512.png',
   './assets/logo-ds-maskable-512.png',
   './assets/logo-oficial.webp', './assets/vinheta.mp4'
 ];
 
 const ART = globalThis.lusteroArtRelease;
-const ART_ROOT = './' + ART.root;
+const RELEASES = [ART, globalThis.lusteroArtExpansion];
 const ART_PATH = /^([^/]+)\/([a-z0-9-]+)\.png$/;
 const THEME_BY_FOLDER = new Map(Object.entries(ART.folders).map(([theme, folder]) => [folder, theme]));
-const artPath = (theme, id) => ART_ROOT + ART.folders[theme] + '/' + id + '.png';
+const artPath = (release, theme, id) => './' + release.root + ART.folders[theme] + '/' + id + '.png';
 const DARK_STARTUP = [
   'brush', 'brush-edit', 'brush-library', 'brush-sheet', 'center', 'close', 'color', 'eraser',
   'exchange', 'eye', 'eyedropper', 'export', 'fill', 'focus', 'gallery', 'gradient', 'hand', 'help',
@@ -27,12 +27,12 @@ const DARK_STARTUP = [
   'swap', 'transform', 'tutorial', 'undo', 'zoom-in', 'zoom-out'
 ];
 
-async function artResponse(request, theme, id) {
-  const art = await caches.open('lustero-art-' + ART.revision + '-' + theme);
+async function artResponse(request, release, theme, id) {
+  const art = await caches.open('lustero-art-' + release.revision + '-' + theme);
   const cached = request.cache === 'reload' ? null :
     (await art.match(request)) ?? (await caches.match(request, { cacheName: CACHE }));
   if (cached) return cached;
-  const fallback = new URL(artPath(theme, id), self.registration.scope);
+  const fallback = new URL(artPath(release, theme, id), self.registration.scope);
   try {
     const response = await fetch(request);
     if (response.ok && response.headers.get('content-type')?.startsWith('image/')) {
@@ -48,7 +48,7 @@ async function artResponse(request, theme, id) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) =>
-    cache.addAll([...SHELL, ...DARK_STARTUP.map((id) => artPath('Dark', id))]
+    cache.addAll([...SHELL, ...DARK_STARTUP.map((id) => artPath(ART, 'Dark', id))]
       .map((path) => new Request(path, { cache: 'reload' })))));
 });
 
@@ -64,10 +64,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || !url.href.startsWith(self.registration.scope)) return;
   const relative = url.href.slice(self.registration.scope.length).split('?')[0];
-  const art = relative.startsWith(ART.root) && ART_PATH.exec(relative.slice(ART.root.length));
+  const release = RELEASES.find(({ root }) => relative.startsWith(root));
+  const art = release && ART_PATH.exec(relative.slice(release.root.length));
   const theme = art && THEME_BY_FOLDER.get(art[1]);
   if (theme) {
-    event.respondWith(artResponse(request, theme, art[2]));
+    event.respondWith(artResponse(request, release, theme, art[2]));
     return;
   }
   event.respondWith((async () => {

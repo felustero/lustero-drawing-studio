@@ -1,0 +1,26 @@
+﻿função,id,status,ordem,observação
+Grupo de camadas,layer-group,exportado; ID proposto sem colisão,48–49,Pasta com duas folhas empilhadas.
+Seleção múltipla de camadas,layer-select-multiple,exportado; ID proposto sem colisão,48–49,Duas camadas marcadas entre três.
+Intersectar seleção,select-intersect,exportado; ID proposto sem colisão,48–49,Realçar somente a sobreposição de duas regiões.
+Inverter máscara,mask-invert,exportado; ID proposto sem colisão,48–49,Trocar regiões de máscara clara e escura.
+Criar projeto a partir de imagem,project-from-image,exportado; ID proposto sem colisão,48–49,Criar documento a partir de imagem.
+Ajustar imagem ao canvas,image-fit-canvas,exportado; ID proposto sem colisão,48–49,Enquadrar a imagem no canvas.
+Substituir imagem,image-replace,exportado; ID proposto sem colisão,48–49,Trocar imagem atual por outra.
+Suavizar borda da seleção,select-feather,exportado; ID proposto sem colisão,48–49,Aplicar transição suave à máscara de seleção.
+Smart Stroke,smart-stroke,exportado; ID proposto sem colisão,49–50,Assistência inteligente ao traço: transição de traço irregular para suave.
+Smart Shape,smart-shape,exportado; ID proposto sem colisão,49–50,Reconhecimento e correção de formas geométricas.
+Smart Curve,smart-curve,exportado; ID proposto sem colisão,49–50,Reconhecimento e correção editável de curvas orgânicas.
+Dynamic Ink,dynamic-ink,exportado; ID proposto sem colisão,49–50,Dinâmica de tinta e perfil de espessura variável.
+Importar imagem como camada,image,reaproveitamento,48–50,Existente; preservar
+Galeria de projetos,gallery,reaproveitamento,48–50,Existente; preservar
+Referência flutuante,reference,reaproveitamento,48–50,Existente; preservar
+Nova camada,layer-add,reaproveitamento,48–50,Existente; preservar
+Importar de câmera,scan,reaproveitamento,48–50,Reutilizar em contexto de captura
+Colar,paste,reaproveitamento,48–50,Ação contextual
+Estabilização,smoothing,reaproveitamento,48–50,Existente; diferenciar de Smart Stroke e Smart Curve
+Máscara de camada,layer-mask,reaproveitamento,48–50,Existente; preservar
+Clipping,clip-mask,reaproveitamento,48–50,Existente; candidato a refinamento futuro
+Bloqueio alfa,alpha-lock,reaproveitamento,48–50,Existente; preservar
+Agrupar,group,reaproveitamento,48–50,Ação contextual distinta de layer-group
+Desagrupar,ungroup,reaproveitamento,48–50,Ação contextual distinta de layer-group
+Largura do pincel,size,reaproveitamento,48–50,Controle existente; Dynamic Ink é modo de assistência
