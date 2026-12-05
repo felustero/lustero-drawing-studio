@@ -34,6 +34,12 @@ Um pacote `.lustbrush` pode carregar `brush.dynamicInk`. Inclui `mode` (`virtual
 
 A amostra original é um estudo técnico de um retrato, produzido com o motor de traço e formas básicas do Canvas. Mostra cachos, sobrancelhas, óculos, olhos, sombras e hachuras. Ela foi construída para esta validação. [Amostra original](docs/homologacao/ordem-50/amostra-rubber-hose.png) · [Prévia da curva editável no editor](docs/homologacao/ordem-50/dynamic-ink-no-editor.png)
 
+## Verificação da candidata
+
+Em 05/12/2026, a alpha.7 foi publicada no endereço experimental. No WebKit com viewport de iPhone, uma sessão sem login trocou os quatro temas, perdeu a conexão, reabriu um projeto do IndexedDB, reposicionou a imagem e salvou um traço com um pincel Dynamic Ink criado offline. O Service Worker da 0.4.0 em produção foi conferido byte a byte.
+
+A suíte passou em 48 de 48 testes, sem omissões, preservando os 42 da alpha.6. Foram testados a dinâmica separada da suavização, o afinamento, a persistência do perfil de pincel, o Bézier com largura variável, as oito paletas, a edição da guia e a restauração do arquivo editável entre Chromium e WebKit, com nova exportação SVG. A produção e a candidata usam origens distintas, e backups editáveis transferem os documentos entre elas. [Código da alpha.7](https://github.com/felustero/lustero-drawing-studio/tree/development/dynamic-ink-50) · [Base de recuperação alpha.6](https://github.com/felustero/lustero-drawing-studio/tree/development/arte-final-49)
+
 ## Fases seguintes
 
 Continuam em aberto a curadoria completa das seis coleções de materiais, guias de escrita, captação e biblioteca pessoal de assinaturas, Vintage Finish não destrutivo, os 15 exercícios da Academy e a comparação com as cinco referências oficiais. A implementação de elementos repetitivos pode aproveitar os controles de direção, espaçamento e escala do Pattern Studio. A exportação em SVG aproxima o contorno por amostragem do arco, com possível perda de detalhe em espirais muito apertadas a grandes larguras. A pressão física e o encadeamento de traços longos ainda precisam de teste físico no Safari. Os IDs pendentes para o Work incluem `dynamic-ink`, `virtual-pressure`, `ink-profile`, `taper`, `vintage-finish`, `signature-library` e `rubber-hose-academy`.
