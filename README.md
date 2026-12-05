@@ -2,7 +2,11 @@
 
 PWA da Lustero Company para desenho manual. A versão 0.4.0 revisa os pincéis especiais e organiza os controles do Brush & Pattern Studio. Funciona em HTTPS no [GitHub Pages](https://felustero.github.io/lustero-drawing-studio/).
 
-## Candidata de desenho · 0.5.0-alpha.5
+## Candidata atual · 0.5.0-alpha.8
+
+A expansão adiciona 48 PNGs oficiais do Work, totalizando 213 identificadores em Classic, Glass, Dark e Light. Onze funções usam as novas artes no editor. A candidata também oferece substituição de imagem em camada editável e a primeira versão do papel Vintage Finish. [Abrir candidata](https://lustero-icon-system-2-teste.furrypaddock64.chatgpt.site/) · [Relatório e homologação da Ordem 51](ORDEM-51.md)
+
+## Histórico · candidata de desenho 0.5.0-alpha.5
 
 Em **Camadas → + → Importar imagem**, selecione uma foto ou arquivo e escolha **Camada**, **Referência** ou **Guia**. Arraste na prévia, ajuste escala, rotação ou espelhamento e confirme. Use **Editar camada → Posicionar imagem** para ajustar de novo. Desbloqueie referências e guias antes de reposicioná-los. A opção **Galeria → Novo a partir de imagem** cria um documento com as dimensões da imagem normalizada.
 

@@ -2,6 +2,10 @@
 
 A revisão 0.4.0 partiu de `fd4222abd5ca5d97051f2dabdfe316c354321a56`, a versão 0.3.0 em `main:/docs`. O trabalho funcional foi desenvolvido na branch `release/materials-interface`. O catálogo dos quatro temas, os arquivos oficiais e o pacote de integração ficam no Google Drive, na pasta LUSTERO DRAWING STUDIO — DESIGN SYSTEM.
 
+## Ordem 51 · candidata 0.5.0-alpha.8
+
+A branch `development/icon-system-expansion-51` parte da alpha.7 e integra 48 PNGs oficiais do Work. O manifesto lista 213 IDs e 852 PNGs. Onze IDs novos estão no editor. `select-feather` aguarda a transição gradual de alfa. A candidata acrescenta substituição de imagem com histórico e papel Vintage Finish opcional. Os 53 testes passaram. Siga pelo feathering, acabamento não destrutivo ou homologação no Safari físico. [Relatório, manifesto e capturas](ORDEM-51.md)
+
 ## Ordem 50 · Dynamic Ink
 
 A alpha.7 estende a arte-final com perfis de pressão e espessura, afilamento, curvas Bézier com largura variável, guias adicionais e oito paletas. [Relatório e homologação](ORDEM-50.md)
