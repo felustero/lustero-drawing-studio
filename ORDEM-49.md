@@ -24,6 +24,8 @@ O `.lustero` continua na versão 2 e a leitura de v1 permanece. Os campos opcion
 
 ## Testes e desempenho
 
+A alpha.6 abriu por HTTPS em uma sessão nova, sem login. No WebKit com viewport de iPhone, validamos a troca dos quatro temas, o corte de rede e a reabertura de uma imagem posicionável. A comparação byte a byte confirmou o Service Worker da 0.4.0 intacto no GitHub Pages.
+
 Passaram 42 testes sem omissões, incluindo os 30 anteriores. Foram usados Chromium, WebKit e dimensões emuladas de iPhone, iPad e Android. O backup com dois recortes, máscara e grupo foi produzido no Chromium e reaberto no WebKit. As amostras sintéticas de inclinação e pressão vieram de Pointer Events emulados. O teste de arte-final usou construções originais do motor. Ziggy ainda depende do esboço autorizado. O ensaio físico segue pendente.
 
 | Intensidade (%) | Mediana do filtro para 15 gestos (ms) |
