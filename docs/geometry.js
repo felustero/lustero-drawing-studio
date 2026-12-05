@@ -1,4 +1,6 @@
 import { decorateCanvas, decorateSvg, validDecoration } from './materials.js';
+import { validInkContour } from './dynamic-ink.js';
+import { inkOutline } from './vector-ink.js';
 
 export const shapeNames = {
   circle: 'Círculo', oval: 'Oval', ellipse: 'Elipse', line: 'Linha reta', arc: 'Arco',
@@ -355,16 +357,24 @@ export function paintShape(ctx, shape) {
     ctx.fill(path);
   }
   if (shape.decoration) decorateCanvas(ctx, data, shape.stroke, shape.decoration, shape.closed);
-  else if (shape.width > 0) ctx.stroke(path);
+  else if (shape.inkProfile) {
+    ctx.fillStyle = shape.stroke;
+    ctx.fill(new Path2D(inkOutline(data, shape.inkProfile, shape.width, shape.closed)), 'evenodd');
+  } else if (shape.width > 0) ctx.stroke(path);
   ctx.restore();
 }
 
 export function svgShape(shape) {
   const data = pathData(shape);
   const fill = shape.closed && shape.fill ? shape.fill : 'none';
-  const stroke = shape.decoration ? 'none' : shape.stroke;
+  const stroke = shape.decoration || shape.inkProfile ? 'none' : shape.stroke;
   const base = `<path d="${data}" fill="${fill}" stroke="${stroke}" stroke-width="${shape.width}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  return base + (shape.decoration ? decorateSvg(data, shape.stroke, shape.decoration, shape.closed) : '');
+  if (shape.decoration) return base + decorateSvg(data, shape.stroke, shape.decoration, shape.closed);
+  if (shape.inkProfile) {
+    const outline = inkOutline(data, shape.inkProfile, shape.width, shape.closed);
+    return base + `<path d="${outline}" fill="${shape.stroke}" fill-rule="evenodd"/>`;
+  }
+  return base;
 }
 
 export function refreshVector(layer) {
@@ -406,6 +416,7 @@ export function validShape(shape) {
     && shape.rx > 0 && shape.ry > 0 && shape.width >= 0 && shape.width <= 200
     && typeof shape.closed === 'boolean' && /^#[\da-f]{6}([\da-f]{2})?$/i.test(shape.stroke)
     && (shape.fill === null || /^#[\da-f]{6}([\da-f]{2})?$/i.test(shape.fill))
+    && (shape.inkProfile === undefined || validInkContour(shape.inkProfile))
     && (shape.decoration === undefined || validDecoration(shape.decoration))
     && (shape.sides === undefined || Number.isInteger(shape.sides) && shape.sides >= 3 && shape.sides <= 20)
     && (shape.sweep === undefined || Number.isFinite(shape.sweep) && Math.abs(shape.sweep) <= TAU)

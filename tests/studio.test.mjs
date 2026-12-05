@@ -15,7 +15,7 @@ const types = {
 let browser;
 let server;
 let url;
-let workerVersion = '0.5.0-alpha.6';
+let workerVersion = '0.5.0-alpha.7';
 let disconnectServer = false;
 
 before(async () => {
@@ -27,7 +27,7 @@ before(async () => {
     const file = path.slice(prefix.length) || 'index.html';
     try {
       let body = await readFile(new URL('../docs/' + file, import.meta.url));
-      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.6'", `VERSION = '${workerVersion}'`);
+      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.7'", `VERSION = '${workerVersion}'`);
       response.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-store' }).end(body);
     } catch {
       response.writeHead(404).end();
@@ -438,7 +438,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     await ready(next);
     await next.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.includes('lustero-studio-0.4.1-test-root') && !keys.includes('lustero-studio-0.5.0-alpha.6-root');
+      return keys.includes('lustero-studio-0.4.1-test-root') && !keys.includes('lustero-studio-0.5.0-alpha.7-root');
     });
     assert.equal(await opaquePixels(next), connectedArt);
     assert.deepEqual(errors, []);
@@ -1904,6 +1904,173 @@ test('Pointer Events de caneta variam a largura quando autorizados pelo ajuste',
       return count;
     }));
     assert.ok(widths[0] > 5 && widths[1] > widths[0] * 1.6, String(widths));
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('Dynamic Ink salva o perfil, mantém a largura variável no Bézier e exporta SVG', async () => {
+  const { context, page, errors } = await open();
+  let transfer;
+  try {
+    await choose(page, 'Editar pincel');
+    await page.locator('summary').getByText('Lustero Dynamic Ink', { exact: true }).click();
+    await page.getByRole('checkbox', { name: 'Ativar Dynamic Ink' }).check();
+    await page.getByLabel('Perfil inicial', { exact: true }).selectOption('hair');
+    await page.getByRole('textbox', { name: 'Nome', exact: true }).fill('Mechas de teste');
+    await page.getByRole('spinbutton', { name: 'Espessura', exact: true }).fill('38');
+    await choose(page, 'Salvar como pincel');
+    assert.equal(await page.locator('#brush-label').textContent(), 'Mechas de teste');
+    await page.reload();
+    await ready(page);
+    await choose(page, 'Configurações');
+    await page.locator('summary').getByText('Desenho', { exact: true }).click();
+    await page.getByLabel('Suavizar curvas orgânicas ao manter o dedo pressionado').check();
+    await choose(page, 'Fechar');
+    await roughCurve(page);
+    assert.ok(await page.locator('#overlay path[fill-rule="evenodd"]').count());
+    if (process.env.STUDIO_ORDER50_CAPTURES) {
+      await page.screenshot({ path: join(process.env.STUDIO_ORDER50_CAPTURES, 'dynamic-ink-no-editor.png') });
+    }
+    await choose(page, 'Ajustar');
+    await page.getByLabel('Meio do perfil de tinta (%)').fill('70');
+    await choose(page, 'Aplicar ajustes');
+    await choose(page, 'Aplicar');
+    await ready(page);
+    await choose(page, 'Exportar');
+    let download = page.waitForEvent('download', { timeout: 15000 });
+    await choose(page, 'Backup editável');
+    transfer = await readFile(await (await download).path());
+    const record = JSON.parse(transfer);
+    const [curve] = record.layers.flatMap(layer => layer.objects ?? []);
+    assert.equal(curve.kind, 'bezier');
+    assert.equal(curve.inkProfile.cap, 'point');
+    assert.equal(curve.inkProfile.weights.length, 33);
+    assert.ok(Math.max(...curve.inkProfile.weights) > curve.inkProfile.weights.at(-1) * 3);
+    await choose(page, 'Exportar');
+    download = page.waitForEvent('download', { timeout: 15000 });
+    await choose(page, 'SVG vetorial');
+    assert.match(await readFile(await (await download).path(), 'utf8'), /fill-rule="evenodd"/);
+    await page.reload();
+    await ready(page);
+    assert.ok(await opaquePixels(page) > 1200);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+  if (process.env.STUDIO_WEBKIT) {
+    const engine = await (await import('playwright')).webkit.launch();
+    try {
+      const target = await engine.newPage({ viewport: { width: 1180, height: 820 } });
+      await target.goto(url);
+      await ready(target);
+      await choose(target, 'Galeria');
+      await target.locator('#backup-file').setInputFiles({ name: 'Dynamic Ink.lustero', mimeType: 'application/json', buffer: transfer });
+      await target.getByRole('dialog').waitFor({ state: 'hidden' });
+      await ready(target);
+      assert.ok(await opaquePixels(target) > 1200);
+      await choose(target, 'Exportar');
+      const pending = target.waitForEvent('download');
+      await choose(target, 'SVG vetorial');
+      assert.match(await readFile(await (await pending).path(), 'utf8'), /fill-rule="evenodd"/);
+    } finally { await engine.close(); }
+  }
+});
+
+test('coleções vintage têm oito paletas novas e guias editáveis sem gravar pixels', async () => {
+  const { context, page, errors } = await open();
+  try {
+    await choose(page, 'Cor');
+    const palette = page.locator('#palette-name');
+    for (const name of ['Silent Cartoon', 'Sepia Ink', 'Vintage Technicolor', 'Retro Portrait', 'Classic Monochrome',
+      'Antique Paper', 'Muted Cartoon', 'Vintage Poster']) {
+      await palette.selectOption({ label: name });
+      assert.ok(await page.locator('#palette .swatch').count() >= 6);
+    }
+    await choose(page, 'Gerenciar paletas');
+    await choose(page, 'Duplicar paleta ativa');
+    await page.getByRole('textbox', { name: 'Nome da paleta', exact: true }).fill('Pôster pessoal');
+    await choose(page, 'Salvar paleta');
+    assert.equal(await palette.inputValue(), 'Pôster pessoal');
+
+    await choose(page, 'Réguas e guias');
+    await page.getByRole('combobox', { name: 'Tipo de régua' }).selectOption('lab');
+    const guides = page.getByRole('combobox', { name: 'Guia Rubber Hose' });
+    await guides.selectOption({ label: 'Cabelos cacheados' });
+    await page.getByLabel('Opacidade da guia (%)').fill('34');
+    await choose(page, 'Posicionar na tela');
+    await choose(page, 'Concluir régua');
+    assert.ok(await page.locator('#overlay .guide').count() > 0);
+    assert.equal(await opaquePixels(page), 0);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('renderiza no Canvas uma amostra original de cachos, contorno, óculos e hachuras', async () => {
+  const { context, page, errors } = await open();
+  try {
+    const result = await page.evaluate(async () => {
+      const { Trail, finishInk, makeCanvas } = await import('./engine.js');
+      const { inkProfiles } = await import('./dynamic-ink.js');
+      const art = makeCanvas(800, 650);
+      const ctx = art.getContext('2d');
+      ctx.fillStyle = '#F5E4C6'; ctx.fillRect(0, 0, 800, 650);
+      ctx.fillStyle = '#321E28'; ctx.font = '600 28px Georgia';
+      ctx.fillText('Rubber Hose · amostra original do motor', 37, 57);
+      ctx.font = '15px system-ui';
+      ctx.fillText('Ponta afunilada, pressão virtual, óculos e hachuras', 39, 84);
+
+      const base = { tip: 'solid', spacing: 10, flow: 100, hardness: 100, aspect: 1 };
+      const line = (samples, width, color, profile, pen = {}) => {
+        const ink = makeCanvas(art.width, art.height);
+        const surface = ink.getContext('2d');
+        const points = samples.map(([x, y], i) => ({ x, y, time: i * 9 }));
+        const brush = { ...base, ...pen, ...(profile ? { dynamicInk: profile } : {}) };
+        const trail = new Trail(surface, points[0], { color, scale: 1, smoothing: 50, adaptive: true, size: width }, brush);
+        for (const point of points.slice(1, -1)) trail.move(point);
+        finishInk(surface, [[trail, points.at(-1)]]);
+        ctx.drawImage(ink, 0, 0);
+        ink.width = ink.height = 1;
+      };
+      const points = (count, sample) => Array.from({ length: count }, (_, i) => sample(i / (count - 1)));
+      const oval = (x, y, rx, ry) => points(80, t => [x + rx * Math.cos(t * 2 * Math.PI), y + ry * Math.sin(t * 2 * Math.PI)]);
+      const strict = '#392330';
+      const elastic = { ...inkProfiles.elastic, cap: 'round', start: 9, end: 12 };
+      ctx.fillStyle = '#DFAD8B';
+      ctx.beginPath(); ctx.ellipse(400, 336, 132, 153, 0, 0, Math.PI * 2); ctx.fill();
+      line(oval(400, 336, 132, 153), 11, strict, elastic);
+      for (const center of [[308,220],[359,192],[414,177],[475,194],[507,235],[290,263]]) {
+        const [x,y] = center;
+        line(points(76, t => {
+          const a = 4.8 * Math.PI * t;
+          const r = 41 - t * 38 + 3 * Math.sin(7 * t);
+          return [x + Math.cos(a) * r, y + Math.sin(a) * r];
+        }), 17, strict, inkProfiles.hair);
+      }
+      for (const x of [342, 458]) {
+        line(oval(x, 321, 46, 33), 7, strict, elastic);
+        ctx.fillStyle = strict;
+        ctx.beginPath(); ctx.moveTo(x, 322); ctx.ellipse(x, 321, 12, 19, 0, -.4, Math.PI * 1.55); ctx.closePath(); ctx.fill();
+        line(points(34, t => [x - 32 + t * 64, 269 - 18 * Math.sin(Math.PI * t)]), 12, strict, inkProfiles.hair);
+      }
+      line(points(40,t=>[388 + t * 24, 320 + 7 * Math.sin(Math.PI * t)]), 6, strict, elastic);
+      line(points(36,t=>[378 + t * 43, 365 + 23 * Math.sin(Math.PI * t)]), 8, '#844934', inkProfiles.hair);
+      line(points(54,t=>[354 + t * 94, 412 + 30 * Math.sin(Math.PI * t)]), 11, strict, inkProfiles.hair);
+      ctx.fillStyle = '#8B5346';
+      ctx.beginPath(); ctx.moveTo(364,475); ctx.quadraticCurveTo(405,505,435,475); ctx.lineTo(453,535);
+      ctx.quadraticCurveTo(399,568,344,534); ctx.closePath(); ctx.fill();
+      for (let i = 0; i < 12; i++) {
+        line(points(8,t=>[351 + i * 8 + t * 11, 514 + t * 23]), 3, strict, elastic);
+      }
+      line(points(40,t => [269+t*262, 591 - 45*Math.sin(Math.PI*t)]), 14, strict, inkProfiles.calligraphy);
+      ctx.fillStyle = '#835540'; ctx.font = '15px system-ui';
+      ctx.fillText('Estudo técnico. Ilustração desenhada com Canvas e traços do Lustero.', 39, 625);
+      return art.toDataURL().split(',')[1];
+    });
+    const png = Buffer.from(result, 'base64');
+    assert.equal(png.readUInt32BE(16), 800);
+    assert.ok(png.length > 30000);
+    if (process.env.STUDIO_ORDER50_CAPTURES) {
+      const { writeFile } = await import('node:fs/promises');
+      await writeFile(join(process.env.STUDIO_ORDER50_CAPTURES, 'amostra-rubber-hose.png'), png);
+    }
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

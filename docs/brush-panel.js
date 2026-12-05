@@ -5,9 +5,10 @@ import { materialNames } from './materials.js';
 import { maskFromPng } from './masks.js';
 import { brushFields, paintTools, presets, tipNames } from './brushes.js';
 import { rgba } from './colors.js';
-import { clamp, makeCanvas, Trail } from './engine.js';
+import { clamp, finishInk, makeCanvas, Trail } from './engine.js';
 import { canvasBlob, download } from './projects.js';
 import { strokeAssist } from './smart-stroke.js';
+import { inkDefaults, inkFields, inkProfiles } from './dynamic-ink.js';
 
 const categories = ['Esboço', 'Contorno', 'Pintura', 'Acabamento', ...collectionCategories, 'Favoritos', 'Recentes', 'Personalizados'];
 
@@ -33,7 +34,9 @@ export function trace(ctx, options, color, secondary = '#f5e4c6') {
   for (let index = 1; index <= steps; index++) {
     const t = index / steps;
     time += .65 + 5 * Math.sin(t * Math.PI) ** 2;
-    trail.move({ x: width * (.079 + t * .84), y: height * (baseline + .15 * Math.sin(2 * Math.PI * t) - .12 * Math.sin(4 * Math.PI * t)), time }, index === steps);
+    const point = { x: width * (.079 + t * .84), y: height * (baseline + .15 * Math.sin(2 * Math.PI * t) - .12 * Math.sin(4 * Math.PI * t)), time };
+    if (index === steps) finishInk(ink.getContext('2d'), [[trail, point]]);
+    else trail.move(point);
   }
   ctx.save();
   ctx.globalAlpha = options.opacity / 100 * (options.erase || options.smudge ? 1 : rgba(color)[3] / 255);
@@ -139,7 +142,8 @@ function stampPad(options, color, secondary) {
   function point(event) {
     const rect = canvas.getBoundingClientRect();
     return { x: (event.clientX - rect.x) * canvas.width / rect.width,
-      y: (event.clientY - rect.y) * canvas.height / rect.height, time: event.timeStamp };
+      y: (event.clientY - rect.y) * canvas.height / rect.height, time: event.timeStamp,
+      pressure: event.pointerType === 'pen' && event.pressure > 0 ? event.pressure : undefined };
   }
   function clean() {
     committed.clearRect(0, 0, hold.width, hold.height);
@@ -170,7 +174,7 @@ function stampPad(options, color, secondary) {
   function finish(event) {
     if (event.pointerId !== pointer) return;
     if (event.type === 'pointerup') {
-      trail.move(point(event), true);
+      finishInk(brushCtx, [[trail, point(event)]]);
       committed.globalAlpha = brush.opacity / 100;
       committed.globalCompositeOperation = brush.erase ? 'destination-out' : 'source-over';
       committed.drawImage(ink, 0, 0);
@@ -333,7 +337,7 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
     return true;
   }
 
-  function editor() {
+  function editor({ showInk = false } = {}) {
     const current = brush();
     if (!current) return;
     const name = field('text', { value: current.label, maxLength: 48, required: true });
@@ -355,6 +359,53 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
       .map(([key, label, maxLength]) => ({ key, label, input: field('text', { value: current[key] ?? '', maxLength }) }));
     const masks = Object.fromEntries(['customTip', 'altTip', 'paperTip'].filter((key) => current[key]).map((key) => [key, current[key]]));
     const own = Object.hasOwn(preferences.customBrushes, current.id);
+    const profile = current.dynamicInk ?? inkDefaults;
+    const inkEnabled = field('checkbox', { checked: !!current.dynamicInk });
+    const inkMode = document.createElement('select');
+    inkMode.setAttribute('aria-label', 'Origem da pressão');
+    for (const [value, text] of [['virtual', 'Pressão virtual'], ['pen', 'Pressão da caneta'], ['mix', 'Pressão combinada']]) {
+      inkMode.add(new Option(text, value));
+    }
+    inkMode.value = profile.mode;
+    const inkCap = document.createElement('select');
+    inkCap.setAttribute('aria-label', 'Extremidades');
+    inkCap.append(new Option('Arredondadas', 'round'), new Option('Pontiagudas', 'point'));
+    inkCap.value = profile.cap;
+    const inkInputs = inkFields.map(([key, label, min, max]) => ({ key, label, input: field('number', {
+      value: profile[key], min, max, step: 'any', required: true
+    }) }));
+    const startingProfile = document.createElement('select');
+    startingProfile.setAttribute('aria-label', 'Perfil inicial');
+    startingProfile.append(new Option('Personalizado', ''), new Option('Contorno elástico', 'elastic'),
+      new Option('Cachos e mechas', 'hair'), new Option('Caligrafia', 'calligraphy'));
+    startingProfile.onchange = () => {
+      const value = inkProfiles[startingProfile.value];
+      if (!value) return;
+      inkMode.value = value.mode;
+      inkCap.value = value.cap;
+      for (const item of inkInputs) item.input.value = value[item.key];
+      syncInk();
+    };
+    const inkGroup = document.createElement('details');
+    inkGroup.className = 'settings-category ink-editor';
+    inkGroup.open = showInk;
+    inkGroup.append(Object.assign(document.createElement('summary'), { textContent: 'Lustero Dynamic Ink' }));
+    const inkControls = document.createElement('div');
+    inkControls.append(labelWith('Ativar Dynamic Ink', inkEnabled, true), labelWith('Perfil inicial', startingProfile),
+      labelWith('Origem da pressão', inkMode), labelWith('Extremidades', inkCap),
+      ...inkInputs.map(({ label, input }) => labelWith(label, input)));
+    inkGroup.append(inkControls);
+    const syncInk = () => {
+      inkEnabled.disabled = !!effect.value || current.smudge === true;
+      startingProfile.disabled = inkMode.disabled = inkCap.disabled = inkEnabled.disabled || !inkEnabled.checked;
+      for (const item of fields) {
+        if (['startTaper', 'endTaper', 'velocity'].includes(item.key)) item.input.disabled = !inkMode.disabled;
+      }
+      for (const item of inkInputs) item.input.disabled = inkMode.disabled || (item.key === 'mix' && inkMode.value !== 'mix');
+    };
+    for (const item of [effect, inkEnabled, inkMode]) item.addEventListener('change', syncInk);
+    syncInk();
+
 
     function draft() {
       const value = { ...current, ...masks, label: name.value.trim(), tip: tip.value };
@@ -365,6 +416,10 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
       for (const { key, input } of [...fields, ...details]) value[key] = input.type === 'number' ? Number(input.value) : input.value;
       for (const { key, input } of booleans) value[key] = input.checked;
       if (value.material) { delete value.smudge; delete value.erase; delete value.customTip; delete value.altTip; }
+      if (inkEnabled.checked && !inkEnabled.disabled) {
+        value.dynamicInk = { mode: inkMode.value, cap: inkCap.value };
+        for (const { key, input } of inkInputs) value.dynamicInk[key] = input.valueAsNumber;
+      } else delete value.dynamicInk;
       return value;
     }
 
@@ -376,7 +431,7 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
         if (!file.files[0]) return;
         try {
           masks[key] = await maskFromPng(file.files[0], key === 'paperTip' ? 'paper' : 'tip');
-          if (key !== 'paperTip') effect.value = '';
+          if (key !== 'paperTip') { effect.value = ''; syncInk(); }
           notify(label + ' carregada.');
         } catch (error) { notify(error.message); }
       };
@@ -385,7 +440,8 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
       textureControls.push(group);
     }
     function saveBrush(copy) {
-      if (fields.some(({ input }) => !input.reportValidity()) || !name.reportValidity()) return;
+      if (fields.some(({ input }) => !input.reportValidity()) ||
+        inkInputs.some(({ input }) => !input.reportValidity()) || !name.reportValidity()) return;
       const result = draft();
       if (copy && result.label === current.label) result.label = result.label.slice(0, 39) + ' (cópia)';
       try {
@@ -402,7 +458,7 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
     }
 
     const form = formWith(own ? 'Salvar pincel' : 'Salvar como pincel', () => saveBrush(false),
-      labelWith('Nome', name), labelWith('Textura da ponta', tip), labelWith('Material', effect),
+      labelWith('Nome', name), labelWith('Textura da ponta', tip), labelWith('Material', effect), inkGroup,
       ...fields.map(({ label, input }) => labelWith(label, input)),
       ...booleans.map(({ name, input }) => labelWith(name, input, true)),
       ...textureControls, ...details.map(({ label, input }) => labelWith(label, input)));
@@ -458,5 +514,6 @@ export function connectBrushes({ $, preferences, save, button, labelWith, formWi
       return sample;
     }
   });
-  return { brush, render, addPattern, remember, togglePaint, showCategory: (name) => { activeCategory = category.value = name; search.value = ''; library(); } };
+  return { brush, render, addPattern, remember, togglePaint, editInk: () => editor({ showInk: true }),
+    showCategory: (name) => { activeCategory = category.value = name; search.value = ''; library(); } };
 }

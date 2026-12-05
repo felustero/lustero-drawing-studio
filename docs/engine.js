@@ -3,6 +3,7 @@ import { canvasPattern } from './patterns.js';
 import { brushDamage } from './materials.js';
 import { Dabs } from './brushes.js';
 import { AdaptiveStroke } from './smart-stroke.js';
+import { InkDynamics, canUseDynamicInk } from './dynamic-ink.js';
 import { clippingBase, layerGroup } from './layer-effects.js';
 
 export const PAPER = '#fff9ef';
@@ -55,15 +56,22 @@ export class Trail {
     this.pattern = this.brush.pattern ? canvasPattern(ctx, {
       type: this.brush.pattern, ...this.brush.patternSettings, color: settings.color
     }, this.brush.patternImage) : null;
-    this.continuous = this.pattern || !settings.penInput && !this.brush.material && !brush.customTip && !brush.altTip && !brush.paperTip && !brush.jitter && !brush.pigment && !brush.startTaper && !brush.endTaper && tip === 'solid' && hardness === 100 && flow === 100 && aspect === 1 && !scatter && !grain && !velocity && !smudge && !taper && spacing <= 20;
+    if (brush.dynamicInk && canUseDynamicInk(brush)) {
+      this.dynamics = new InkDynamics(brush.dynamicInk, settings.size, start.pressure, settings.finalInkLength);
+      if (settings.finalInkLength === undefined) {
+        this.inkSamples = [start];
+        this.inkWidths = [[0, this.dynamics.current]];
+      }
+    }
+    this.continuous = this.pattern || !this.dynamics && !settings.penInput && !this.brush.material && !brush.customTip && !brush.altTip && !brush.paperTip && !brush.jitter && !brush.pigment && !brush.startTaper && !brush.endTaper && tip === 'solid' && hardness === 100 && flow === 100 && aspect === 1 && !scatter && !grain && !velocity && !smudge && !taper && spacing <= 20;
     if (!this.continuous) this.dabs = new Dabs(ctx, this.brush, { ...this.settings, color: erase ? '#000000' : this.settings.color });
     this.filtered = this.raw = start;
     if (settings.adaptive) this.adaptive = new AdaptiveStroke(start, settings.smoothing, settings.scale);
     this.weight = 1;
     this.pressure = start.pressure;
     this.length = 0;
-    this.position = { ...start, radius: settings.size * this.pressureFactor() *
-      (1 - (brush.startTaper === undefined ? taper ?? 0 : brush.startTaper / 100) * .57) / 2 };
+    const entry = (1 - (brush.startTaper === undefined ? taper ?? 0 : brush.startTaper / 100) * .57) * this.pressureFactor();
+    this.position = { ...start, radius: settings.size * (this.dynamics?.thickness(0) ?? entry) / 2 };
     this.bounds = null;
     this.damage = null;
     this.mark(this.position);
@@ -132,15 +140,23 @@ export class Trail {
     }
     this.length += distance;
     if (point.pressure !== undefined) this.pressure = point.pressure;
+    if (this.dynamics) {
+      this.dynamics.update(this.speed, elapsed, this.pressure);
+      this.inkSamples?.push(point);
+      this.inkWidths?.push([this.length, this.dynamics.current]);
+      if (this.inkSamples?.length > 8192) this.inkSamples = this.inkWidths = null;
+    }
     const taper = this.brush.taper ?? 0;
     const startTaper = this.brush.startTaper === undefined ? taper : this.brush.startTaper / 100;
     const endTaper = this.brush.endTaper === undefined ? taper : this.brush.endTaper / 100;
     const entry = 1 - startTaper * .6 * Math.max(0, 1 - this.length / Math.max(2, this.settings.size * 3));
     const exit = end ? 1 - endTaper * .51 : 1;
+    const ratio = this.dynamics?.thickness(this.length, undefined, undefined, end) ??
+      this.weight * this.pressureFactor() * Math.min(entry, exit);
     const position = {
       x: end || next.corner ? next.x : (next.x + this.filtered.x) / 2,
       y: end || next.corner ? next.y : (next.y + this.filtered.y) / 2,
-      radius: Math.max(.36, this.settings.size * this.weight * this.pressureFactor() * Math.min(entry, exit) / 2),
+      radius: Math.max(.36, this.settings.size * ratio / 2),
       nibAngle: point.nibAngle
     };
     if (Math.hypot(position.x - this.position.x, position.y - this.position.y) >= .02) {
@@ -152,11 +168,44 @@ export class Trail {
     if (end) this.dabs?.finish();
   }
 
+  inkContour() {
+    if (!this.inkWidths?.length || this.length < 2) return undefined;
+    const weights = [];
+    let index = 1;
+    for (let step = 0; step <= 32; step++) {
+      const where = this.length * step / 32;
+      while (index < this.inkWidths.length - 1 && this.inkWidths[index][0] < where) index++;
+      const [start, a] = this.inkWidths[index - 1];
+      const [end, b] = this.inkWidths[index];
+      const value = a + (b - a) * clamp((where - start) / Math.max(.001, end - start), 0, 1);
+      weights.push(this.dynamics.thickness(where, value, this.length));
+    }
+    return { cap: this.brush.dynamicInk.cap, weights };
+  }
+
   takeDamage() {
     const bounds = this.damage;
     this.damage = null;
     return bounds;
   }
+}
+
+// Refine the terminal taper from the same pointer samples, without moving the geometry.
+export function finishInk(ctx, strokes, clearAll = false) {
+  const pairs = strokes.filter(([trail]) => trail);
+  for (const [trail, point] of pairs) trail.move(point, true);
+  let bounds = pairs.reduce((result, [trail]) => mergeBounds(result, trail.bounds), null);
+  if (!bounds || !pairs.every(([trail]) => trail.inkSamples && trail.length > 2) ||
+    !pairs.some(([trail]) => trail.brush.dynamicInk.end || trail.brush.dynamicInk.cap === 'point')) return bounds;
+  if (clearAll) ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  else ctx.clearRect(...rectArguments(bounds));
+  for (const [trail] of pairs) {
+    const points = trail.inkSamples;
+    const finished = new Trail(ctx, points[0], { ...trail.settings, finalInkLength: trail.length }, trail.brush);
+    for (let index = 1; index < points.length; index++) finished.move(points[index], index === points.length - 1);
+    bounds = mergeBounds(bounds, finished.bounds);
+  }
+  return bounds;
 }
 
 export class History {
@@ -353,11 +402,8 @@ export class Renderer {
   finish(point, history) {
     if (!this.stroke) return false;
     const { target, trail, mirrored, settings } = this.stroke;
-    if (point) {
-      trail.move(point, true);
-      if (mirrored) mirrored.move(settings.mirror(point) ?? point, true);
-    }
-    const bounds = mergeBounds(trail.bounds, mirrored?.bounds);
+    const bounds = point ? finishInk(this.inkCtx, [[trail, point], [mirrored, settings.mirror?.(point) ?? point]]) :
+      mergeBounds(trail.bounds, mirrored?.bounds);
     if (!bounds) {
       this.stroke = null;
       return false;

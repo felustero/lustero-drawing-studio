@@ -6,7 +6,15 @@ export const palettes = {
   Sépia: ['#F2E1BC', '#DFC69B', '#C5A474', '#A78154', '#836345', '#60452F', '#403022', '#241A12'],
   Monocromática: ['#FCFCFC', '#E0E0E0', '#B9B9B9', '#979797', '#727272', '#515151', '#303030', '#111111'],
   'Cinema vintage': ['#E9CFAB', '#D3AD70', '#AC5D54', '#7B363F', '#4B6C68', '#3F5158', '#444050', '#231F25'],
-  Technicolor: ['#FBDE97', '#F4B035', '#E96B39', '#C83441', '#AD438C', '#5354AB', '#23888A', '#41734D']
+  Technicolor: ['#FBDE97', '#F4B035', '#E96B39', '#C83441', '#AD438C', '#5354AB', '#23888A', '#41734D'],
+  'Silent Cartoon': ['#161313', '#45403A', '#70675D', '#ACA08D', '#D8C9B0', '#F9ECD4'],
+  'Sepia Ink': ['#2D1813', '#503025', '#824F37', '#BA885E', '#DFC4A0', '#F5E0BC'],
+  'Vintage Technicolor': ['#F3C46D', '#DF7857', '#A8363C', '#723F64', '#277D83', '#48633F', '#F9E5BC'],
+  'Retro Portrait': ['#321E28', '#725255', '#9E5F50', '#C88467', '#EFB998', '#F9DFC2', '#647879'],
+  'Classic Monochrome': ['#121014', '#38363B', '#585459', '#857D80', '#B6AFAC', '#E9E2D7', '#FFF9EF'],
+  'Antique Paper': ['#4D3B29', '#826443', '#AF865A', '#C9AB7D', '#E5CD9F', '#F5E4C6'],
+  'Muted Cartoon': ['#332B3A', '#616B63', '#8F9D83', '#B96C62', '#C29174', '#D4BF9F', '#EEE2C7'],
+  'Vintage Poster': ['#2B2523', '#782D31', '#BC4C3B', '#DC9D47', '#6A7B51', '#3A6672', '#F6E1B8']
 };
 
 const bound = (number, max) => Math.max(0, Math.min(max, Number(number) || 0));

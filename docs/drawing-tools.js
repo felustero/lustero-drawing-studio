@@ -30,7 +30,17 @@ const lab = {
   'Linha de ação': 'M.63-.9 C-.94-.49-.45.57.61.89',
   'Proporções': 'M0-1V1 M-.76-.91H.76M-.76-.27H.76M-.76.28H.76M-.76.91H.76 M-.52-.57a.52.34 0 1 0 1.04 0a.52.34 0 1 0-1.04 0',
   'Expressões': 'M-.75-.37Q-.48-.7-.2-.4 M.2-.47Q.48-.67.75-.34 M-.62.16Q0.73.62.16 M-.62.16Q0.95.62.16',
-  'Squash e stretch': 'M-1.02.13a.41.21 0 1 0 .82 0a.41.21 0 1 0-.82 0 M.23-.07a.28.67 0 1 0 .56 0a.28.67 0 1 0-.56 0 M-1.13.82H1.13'
+  'Squash e stretch': 'M-1.02.13a.41.21 0 1 0 .82 0a.41.21 0 1 0-.82 0 M.23-.07a.28.67 0 1 0 .56 0a.28.67 0 1 0-.56 0 M-1.13.82H1.13',
+  'Mandíbula': 'M-.85-.45 C-.84.1-.63.66-.27.84 Q0 1 .27.84 C.63.66.84.1.85-.45 M-.81.05H.81 M0-.68V.92',
+  'Pupilas': 'M-.7 0a.24.54 0 1 0 .48 0a.24.54 0 1 0-.48 0 M.22 0a.24.54 0 1 0 .48 0a.24.54 0 1 0-.48 0 M-.94 0H.94',
+  'Sobrancelhas': 'M-.92.15 Q-.68-.63-.23-.15 M-.92.15 Q-.61-.36-.23-.15 M.23-.15 Q.68-.63.92.15 M.23-.15 Q.61-.36.92.15',
+  'Narizes': 'M-.65.25 C-.76-.24-.31-.53.01-.34 C.26-.59.72-.24.65.25 C.47.56-.46.58-.65.25 M-.21.33Q-.32.16-.46.31 M.21.33Q.32.16.46.31',
+  'Bocas': 'M-.81-.19 Q0 .21.81-.19 C.58.53-.53.58-.81-.19Z M-.67.04Q0 .27.67.04 M0-.1V.4',
+  'Cabelos cacheados': 'M-.75.66 C-1.13.24-.88-.31-.55-.22 C-.29-.11-.46.27-.72.13 C-1-.17-.47-.73-.05-.58 C.27-.45.14-.04-.12-.12 C-.49-.25.05-.85.48-.64 C.92-.43.52.09.36-.15 C.2-.44.83-.55.94-.18 Q.98.23.59.36',
+  'Ondas e mechas': 'M-.93.61 C-.61-.14-.38.41-.08-.13 S.54-.77.94-.61 M-.91.74 C-.69.39-.35.55-.04.1 S.55-.57.92-.44 M-.74.85C-.54.61-.16.76.14.3 S.59-.31.85-.26',
+  'Óculos': 'M-.92-.13 Q-.85-.47-.19-.39 Q-.04-.28-.12.19 Q-.61.49-.9.24Z M.92-.13 Q.85-.47.19-.39 Q.04-.28.12.19 Q.61.49.9.24Z M-.16-.17 Q0-.29.16-.17 M-.92-.06L-1.04-.14 M.92-.06L1.04-.14',
+  'Pescoço e ombros': 'M-.31-.62 Q-.29.13-.39.23 C-.76.27-.91.44-.99.78 M.31-.62 Q.29.13.39.23 C.76.27.91.44.99.78 M-.38.3Q0 .74.38.3 M0-.61V.74',
+  'Roupas e gola': 'M-.47-.44 Q-.67-.01-.91.31 L-.63.68 L-.3.39 L0 .79 L.3.39 L.63.68 L.91.31 Q.67-.01.47-.44 M-.46-.42Q0 .36.46-.42 M0 .79V.94'
 };
 
 function svg(parent, tag, attributes) {
@@ -410,6 +420,10 @@ export function connectDrawingTools(host) {
     const fill = field('color', { value: (draft.fill || preferences.secondary).slice(0, 7) });
     const filled = field('checkbox', { checked: !!draft.fill });
     const closed = field('checkbox', { checked: draft.closed });
+    const widthFactors = draft.inkProfile ? ['Início', 'Meio', 'Fim'].map((label) => {
+      const input = field('number', { value: 100, min: 10, max: 200, step: 1, required: true });
+      return { input, control: labelWith(label + ' do perfil de tinta (%)', input) };
+    }) : [];
     const decoration = draft.decoration ?? { material: '', size: 42, spacing: 57, tilt: 0, alternate: 0, lineWeight: 100, follows: true, double: false };
     const border = picker('Contorno decorativo', { '': 'Contorno contínuo', ...Object.fromEntries([...decorativeMaterials].map((id) => [id, materialNames[id]])) }, decoration.material, () => {});
     const borderFields = [['size', 'Tamanho do ornamento', 1, 200], ['spacing', 'Espaçamento do ornamento (%)', 4, 100],
@@ -469,6 +483,15 @@ export function connectDrawingTools(host) {
       for (const [key, factor, input] of entries) draft[key] = Number(input.value) / factor;
       draft.stroke = stroke.value + draft.stroke.slice(7);
       draft.fill = filled.checked ? fill.value + (draft.fill?.slice(7) || '') : null;
+      if (widthFactors.length) {
+        const [a, b, c] = widthFactors.map(({ input }) => input.valueAsNumber / 100);
+        const weights = draft.inkProfile.weights;
+        draft.inkProfile.weights = weights.map((weight, i) => {
+          const t = 2 * i / (weights.length - 1);
+          const factor = t <= 1 ? a + (b - a) * t : b + (c - b) * (t - 1);
+          return px(weight * factor, .012, 2);
+        });
+      }
       if (border.value) {
         draft.decoration = { material: border.value, follows: follow.checked, double: double.checked };
         for (const { key, input } of borderFields) draft.decoration[key] = Number(input.value);
@@ -477,7 +500,7 @@ export function connectDrawingTools(host) {
       draft.closed = closed.checked && nodesFor(draft).length !== 2;
       render(); host.close();
     }, ...entries.map(([, , , label]) => label), labelWith('Contorno', stroke), labelWith('Cor de preenchimento', fill),
-    labelWith('Preencher', filled, true), labelWith('Caminho fechado', closed, true), ...(sides ? [labelWith('Número de lados', sides)] : []), labelWith('Contorno', border), ...extra);
+    labelWith('Preencher', filled, true), labelWith('Caminho fechado', closed, true), ...widthFactors.map(({ control }) => control), ...(sides ? [labelWith('Número de lados', sides)] : []), labelWith('Contorno', border), ...extra);
     form.classList.add('compact-form');
     open('Ajustar objeto', form, actions(...commands));
   }
@@ -791,6 +814,8 @@ export function connectDrawingTools(host) {
         const channels = rgba(preferences.color);
         const styled = { ...style(), stroke: hexColor(...channels.slice(0, 3),
           Math.round(channels[3] * stroke.settings.opacity / 100)), width: stroke.settings.size };
+        const inkProfile = stroke.trail.inkContour();
+        if (inkProfile) styled.inkProfile = inkProfile;
         const options = [];
         const shape = preferences.smart ? recognize(points, styled, options) : null;
         const curve = preferences.smartCurve ? organicCurve(points, { ...styled, fill: null }, preferences.curveStrength) : null;

@@ -437,7 +437,9 @@ function zoomBy(factor, from, to = from, angle = 0) {
 function clientPoint(event) {
   const rect = stage.getBoundingClientRect();
   const point = { x: event.clientX - rect.x, y: event.clientY - rect.y, time: event.timeStamp, type: event.pointerType };
-  if (preferences.penInput && event.pointerType === 'pen') {
+  const useHardware = event.pointerType === 'pen' && (preferences.penInput || renderer.stroke?.settings.penInput ||
+    (event.type === 'pointerdown' && ['pen', 'mix'].includes(brushOptions()?.dynamicInk?.mode)));
+  if (useHardware) {
     if (event.pressure > 0 && event.pressure <= 1) point.pressure = event.pressure;
     if (Math.hypot(event.tiltX, event.tiltY) > 0) point.nibAngle = Math.atan2(event.tiltY, event.tiltX) - view.angle;
   }
@@ -544,13 +546,13 @@ function startPointer(event) {
   const alpha = rgba(preferences.color)[3] / 255;
   const clip = drawingTools.clip();
   renderer.start(layer, first, { ...options, alpha: paintingMask ? 1 : alpha, clip, paintMask: paintingMask, mirror: mirrored ? drawingTools.mirror : null,
-    scale: view.scale, penInput: preferences.penInput && client.type === 'pen',
+    scale: view.scale, penInput: client.type === 'pen' && (preferences.penInput || ['pen', 'mix'].includes(options.dynamicInk?.mode)),
     color: paintingMask ? '#ffffff' : preferences.color.slice(0, 7), secondary: preferences.secondary, ...assistance },
     { ...options, velocity: options.erase && !options.texturedEraser ? 0 : Math.max(options.velocity, preferences.velocity ? 60 : 0) });
   cursorAt(client);
   interaction = { type: 'drawing', id: event.pointerId, followsGuide, path: [],
     suppressSmart: Boolean(paintingMask || layer.clipped || layer.mask || options.erase || options.smudge ||
-      followsGuide || mirrored || clip || first.pressure !== undefined) };
+      followsGuide || mirrored || clip || first.pressure !== undefined && !options.dynamicInk) };
   drawingTools.observeStroke(interaction, point, client);
   if (!renderFrame) renderFrame = requestAnimationFrame(drawFrame);
 }
@@ -660,6 +662,7 @@ function quickBrushSettings() {
     dialog.close();
   }, 'outlined', 'eraser');
   openDialog('Ajustes rápidos', paragraph(brush.label), list, assistanceControls(brush),
+    button('Lustero Dynamic Ink', brushPanel.editInk, 'outlined', 'brush-edit'),
     ...(!brush.erase && !brush.smudge ? [useBrushAsEraser] : []), button('Abrir painel de cor', () => {
     dialog.close();
     showPane('color', true);
@@ -1416,7 +1419,7 @@ function aboutDialog() {
   for (const [file, alt] of [['logo-ds-192.png', 'Lustero Drawing Studio'], ['logo-oficial.webp', 'Marca institucional da Lustero Company']]) {
     marks.append(Object.assign(document.createElement('img'), { src: './assets/' + file, alt, width: 88, height: 88 }));
   }
-  openDialog('Sobre o estúdio', marks, paragraph('Lustero Drawing Studio · 0.5.0-alpha.6'),
+  openDialog('Sobre o estúdio', marks, paragraph('Lustero Drawing Studio · 0.5.0-alpha.7'),
     paragraph('Desenvolvido pela Lustero Company. Seus projetos ficam neste dispositivo.'));
 }
 

@@ -1,3 +1,4 @@
+import { canUseDynamicInk, cleanInk } from './dynamic-ink.js';
 import { brushFields, presets, tipNames } from './brushes.js';
 import { collectionCategories } from './brush-collection.js';
 import { materialNames } from './materials.js';
@@ -93,6 +94,10 @@ export function cleanBrush(raw) {
     if (raw[key] === undefined) continue;
     if (!validMask(raw[key])) throw new Error('Uma máscara PNG do pincel é inválida.');
     next[key] = raw[key];
+  }
+  if (raw.dynamicInk !== undefined) {
+    if (!canUseDynamicInk(next)) throw new Error('Esta ponta usa uma dinâmica própria e não aceita Dynamic Ink.');
+    next.dynamicInk = cleanInk(raw.dynamicInk);
   }
   for (const [key, max] of metadata) {
     if (typeof raw[key] === 'string') next[key] = raw[key].trim().slice(0, max);

@@ -319,3 +319,5 @@ select, .color-fields input, .compact-form input[type=number] { background: var(
 .exchange-options { display: grid; gap: 7px; }
 .exchange-options label { display: flex; align-items: center; gap: 9px; }
 .exchange-options canvas { background: #fff9ef; width: 132px; height: 39px; border-radius: 4px; }
+
+.ink-editor { grid-column: 1 / -1; }

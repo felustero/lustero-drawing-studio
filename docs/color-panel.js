@@ -126,13 +126,18 @@ export function connectColors({ $, preferences, button, icon, save, open, notify
 
   function manage() {
     const selected = preferences.customPalettes.find((entry) => entry.name === palette);
+    const active = selected ?? { name: palette, colors: palettes[palette] };
     const list = preferences.customPalettes;
+    const exportPalettes = (entries) => download(new Blob([JSON.stringify({
+      format: 'lustero-palettes', version: 1, palettes: entries
+    }, null, 2)], { type: 'application/json' }), 'lustero-paletas.json');
     const controls = [
       button('Criar paleta', () => paletteForm(null, addPalette), 'outlined', 'palette-new'),
+      button('Duplicar paleta ativa', () => paletteForm({ ...active, name: active.name.slice(0, 22) + ' (cópia)' }, addPalette),
+        'outlined', 'copy'),
       button('Importar JSON', () => $('#palette-file').click(), 'outlined', 'import'),
-      button('Exportar paletas', () => download(new Blob([JSON.stringify({
-        format: 'lustero-palettes', version: 1, palettes: list.length ? list : [{ name: palette, colors: palettes[palette] }]
-      }, null, 2)], { type: 'application/json' }), 'lustero-paletas.json'), 'outlined', 'palette-export')
+      button('Exportar paleta ativa', () => exportPalettes([active]), 'outlined', 'palette-export'),
+      button('Exportar paletas', () => exportPalettes(list.length ? list : [active]), 'outlined', 'palette-export')
     ];
     if (selected) {
       controls.push(button('Editar ' + selected.name, () => paletteForm(selected, (entry) => {
