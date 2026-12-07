@@ -2,7 +2,11 @@
 
 PWA da Lustero Company para desenho manual. A versão 0.4.0 revisa os pincéis especiais e organiza os controles do Brush & Pattern Studio. Funciona em HTTPS no [GitHub Pages](https://felustero.github.io/lustero-drawing-studio/).
 
-## Candidata atual · 0.5.0-alpha.8
+## Candidata atual · 0.5.0-alpha.9
+
+No celular, o dock inferior abre pincéis, cor, camadas e ferramentas contextuais. Em telas maiores, pincéis e camadas podem ficar abertos juntos. **Assistência de desenho** reúne estabilização, correção de formas e curvas e dinâmica de tinta. Com a correção de formas em **Automático**, solte o traço para regularizar uma forma compatível. Anule para recuperar a pincelada original. [Abrir candidata](https://lustero-icon-system-2-teste.furrypaddock64.chatgpt.site/) · [Relatório e capturas](ORDEM-54.md)
+
+## Histórico · 0.5.0-alpha.8
 
 A expansão adiciona 48 PNGs oficiais do Work, totalizando 213 identificadores em Classic, Glass, Dark e Light. Onze funções usam as novas artes no editor. A candidata também oferece substituição de imagem em camada editável e a primeira versão do papel Vintage Finish. [Abrir candidata](https://lustero-icon-system-2-teste.furrypaddock64.chatgpt.site/) · [Relatório e homologação da Ordem 51](ORDEM-51.md)
 
