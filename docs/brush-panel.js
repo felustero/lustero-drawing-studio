@@ -298,10 +298,11 @@ export function connectBrushes({ $, preferences, save, button, icon, labelWith, 
 
   function render({ rebuild = true } = {}) {
     const current = brush();
-    for (const element of $('#tools').children) {
+    for (const element of document.querySelectorAll('.editor-dock [data-tool]')) {
       element.setAttribute('aria-pressed', String(element.dataset.tool === preferences.tool));
     }
     $('#stage').dataset.tool = preferences.tool;
+    $('#more-tools').toggleAttribute('data-tool-active', Boolean($('#special-tools [aria-pressed="true"]')));
     $('#brush-label').textContent = current?.label ?? paintTools[preferences.tool].label;
     const values = { size: current?.size ?? 1, opacity: current?.opacity ?? 100,
       smoothing: current ? strokeAssist(preferences, current).smoothing : 35 };

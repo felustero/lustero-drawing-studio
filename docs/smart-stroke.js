@@ -1,5 +1,6 @@
 export const assistLevels = { off: 0, light: 25, medium: 50, strong: 75 };
 export const holdLimits = { min: 250, max: 1500, initial: 560 };
+export const shapeModes = { off: 'Desativado', hold: 'Ao segurar', auto: 'Automático' };
 
 export function strokeAssist(preferences, brush) {
   const global = preferences.strokeAssist;

@@ -15,7 +15,7 @@ const types = {
 let browser;
 let server;
 let url;
-let workerVersion = '0.5.0-alpha.8';
+let workerVersion = '0.5.0-alpha.9';
 let disconnectServer = false;
 
 before(async () => {
@@ -31,7 +31,7 @@ before(async () => {
     const file = path === prefix + 'review' ? 'review.html' : path.slice(prefix.length) || 'index.html';
     try {
       let body = await readFile(new URL('../docs/' + file, import.meta.url));
-      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.8'", `VERSION = '${workerVersion}'`);
+      if (file === 'sw.js') body = body.toString().replace("VERSION = '0.5.0-alpha.9'", `VERSION = '${workerVersion}'`);
       response.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-store' }).end(body);
     } catch {
       response.writeHead(404).end();
@@ -121,6 +121,7 @@ test('traço contínuo, estabilização, pincéis, borracha e histórico local',
     await stroke(page);
     assert.ok(await opaquePixels(page) < ink / 5);
     await page.keyboard.press('l');
+    await choose(page, 'Biblioteca de pincéis');
     const stabilization = page.getByRole('slider', { name: /Estabilização/ });
     await stabilization.focus();
     await stabilization.press('End');
@@ -148,6 +149,7 @@ test('traço contínuo, estabilização, pincéis, borracha e histórico local',
     await page.reload();
     await ready(page);
     assert.equal(await opaquePixels(page), persisted);
+    await choose(page, 'Biblioteca de pincéis');
     assert.equal(await stabilization.inputValue(), '100');
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
@@ -389,7 +391,7 @@ test('toque e gestos em tela com dimensões de iPhone, em retrato e paisagem', a
     await page.getByRole('button', { name: 'Ajustes e camadas' }).tap();
     assert.equal(await page.locator('#inspector').isVisible(), true);
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.getByRole('button', { name: 'Enquadrar tela' }).tap();
+    await choose(page, 'Enquadrar tela');
     assert.ok((await page.locator('#stage').boundingBox()).height > 200);
     assert.equal(await opaquePixels(page), art);
     assert.deepEqual(errors, []);
@@ -442,7 +444,7 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
     await ready(next);
     await next.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.includes('lustero-studio-0.4.1-test-root-1') && !keys.includes('lustero-studio-0.5.0-alpha.8-root-1');
+      return keys.includes('lustero-studio-0.4.1-test-root-1') && !keys.includes('lustero-studio-0.5.0-alpha.9-root-1');
     });
     assert.equal(await opaquePixels(next), connectedArt);
     assert.deepEqual(errors, []);
@@ -453,12 +455,32 @@ test('manifesto instalável, subdiretório, offline e atualização sem perder p
 });
 
 const control = (page, name) => page.getByRole('button', { name, exact: true });
-const choose = (page, name) => control(page, name).click();
+async function choose(page, name) {
+  if (name === 'Cor') {
+    if (await page.locator('#color-panel').isVisible()) return;
+    return control(page, 'Abrir painel de cores').click();
+  }
+  if (name === 'Camadas' && await page.locator('#layers-panel').isVisible()) return;
+  const target = control(page, name);
+  if (!await target.isVisible()) {
+    if (['Conta-gotas', 'Formas', 'Objetos e nós', 'Transformação', 'Mão', 'Gradiente', 'Réguas e guias', 'Alternar entre pincel e borracha', 'Tutorial da ferramenta', 'Ajuda'].includes(name)) {
+      if (!await page.locator('#extra-tools').isVisible()) await control(page, 'Mais ferramentas').click();
+    } else if (['Enquadrar tela', 'Diminuir zoom', 'Aumentar zoom', 'Girar tela 15 graus'].includes(name)) {
+      if (!await page.locator('#view-controls').isVisible()) {
+        await control(page, 'Mais ferramentas').click();
+        await control(page, 'Visualização').click();
+      }
+    } else if (['Editar pincel', 'Favoritar pincel', 'Pattern Studio', 'Brush Exchange', 'Prancha de pincéis PNG'].includes(name)) {
+      if (!await page.locator('#brush-panel').isVisible()) await control(page, 'Biblioteca de pincéis').click();
+    }
+  }
+  return target.click();
+}
 
 async function enableSmart(page) {
   await choose(page, 'Configurações');
   await page.locator('summary').getByText('Desenho', { exact: true }).click();
-  await page.getByRole('checkbox', { name: 'Corrigir forma ao manter o dedo pressionado' }).check();
+  await page.getByRole('combobox', { name: 'Correção de formas' }).selectOption('hold');
   await choose(page, 'Fechar');
 }
 
@@ -526,6 +548,7 @@ test('biblioteca com 25 amostras reais, configurações, favoritos e prancha PNG
     assert.ok(signatures.every((item) => item.area > 60));
     assert.ok(signatures.find((item) => item.key === 'aero').feathered > signatures.find((item) => item.key === 'tecnica').feathered * 4);
 
+    if (!await page.locator('#brush-panel').isVisible()) await choose(page, 'Biblioteca de pincéis');
     await page.getByRole('combobox', { name: 'Categoria de pincéis' }).selectOption('Pintura');
     await choose(page, 'Aquarela simulada');
     await choose(page, 'Favoritar pincel');
@@ -787,7 +810,7 @@ test('WebKit com viewport do iPhone reabre projetos e edita formas', { skip: !pr
     await stroke(page, [.22, .6], [.75, .55]);
     const painted = await opaquePixels(page);
     assert.ok(painted > 3500);
-    await page.getByRole('button', { name: 'Formas', exact: true }).tap();
+    await choose(page, 'Formas');
     await page.getByRole('combobox', { name: 'Tipo de forma' }).selectOption('circle');
     await stroke(page, [.25, .26], [.63, .51]);
     await page.getByRole('button', { name: 'Aplicar', exact: true }).tap();
@@ -798,6 +821,7 @@ test('WebKit com viewport do iPhone reabre projetos e edita formas', { skip: !pr
     await ready(page);
     assert.equal(await opaquePixels(page), withShape);
     await page.getByRole('button', { name: 'Ajustes e camadas', exact: true }).tap();
+    if (!await page.locator('#brush-panel').isVisible()) await choose(page, 'Biblioteca de pincéis');
     await page.getByRole('combobox', { name: 'Categoria de pincéis' }).selectOption('Metal');
     await page.getByRole('button', { name: 'Metal líquido', exact: true }).tap();
     await page.getByRole('button', { name: 'Ajustes e camadas', exact: true }).tap();
@@ -1049,6 +1073,7 @@ test('biblioteca única, descrições, perfis e ponto de controle recuperável',
     await library.click();
     assert.equal(await library.getAttribute('aria-expanded'), 'true');
     assert.ok((await page.locator('#brush-description').textContent()).length > 8);
+    if (!await page.locator('#brush-panel').isVisible()) await choose(page, 'Biblioteca de pincéis');
     await page.getByLabel('Categoria de pincéis').selectOption('Recentes');
     await library.click();
     await stroke(page);
@@ -1209,7 +1234,7 @@ test('quatro temas no editor, troca sem perder traços, preferência e Glass dur
         return image?.naturalWidth === 256 && image.currentSrc.includes('/work-2-test/' + folder + '/');
       }, folder);
       for (const [control, icon] of [
-        ['#brush-library-open', 'brush-library'], ['#tools [data-tool="objetos"]', 'transform'],
+        ['#brush-library-open', 'brush-library'], ['#special-tools [data-tool="objetos"]', 'transform'],
         ['#fit', 'center'], ['#quick-brush', 'eraser'], ['[data-pane="layers"]', 'layers']
       ]) {
         const image = page.locator(control + ' picture img');
@@ -1232,7 +1257,7 @@ test('quatro temas no editor, troca sem perder traços, preferência e Glass dur
     await page.mouse.move(paper.x + paper.width * .35, paper.y + paper.height * .35);
     await page.mouse.down();
     await page.locator('html[data-stroking]').waitFor({ state: 'attached' });
-    assert.equal(await page.locator('.tools').evaluate((element) => getComputedStyle(element).backdropFilter), 'none');
+    assert.equal(await page.locator('.editor-dock').evaluate((element) => getComputedStyle(element).backdropFilter), 'none');
     assert.equal(await page.locator('#artwork').evaluate((element) => getComputedStyle(element).backdropFilter), 'none');
     await page.mouse.up();
     await ready(page);
@@ -1243,7 +1268,7 @@ test('quatro temas no editor, troca sem perder traços, preferência e Glass dur
     await page.locator('summary').getByText('Acessibilidade', { exact: true }).click();
     await page.getByRole('checkbox', { name: 'Reduzir transparência' }).check();
     await choose(page, 'Fechar');
-    assert.equal(await page.locator('.inspector').evaluate((element) => getComputedStyle(element).backdropFilter), 'none');
+    assert.equal(await page.locator('.editor-dock').evaluate((element) => getComputedStyle(element).backdropFilter), 'none');
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
@@ -1714,6 +1739,7 @@ test('borracha usa a textura real do pincel sem editar o preset', async () => {
     await choose(page, 'Gradiente');
     await stroke(page);
     if (!(await page.locator('#brush-search').isVisible())) await choose(page, 'Biblioteca de pincéis');
+    if (!await page.locator('#brush-panel').isVisible()) await choose(page, 'Biblioteca de pincéis');
     await page.getByRole('searchbox', { name: 'Buscar pincéis' }).fill('Carvão');
     await choose(page, 'Carvão');
     await choose(page, 'Ajustes rápidos do pincel');
@@ -2341,3 +2367,180 @@ test('a expansão reutiliza o cache-base e usa PNG oficial quando uma rede falha
     assert.deepEqual(fresh.errors, []);
   } finally { await fresh.context.close(); }
 });
+
+test('correção de formas via toque aceita pausa com tremor e confirma com anulação reversível', async () => {
+  const { context, page, errors } = await open({ ...devices['iPhone 13'], defaultBrowserType: 'chromium' });
+  const cdp = await context.newCDPSession(page);
+  const touch = (type, position) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: position ? [position] : [] });
+  async function mode(value) {
+    await choose(page, 'Assistência de desenho');
+    await page.getByRole('combobox', { name: 'Correção de formas', exact: true }).selectOption(value);
+    await choose(page, 'Recolher assistência');
+  }
+  async function trace(kind, hold = false) {
+    const paper = await page.locator('#paper').boundingBox();
+    const sample = (index) => {
+      const t = index * Math.PI / 24;
+      return kind === 'circle' ? {
+        x: paper.x + paper.width / 2 + (52 + 2 * Math.sin(t * 7)) * Math.cos(t),
+        y: paper.y + paper.height / 2 + (50 + 2 * Math.cos(t * 5)) * Math.sin(t)
+      } : { x: paper.x + paper.width * (.2 + .6 * index / 48),
+        y: paper.y + paper.height / 2 + 23 * Math.sin(t * 1.6) };
+    };
+    await touch('touchStart', sample(0));
+    for (let i = 1; i <= 48; i++) await touch('touchMove', sample(i));
+    if (hold) {
+      const end = sample(48);
+      for (const dx of [1, -1, 3, -2]) await touch('touchMove', { x: end.x + dx, y: end.y - dx / 2 });
+      await page.getByText('Círculo', { exact: true }).first().waitFor();
+    }
+    await touch('touchEnd');
+  }
+  const bitmap = () => page.locator('#artwork').evaluate(canvas => canvas.toDataURL());
+  try {
+    await mode('hold');
+    await trace('circle', true);
+    await choose(page, 'Desfazer');
+    const originalHeld = await opaquePixels(page);
+    assert.ok(originalHeld > 1000);
+    await choose(page, 'Desfazer');
+    assert.equal(await opaquePixels(page), 0);
+
+    await mode('auto');
+    await trace('circle');
+    await page.getByRole('status').getByText(/Círculo · correção aplicada/).waitFor();
+    const corrected = await bitmap();
+    await choose(page, 'Desfazer');
+    const original = await bitmap();
+    assert.notEqual(original, corrected);
+    assert.ok(await opaquePixels(page) > 1000);
+    await choose(page, 'Desfazer');
+    assert.equal(await opaquePixels(page), 0);
+    await choose(page, 'Refazer');
+    assert.equal(await bitmap(), original);
+    await choose(page, 'Refazer');
+    assert.equal(await bitmap(), corrected);
+
+    await trace('wave');
+    await choose(page, 'Desfazer');
+    assert.equal(await bitmap(), corrected, 'um gesto expressivo só gera a entrada de pincelada');
+    await mode('off');
+    await trace('circle');
+    await choose(page, 'Desfazer');
+    assert.equal(await bitmap(), corrected, 'desativar impede a correção automática');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('dock, assistência e painéis mantêm hierarquia e dimensões nos cinco espaços de trabalho', async () => {
+  const platforms = [
+    ['iphone', { width: 390, height: 844 }, 3, true, true],
+    ['ipad-retrato', { width: 820, height: 1180 }, 2, true, false],
+    ['ipad-paisagem', { width: 1180, height: 820 }, 2, true, false],
+    ['android', { width: 393, height: 851 }, 2.75, true, true],
+    ['desktop', { width: 1440, height: 960 }, 1, false, false]
+  ];
+  for (const [name, viewport, deviceScaleFactor, hasTouch, compact] of platforms) {
+    const { context, page, errors } = await open({ viewport, deviceScaleFactor, hasTouch, reducedMotion: 'reduce' });
+    try {
+      const stage = await page.locator('#stage').boundingBox();
+      const dock = await page.locator('.editor-dock').boundingBox();
+      assert.ok(stage.width > viewport.width * .8 && stage.height > viewport.height * .78, name);
+      assert.equal(dock.width > dock.height, compact, name);
+      assert.equal(await page.locator('#inspector').isVisible(), false, name);
+      assert.equal(await page.locator('#assist-panel').isVisible(), false, name);
+      assert.equal(await page.locator('#extra-tools').isVisible(), false, name);
+      for (const id of ['brush-library-open', 'ink-chip', 'layers-toggle', 'more-tools', 'assist-toggle', 'quick-settings']) {
+        const target = await page.locator('#' + id).boundingBox();
+        assert.ok(target.width >= 44 && target.height >= 44, name + ' · ' + id);
+      }
+      await choose(page, 'Biblioteca de pincéis');
+      await choose(page, 'Camadas');
+      assert.equal(await page.locator('#brush-panel').isVisible(), !compact, name);
+      assert.equal(await page.locator('#layers-panel').isVisible(), true, name);
+      if (compact) {
+        await choose(page, 'Ampliar painel');
+        assert.equal(await page.locator('#inspector').getAttribute('data-expanded'), '', name);
+        await choose(page, 'Reduzir painel');
+      }
+      await choose(page, 'Assistência de desenho');
+      assert.equal(await page.locator('#layers-panel').isVisible(), !compact, name);
+      assert.equal(await page.locator('#assist-panel').isVisible(), true, name);
+      for (const label of ['Correção de formas', 'Correção de curvas ao segurar', 'Intensidade do Smart Stroke']) {
+        assert.ok(await page.locator('#assist-panel').getByLabel(label).isVisible(), name + ' · ' + label);
+      }
+      await choose(page, 'Recolher assistência');
+      if (process.env.STUDIO_ORDER54_CAPTURES) await captureWorkspace(page, name, compact);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width);
+      assert.deepEqual(errors, []);
+    } finally { await context.close(); }
+  }
+});
+
+async function captureWorkspace(page, platform, compact) {
+  const capture = (theme, state) => page.screenshot({
+    path: join(process.env.STUDIO_ORDER54_CAPTURES, platform + '-' + theme.toLowerCase() + '-' + state + '.png'),
+    animations: 'disabled', scale: 'css'
+  });
+  for (const id of ['brush', 'layers']) {
+    if (await page.locator('#' + id + '-panel').isVisible()) {
+      await choose(page, id === 'brush' ? 'Recolher pincéis' : 'Recolher camadas');
+    }
+  }
+  if (!await control(page, 'Galeria').isVisible()) await choose(page, 'Mais ações do desenho');
+  await choose(page, 'Galeria');
+  await choose(page, 'Novo desenho');
+  await page.getByRole('textbox', { name: 'Nome', exact: true }).fill('Estudo de personagem');
+  await page.getByRole('spinbutton', { name: 'Largura (px)' }).fill('960');
+  await page.getByRole('spinbutton', { name: 'Altura (px)' }).fill('1200');
+  await choose(page, 'Criar desenho');
+  await ready(page);
+  const paper = await page.locator('#paper').boundingBox();
+  const trace = async (points) => {
+    for (const [index, [x, y]] of points.entries()) {
+      await page.mouse.move(paper.x + x * paper.width, paper.y + y * paper.height, { steps: index ? 2 : 1 });
+      if (!index) await page.mouse.down();
+    }
+    await page.mouse.up();
+  };
+  const ellipse = (x, y, rx, ry, start = 0, end = 2 * Math.PI) => Array.from({ length: 29 }, (_, i) => {
+    const a = start + i / 28 * (end - start);
+    return [x + Math.cos(a) * rx, y + Math.sin(a) * ry];
+  });
+  await trace(ellipse(.52, .43, .26, .21));
+  await trace(ellipse(.34, .22, .092, .12, -.1, 5.4));
+  await trace(ellipse(.66, .24, .086, .135, 4.33, 8.58));
+  await trace(ellipse(.45, .40, .045, .06));
+  await trace(ellipse(.63, .40, .045, .06));
+  await trace(ellipse(.46, .40, .016, .034, .4, 5.82));
+  await trace(ellipse(.64, .40, .016, .034, .4, 5.82));
+  await trace(ellipse(.56, .49, .083, .05));
+  await trace(ellipse(.54, .53, .105, .06, .08, Math.PI - .08));
+  await trace([[.39,.62],[.31,.68],[.25,.78],[.26,.87],[.35,.84],[.52,.91],[.70,.84],[.76,.87],[.78,.78],[.72,.70],[.65,.61]]);
+  await trace([[.25,.78],[.38,.77],[.52,.82],[.68,.77],[.78,.78]]);
+  await trace([[.12,.32],[.16,.34],[.17,.385],[.19,.347],[.225,.33],[.185,.316],[.17,.275],[.157,.311],[.12,.32]]);
+  await choose(page, 'Camadas');
+  await nameLayer(page, 'Contorno');
+  await choose(page, 'Adicionar camada');
+  await choose(page, 'Camada vazia');
+  await nameLayer(page, 'Detalhes');
+  await choose(page, 'Recolher camadas');
+  await ready(page);
+  for (const theme of ['Classic', 'Glass', 'Dark', 'Light']) {
+    await choose(page, 'Configurações');
+    await page.getByRole('radio', { name: theme, exact: true }).check();
+    await choose(page, 'Fechar');
+    await page.locator('#brush-library-open picture[data-ready] img').waitFor();
+    await capture(theme, 'editor');
+    await choose(page, 'Assistência de desenho');
+    await page.locator('#assist-panel').getByRole('combobox', { name: 'Correção de formas' }).selectOption('auto');
+    await page.locator('#assist-panel picture[data-ready] img').first().waitFor();
+    await capture(theme, 'assistencia');
+    await choose(page, 'Recolher assistência');
+    if (!compact) await choose(page, 'Biblioteca de pincéis');
+    await choose(page, 'Camadas');
+    await capture(theme, 'camadas');
+    await choose(page, 'Recolher camadas');
+    if (!compact) await choose(page, 'Recolher pincéis');
+  }
+}

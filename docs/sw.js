@@ -1,11 +1,11 @@
 // Change VERSION for every release that changes a cached file.
-const VERSION = '0.5.0-alpha.8';
+const VERSION = '0.5.0-alpha.9';
 importScripts('./art-release.js', './art-expansion-51.js');
 const PREFIX = 'lustero-studio-';
 const CACHE = PREFIX + VERSION + '-root-1';
 const REVIEW = new URL('./review', self.registration.scope).pathname;
 const SHELL = [
-  './', './studio.css', './design-system.css', './design-catalog.js', './design-system.js', './review.html', './review.js', './review.css', './interface-layout.css', './interface-tools.js', './studio.js', './engine.js', './projects.js', './image-placement.js',
+  './', './studio.css', './design-system.css', './design-catalog.js', './design-system.js', './review.html', './review.js', './review.css', './interface-layout.css', './workspace-layout.css', './interface-tools.js', './studio.js', './engine.js', './projects.js', './image-placement.js',
   './materials.js', './material-revision.js', './brush-collection.js', './brush-exchange.js', './masks.js', './patterns.js', './pattern-panel.js',
   './vendor/jsqr.js', './vendor/qrcode.js', './vendor/fflate.js',
   './brushes.js', './brush-panel.js', './colors.js', './color-panel.js', './geometry.js', './drawing-tools.js', './raster.js', './smart-stroke.js', './layer-effects.js', './layer-groups.js', './selection-edit.js', './dynamic-ink.js', './vector-ink.js',

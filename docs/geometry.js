@@ -128,7 +128,7 @@ function fitArc(points, style) {
   return { ...center, rx: radius, ry: radius, angle, sweep, kind: 'arc', closed: false, ...style };
 }
 
-export function recognize(raw, style, alternatives = []) {
+export function recognize(raw, style, alternatives = [], automatic = false) {
   if (raw.length < 5) return null;
   const points = uniform(raw);
   const box = bounds(points);
@@ -137,12 +137,15 @@ export function recognize(raw, style, alternatives = []) {
   const first = points[0];
   const last = points.at(-1);
   const gap = distance(first, last);
-  if (gap > span * .25 && Math.max(...points.map((p) => segmentDistance(p, first, last))) < span * .063) {
+  if (gap > span * (automatic ? .9 : .25) &&
+    Math.max(...points.map((p) => segmentDistance(p, first, last))) < span * (automatic ? .019 : .063) &&
+    (!automatic || raw.slice(1).reduce((sum, p, i) => sum + distance(p, raw[i]), 0) < gap * 1.21)) {
     return fromPoints('line', [first, last], style);
   }
-  if (gap < span * .19) {
+  if (gap < span * (automatic ? .13 : .19)) {
     const fit = fitEllipse(points, box);
-    if (fit && fit.rms < .082 && fit.max < .24) {
+    if (fit && fit.rms < (automatic ? .067 : .082) && fit.max < (automatic ? .19 : .24) &&
+      (!automatic || followsEllipseOnce(points, fit))) {
       const ratio = Math.min(fit.rx, fit.ry) / Math.max(fit.rx, fit.ry);
       const { rms, max, ...shape } = fit;
       const ellipse = { ...shape, kind: 'ellipse', closed: true, ...style };
@@ -157,6 +160,7 @@ export function recognize(raw, style, alternatives = []) {
       ...simplify([...points.slice(index, -1), first], span * .045).slice(0, -1)];
     // A stroke can begin midway along an edge.
     const corners = loop.filter((point, i) => segmentDistance(point, loop[(i + loop.length - 1) % loop.length], loop[(i + 1) % loop.length]) > span * .036);
+    if (automatic && !fitsPolygon(points, corners, span)) return null;
     if (corners.length === 4) {
       const sides = corners.map((point, i) => distance(point, corners[(i + 1) % 4]));
       const cosines = corners.map((point, i) => {
@@ -185,9 +189,39 @@ export function recognize(raw, style, alternatives = []) {
     }
   } else {
     const arc = fitArc(points, style);
-    if (arc) return arc;
+    if (arc && (!automatic || (gap > span * .55 && Math.abs(arc.sweep) > 1.25 && Math.abs(arc.sweep) < 3.35 &&
+      points.every((point) => Math.abs(distance(point, arc) - arc.rx) < span * .023)))) return arc;
   }
   return null;
+}
+
+function followsEllipseOnce(points, fit) {
+  const phase = (point) => {
+    const position = local(fit, point);
+    return Math.atan2(position.y, position.x);
+  };
+  let previous = phase(points[0]);
+  let total = 0;
+  let travel = 0;
+  for (const point of points.slice(1)) {
+    const next = phase(point);
+    const turn = Math.atan2(Math.sin(next - previous), Math.cos(next - previous));
+    total += turn;
+    travel += Math.abs(turn);
+    previous = next;
+  }
+  return Math.abs(total) > TAU * .84 && Math.abs(total) < TAU * 1.12 && Math.abs(total) > travel * .87;
+}
+
+function fitsPolygon(points, corners, span) {
+  if (corners.length < 3 || corners.length > 8) return false;
+  const edges = corners.map((a, i) => [a, corners[(i + 1) % corners.length]]);
+  const turns = edges.map(([a, b], i) => {
+    const c = edges[(i + 1) % corners.length][1];
+    return (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+  });
+  return turns.every((turn) => Math.sign(turn) === Math.sign(turns[0]) && Math.abs(turn) > span ** 2 * .012) &&
+    points.every((point) => edges.some(([a, b]) => segmentDistance(point, a, b) < span * .035));
 }
 
 export function organicCurve(raw, style, amount = 50) {

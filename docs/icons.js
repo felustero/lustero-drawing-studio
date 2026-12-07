@@ -22,7 +22,7 @@ function recordFallback(node, id, theme, size, reason, replacement) {
 export function drawIcon(node, theme = normalizeTheme(document.documentElement.dataset.theme)) {
   const legacy = node.dataset.icon;
   const id = node.dataset.art || legacy;
-  const size = Number(node.dataset.iconSize) || (node.closest('.tools, .document-actions, .mast-actions') ? 32 : 24);
+  const size = Number(node.dataset.iconSize) || (node.closest('.editor-dock, .document-actions, .mast-actions') ? 32 : 24);
   const control = node.closest('button');
   const state = control?.dataset.sampleState || (control?.disabled ? 'disabled' :
     control?.getAttribute('aria-pressed') === 'true' ? 'active' : 'normal');

@@ -22,17 +22,20 @@ const hints = {
   liquify: 'Arraste para empurrar pixels da camada. Ajuste o raio e a força e use uma seleção para limitar a deformação.'
 };
 
-const primaryTools = ['borracha', 'balde', 'cor', 'formas', 'selecao', 'objetos', 'mao', 'gradiente'];
+const primaryTools = ['borracha', 'balde', 'selecao'];
+const secondaryTools = ['cor', 'formas', 'objetos', 'mao', 'gradiente'];
 
-export function makeToolRail({ list, button, selectTool }) {
-  for (const key of primaryTools) {
+export function makeToolRail({ list, secondary, button, selectTool }) {
+  for (const key of [...primaryTools, ...secondaryTools]) {
     const tool = paintTools[key];
-    const element = button('', () => selectTool(key), 'tool-button', key === 'objetos' ? 'transform' : tool.icon);
+    const isPrimary = primaryTools.includes(key);
+    const element = button(isPrimary ? '' : labels[key], () => selectTool(key), isPrimary ? 'tool-button' : 'quiet',
+      key === 'objetos' ? 'transform' : tool.icon);
     element.title = `${labels[key]} · ${hints[key]} (${tool.key.toUpperCase()})`;
     element.setAttribute('aria-label', tool.label);
     element.dataset.tool = key;
     if (key === 'gradiente') element.dataset.profile = 'professional';
-    list.append(element);
+    (isPrimary ? list : secondary).append(element);
   }
 }
 

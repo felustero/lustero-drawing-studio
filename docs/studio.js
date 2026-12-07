@@ -14,7 +14,7 @@ import { drawIcons } from './icons.js';
 import { clippingBase, layerGroup, layerLocked, layerVisible, maskPixelBudget, rasterLayer } from './layer-effects.js';
 import { connectLayerGroups } from './layer-groups.js';
 import { paperDefaults, paperTile, paperTileSize, paperTones } from './vintage-paper.js';
-import { assistLevels, holdLimits, strokeAssist } from './smart-stroke.js';
+import { assistLevels, canCorrectBrush, holdLimits, shapeModes, strokeAssist } from './smart-stroke.js';
 import { catalog, downloadTheme, normalizeTheme, themeIsOffline } from './design-system.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -22,16 +22,18 @@ const stage = $('#stage');
 const dialog = $('#dialog');
 const content = $('#dialog-content');
 const inspector = $('#inspector');
-const narrow = matchMedia('(max-width: 850px)');
+const narrow = matchMedia('(max-width: 740px), (max-width: 950px) and (max-height: 500px)');
 const renderer = new Renderer($('#artwork'));
 const defaultPreferences = {
   theme: 'Dark', solidTheme: false, economyTheme: false, precisionOffset: 27, hand: 'direita', color: '#121014', secondary: '#f5e4c6', customPalettes: [], colorHistory: [], colorFavorites: [],
   tool: 'caneta', toolBrushes: {}, brushValues: {}, customBrushes: {}, favoriteBrushes: [], rotate: true, precision: false,
-  velocity: false, intro: true, smart: false, undoTouch: false, workspaceMode: 'professional', recentBrushes: [],
+  velocity: false, intro: true, undoTouch: false, workspaceMode: 'professional', recentBrushes: [],
   deskGrid: false, smartCurve: false, curveStrength: 50, smartHold: holdLimits.initial, penInput: false
 };
 const preferences = { ...defaultPreferences, ...readPreference('editor', {}) };
 preferences.theme = normalizeTheme(preferences.theme);
+if (!Object.hasOwn(shapeModes, preferences.smartShapeMode)) preferences.smartShapeMode = preferences.smart ? 'hold' : 'off';
+delete preferences.smart;
 preferences.precisionOffset = Number.isFinite(preferences.precisionOffset) ? clamp(preferences.precisionOffset, 0, 72) : 27;
 let downloadingTheme = null;
 if (!Object.hasOwn(paintTools, preferences.tool)) preferences.tool = preferences.tool === 'cobertura' ? 'tinta' : 'caneta';
@@ -56,9 +58,10 @@ let colorPanel;
 let drawingTools;
 let patternPanel;
 let pane = 'brush';
+const openPanes = new Set();
 const pointers = new Map();
 const view = { x: 0, y: 0, zoom: 1, angle: 0, scale: 1 };
-const viewCenter = () => ({ x: stage.clientWidth / 2, y: stage.clientHeight / 2 - 19 });
+const viewCenter = () => ({ x: stage.clientWidth / 2, y: stage.clientHeight / 2 - (narrow.matches ? 24 : 0) });
 let database;
 let project;
 let history;
@@ -124,7 +127,8 @@ function setTheme() {
   root.toggleAttribute('data-solid', preferences.solidTheme);
   root.toggleAttribute('data-economy', preferences.economyTheme);
   root.toggleAttribute('data-desk-grid', preferences.deskGrid);
-  document.querySelector('meta[name="theme-color"]').content = catalog.tokens[preferences.theme].ground;
+  document.querySelector('meta[name="theme-color"]').content =
+    getComputedStyle(root).getPropertyValue('--head').trim() || catalog.tokens[preferences.theme].ground;
   setInterfaceProfile(root, preferences.workspaceMode);
   drawIcons(document);
 }
@@ -213,6 +217,8 @@ function updateActiveTool() {
   active.textContent = label;
   active.title = style.hint;
   $('#quick-settings').disabled = !brushOptions();
+  if ($('#assist-panel').hidden) refreshAssistance();
+  else setAssistance(true);
 }
 
 function contextHelp() {
@@ -231,27 +237,83 @@ function selectTool(key) {
   const category = { esboco: 'Esboço', lapis: 'Esboço', caneta: 'Contorno', tinta: 'Pintura', borracha: 'Acabamento' }[key];
   if (category) {
     brushPanel.showCategory(category);
-    if (!inspector.hidden) showPane('brush');
   }
   brushPanel.render();
   updateActiveTool();
   drawingTools.mode();
 }
 
-function showPane(next, open = false) {
+const paneTriggers = { brush: '#brush-library-open', color: '#ink-chip', layers: '#layers-toggle' };
+
+function updateWorkspacePanels() {
+  const visible = openPanes.size > 0;
+  if (!visible) resizeWorkspaceSheet(false);
+  inspector.hidden = !visible;
+  $('.studio').classList.toggle('inspector-hidden', !visible);
+  $('#toggle-inspector').setAttribute('aria-expanded', String(visible));
+  for (const [name, trigger] of Object.entries(paneTriggers)) {
+    const open = openPanes.has(name);
+    const control = $(trigger);
+    control.setAttribute('aria-expanded', String(open));
+    control.setAttribute('aria-pressed', String(open));
+    const section = $('[data-panel="' + name + '"]');
+    if (section.hidden !== !open) section.hidden = !open;
+  }
+}
+
+function showPane(next) {
   pane = next;
-  for (const tab of document.querySelectorAll('[data-pane]')) tab.setAttribute('aria-pressed', String(tab.dataset.pane === pane));
-  for (const section of document.querySelectorAll('[data-panel]')) section.hidden = section.dataset.panel !== pane;
-  if (open) setInspector(true);
-  $('#brush-library-open').setAttribute('aria-expanded', String(!inspector.hidden && pane === 'brush'));
-  if (pane === 'color') colorPanel.update();
+  if (narrow.matches) {
+    openPanes.clear();
+    resizeWorkspaceSheet(false);
+    setAssistance(false);
+    setViewControls(false);
+  } else if (next === 'color') {
+    openPanes.delete('brush');
+  } else if (next === 'brush') {
+    openPanes.delete('color');
+  }
+  openPanes.add(next);
+  updateWorkspacePanels();
+  if (next === 'color') colorPanel.update();
+}
+
+function togglePane(name) {
+  if (openPanes.delete(name)) updateWorkspacePanels();
+  else showPane(name);
 }
 
 function setInspector(open) {
-  inspector.hidden = !open;
-  $('.studio').classList.toggle('inspector-hidden', !open);
-  $('#toggle-inspector').setAttribute('aria-expanded', String(open));
-  $('#brush-library-open').setAttribute('aria-expanded', String(open && pane === 'brush'));
+  if (open) showPane(pane);
+  else {
+    openPanes.clear();
+    updateWorkspacePanels();
+  }
+}
+
+function resizeWorkspaceSheet(expanded) {
+  if (inspector.hasAttribute('data-expanded') === expanded) return;
+  inspector.toggleAttribute('data-expanded', expanded);
+  for (const control of inspector.querySelectorAll('[data-size-pane]')) {
+    control.setAttribute('aria-expanded', String(expanded));
+    control.setAttribute('aria-label', expanded ? 'Reduzir painel' : 'Ampliar painel');
+    $('i', control).dataset.icon = expanded ? 'collapse' : 'chevron';
+  }
+  drawIcons(inspector);
+}
+
+function setViewControls(open) {
+  if (open && narrow.matches) {
+    setInspector(false);
+    setAssistance(false);
+  }
+  $('#view-controls').hidden = !open;
+  $('#view-toggle').setAttribute('aria-expanded', String(open));
+}
+
+function setToolExtras(open) {
+  $('#extra-tools').hidden = !open;
+  $('#more-tools').setAttribute('aria-expanded', String(open));
 }
 
 function renderLayerOpacity() {
@@ -345,7 +407,7 @@ function setActiveLayer(id) {
 }
 
 function historyControls() {
-  $('#undo').disabled = !history.undoStack.length;
+  $('#undo').disabled = !history.undoStack.length && !drawingTools?.hasSmartDraft();
   $('#redo').disabled = !history.redoStack.length;
 }
 
@@ -361,7 +423,8 @@ function edited() {
 }
 
 function undoRedo(action) {
-  if (busy || renderer.stroke) return;
+  if (busy || renderer.stroke || pointers.size) return;
+  if (action === 'undo' && drawingTools.restoreSmartStroke()) return;
   if (drawingTools.draft()) drawingTools.cancel();
   history[action]();
   edited();
@@ -407,7 +470,7 @@ function addLayer() {
 function updateView() {
   if (!project || !stage.clientWidth || !stage.clientHeight) return;
   const horizontal = stage.clientWidth > 420 ? 72 : 24;
-  const vertical = stage.clientHeight > 320 ? 92 : 64;
+  const vertical = narrow.matches ? (stage.clientHeight > 320 ? 96 : 74) : 58;
   const fitted = Math.min(Math.max(1, stage.clientWidth - horizontal) / project.width,
     Math.max(1, stage.clientHeight - vertical) / project.height);
   view.scale = fitted * view.zoom;
@@ -557,7 +620,7 @@ function startPointer(event) {
   interaction = { type: 'drawing', id: event.pointerId, followsGuide, path: [],
     suppressSmart: Boolean(paintingMask || layer.clipped || layer.mask || options.erase || options.smudge ||
       followsGuide || mirrored || clip || first.pressure !== undefined && !options.dynamicInk) };
-  drawingTools.observeStroke(interaction, point, client);
+  drawingTools.observeStroke(interaction, point);
   if (!renderFrame) renderFrame = requestAnimationFrame(drawFrame);
 }
 
@@ -587,7 +650,7 @@ function movePointer(event) {
     for (const sample of samples?.length ? samples : [event]) {
       const point = canvasPoint(clientPoint(sample));
       renderer.move(interaction.followsGuide ? drawingTools.snap(point) : point);
-      drawingTools.observeStroke(interaction, point, client);
+      drawingTools.observeStroke(interaction, point);
     }
     cursorAt(client);
     if (!renderFrame) renderFrame = requestAnimationFrame(drawFrame);
@@ -605,13 +668,18 @@ function endPointer(event) {
     if (point && interaction.followsGuide) point = drawingTools.snap(point);
     const brush = renderer.stroke?.brush;
     const paintingMask = renderer.stroke?.settings.paintMask;
+    const automatic = drawingTools.finishCorrection(interaction, point);
+    if (!point && interaction.snapped) drawingTools.cancel();
     if (renderer.finish(point, history)) {
-      historyControls();
-      renderLayers();
+      const corrected = automatic && drawingTools.applyAutomatic(automatic, history.undoStack.at(-1));
       if (brush?.id) brushPanel.remember(brush.id);
-      if (!paintingMask && !brush?.erase && !brush?.smudge) colorPanel.record(preferences.color);
-      changed();
+      if (!corrected) {
+        renderLayers();
+        if (!paintingMask && !brush?.erase && !brush?.smudge) colorPanel.record(preferences.color);
+        changed();
+      }
     }
+    historyControls();
     $('#cursor').hidden = true;
     interaction = null;
   }
@@ -627,6 +695,8 @@ function endPointer(event) {
 
 function openDialog(title, ...children) {
   setHeaderExtras(false);
+  setToolExtras(false);
+  delete dialog.dataset.presentation;
   $('#dialog-title').textContent = title;
   content.replaceChildren(...children);
   drawIcons(content);
@@ -636,6 +706,78 @@ function openDialog(title, ...children) {
 function setHeaderExtras(open) {
   $('#header-more').setAttribute('aria-expanded', String(open));
   $('#header-extra').toggleAttribute('data-open', open);
+}
+
+function shapeModeControl() {
+  const select = document.createElement('select');
+  for (const [key, label] of Object.entries(shapeModes)) select.append(new Option(label, key));
+  select.value = preferences.smartShapeMode;
+  select.onchange = () => {
+    preferences.smartShapeMode = select.value;
+    savePreferences();
+    drawingTools.mode();
+    refreshAssistance();
+  };
+  const label = labelWith('Correção de formas', select);
+  label.classList.add('themed-label');
+  label.prepend(icon('smart-shape'));
+  return label;
+}
+
+function refreshAssistance() {
+  if (!brushPanel) return;
+  const brush = brushOptions();
+  const strength = brush ? strokeAssist(preferences, brush).smoothing : 0;
+  const enabled = [strength > 0, preferences.smartShapeMode !== 'off', preferences.smartCurve, Boolean(brush?.dynamicInk)];
+  const trigger = $('#assist-toggle');
+  trigger.dataset.enabled = enabled.filter(Boolean).length;
+  trigger.title = enabled.some(Boolean) ? enabled.filter(Boolean).length + ' recursos de assistência ativos' : 'Assistência de desenho';
+  const summary = $('#assist-summary');
+  if (summary) {
+    summary.textContent = (strength > 0 ? strength + '%' : 'Estabilização desativada') + ' · ' + shapeModes[preferences.smartShapeMode] +
+      ' · ' + (preferences.smartCurve ? 'Curvas ligadas' : 'Curvas desligadas');
+  }
+  const compatibility = $('#assist-compatibility');
+  if (compatibility) {
+    compatibility.hidden = Boolean(canCorrectBrush(brush));
+    compatibility.textContent = 'A correção de formas e curvas funciona com canetas de ponta sólida compatíveis.';
+  }
+  const modes = $('#assist-content').querySelector('select[aria-label="Correção de formas"]');
+  if (modes) modes.value = preferences.smartShapeMode;
+  const ink = $('#assist-ink');
+  if (ink) {
+    ink.disabled = !brush || Boolean(brush.erase || brush.smudge);
+    ink.dataset.enabled = String(Boolean(brush?.dynamicInk));
+    ink.lastElementChild.textContent = 'Dinâmica de tinta · ' + (brush?.dynamicInk ? 'Ativa' : 'Desativada');
+  }
+}
+
+function setAssistance(open) {
+  const panel = $('#assist-panel');
+  if (open) {
+    if (narrow.matches) { setInspector(false); setViewControls(false); }
+    const content = $('#assist-content');
+    const summary = Object.assign(document.createElement('p'), { id: 'assist-summary', className: 'assist-summary' });
+    const geometry = document.createElement('div');
+    geometry.className = 'assist-geometry';
+    const shape = shapeModeControl();
+    $('select', shape).setAttribute('aria-label', 'Correção de formas');
+    const curve = field('checkbox', { checked: preferences.smartCurve });
+    curve.onchange = () => { preferences.smartCurve = curve.checked; savePreferences(); refreshAssistance(); };
+    const curveLabel = labelWith('Correção de curvas ao segurar', curve, true);
+    curveLabel.prepend(icon('smart-curve'));
+    geometry.append(shape, curveLabel);
+    const ink = button('Dinâmica de tinta', () => brushPanel.editInk(), 'outlined', 'dynamic-ink');
+    ink.id = 'assist-ink';
+    const settings = assistanceControls(brushPanel.brush(), 'Estabilização');
+    const compatibility = Object.assign(document.createElement('p'), { id: 'assist-compatibility', className: 'assist-summary' });
+    content.replaceChildren(summary, geometry, compatibility, settings, ink);
+    drawIcons(content);
+    refreshAssistance();
+  }
+  panel.hidden = !open;
+  $('#assist-toggle').setAttribute('aria-expanded', String(open));
+  $('.studio').toggleAttribute('data-assisting', open);
 }
 
 function quickBrushSettings() {
@@ -669,11 +811,12 @@ function quickBrushSettings() {
     button('Lustero Dynamic Ink', brushPanel.editInk, 'outlined', 'dynamic-ink'),
     ...(!brush.erase && !brush.smudge ? [useBrushAsEraser] : []), button('Abrir painel de cor', () => {
     dialog.close();
-    showPane('color', true);
+    showPane('color');
   }, 'outlined', 'color'));
+  dialog.dataset.presentation = 'quick';
 }
 
-function assistanceControls(brush) {
+function assistanceControls(brush, heading = 'Lustero Smart Stroke — Assistência de traço') {
   const scope = document.createElement('select');
   scope.append(new Option('Configuração global', 'global'));
   if (brush) scope.append(new Option('Este pincel', 'brush'));
@@ -704,6 +847,7 @@ function assistanceControls(brush) {
     } else preferences.strokeAssist = options;
     savePreferences();
     brushPanel.render({ rebuild: false });
+    refreshAssistance();
   }
   scope.onchange = sync;
   preset.onchange = () => { update(preset.value, assistLevels[preset.value] ?? slider.valueAsNumber); sync(); };
@@ -720,7 +864,7 @@ function assistanceControls(brush) {
   if (brush) profile.append(paragraph('A preferência deste pincel tem prioridade sobre o perfil global.'));
   advanced.append(summary, profile);
   const section = document.createElement('fieldset');
-  const title = Object.assign(document.createElement('legend'), { textContent: 'Lustero Smart Stroke — Assistência de traço' });
+  const title = Object.assign(document.createElement('legend'), { textContent: heading });
   title.className = 'themed-label';
   title.prepend(icon('smart-stroke'));
   section.append(title, intensity, advanced);
@@ -1460,8 +1604,8 @@ function settingsDialog() {
       button('Lustero Vintage Finish', vintagePaperDialog, 'outlined', 'png-paper')),
     category('Espaço de trabalho', labelWith('Modo de trabalho', profile), labelWith('Posição das ferramentas', hand)),
     category('Desenho', assistanceControls(brushPanel.brush()),
-      setting('smart', 'Corrigir forma ao manter o dedo pressionado', drawingTools.mode, 'smart-shape'),
-      setting('smartCurve', 'Suavizar curvas orgânicas ao manter o dedo pressionado', undefined, 'smart-curve'),
+      shapeModeControl(),
+      setting('smartCurve', 'Suavizar curvas orgânicas ao manter o dedo pressionado', refreshAssistance, 'smart-curve'),
       labelWith('Retenção para Smart Shape e Smart Curve (ms)', Object.assign(field('number', {
         value: preferences.smartHold, min: holdLimits.min, max: holdLimits.max, step: 1
       }), { onchange: (event) => {
@@ -1492,7 +1636,7 @@ function aboutDialog() {
   for (const [file, alt] of [['logo-ds-192.png', 'Lustero Drawing Studio'], ['logo-oficial.webp', 'Marca institucional da Lustero Company']]) {
     marks.append(Object.assign(document.createElement('img'), { src: './assets/' + file, alt, width: 88, height: 88 }));
   }
-  openDialog('Sobre o estúdio', marks, paragraph('Lustero Drawing Studio · 0.5.0-alpha.8'),
+  openDialog('Sobre o estúdio', marks, paragraph('Lustero Drawing Studio · 0.5.0-alpha.9'),
     paragraph('Desenvolvido pela Lustero Company. Seus projetos ficam neste dispositivo.'));
 }
 
@@ -1543,7 +1687,8 @@ function paletteForm(entry, save) {
 }
 
 function connect() {
-  makeToolRail({ list: $('#tools'), button, selectTool });
+  makeToolRail({ list: $('#tools'), secondary: $('#special-tools'), button, selectTool });
+  $('[data-tool="borracha"]').after($('#ink-chip'));
   const panel = { $, preferences, button, labelWith, formWith, field, actions, icon,
     changedTool: () => { brushEraser = false; if (drawingTools?.draft()) drawingTools.cancel(); drawingTools?.mode(); updateActiveTool(); },
     open: openDialog, close: () => dialog.close(), notify: announce, save: savePreferences };
@@ -1553,7 +1698,7 @@ function connect() {
   colorPanel = connectColors({ ...panel, paletteForm, onChange: () => brushPanel.render({ rebuild: false }) });
   drawingTools = connectDrawingTools({ ...panel, announce, selectTool, layer: activeLayer, history: () => history, project: () => project,
     renderer: () => renderer, scale: () => view.scale, edited, changed, brush: brushOptions, record: colorPanel.record,
-    maskControls,
+    maskControls, refreshAssistance, syncHistory: historyControls,
     cancelStroke: () => { renderer.finish(null, history); $('#cursor').hidden = true; },
     keepStroke: ({ points, layer, settings, brush }) => {
       if (!project.layers.includes(layer) || layerLocked(project, layer) || !layerVisible(project, layer)) return;
@@ -1589,32 +1734,55 @@ function connect() {
   brushPanel.render();
   updateActiveTool();
   setTheme();
-  setInspector(!narrow.matches);
-  narrow.addEventListener('change', (event) => setInspector(!event.matches));
+  setInspector(false);
+  narrow.addEventListener('change', () => {
+    if (narrow.matches && openPanes.size) showPane(pane);
+    updateView();
+  });
   $('#toggle-inspector').onclick = () => setInspector(inspector.hidden);
-  $('#ink-chip').onclick = () => showPane('color', true);
+  for (const [name, trigger] of Object.entries(paneTriggers)) $(trigger).onclick = () => togglePane(name);
+  for (const control of document.querySelectorAll('[data-close-pane]')) {
+    control.onclick = () => {
+      togglePane(control.dataset.closePane);
+      $(paneTriggers[control.dataset.closePane]).focus();
+    };
+  }
+  for (const control of inspector.querySelectorAll('[data-size-pane]')) {
+    control.onclick = () => resizeWorkspaceSheet(!inspector.hasAttribute('data-expanded'));
+  }
+  $('#assist-toggle').onclick = () => setAssistance($('#assist-panel').hidden);
+  $('#assist-close').onclick = () => { setAssistance(false); $('#assist-toggle').focus(); };
   $('#quick-brush').onclick = () => brushPanel.togglePaint();
   $('#quick-settings').onclick = quickBrushSettings;
+  $('#view-toggle').onclick = () => setViewControls($('#view-controls').hidden);
+  $('#more-tools').onclick = () => setToolExtras($('#extra-tools').hidden);
+  $('#extra-tools').addEventListener('click', (event) => {
+    if (event.target.closest('button')) setToolExtras(false);
+  });
   $('#header-more').onclick = () => setHeaderExtras(!$('#header-extra').hasAttribute('data-open'));
   $('#header-extra').addEventListener('click', () => setHeaderExtras(false));
   document.addEventListener('pointerdown', (event) => {
     if (!event.target.closest('.mast-actions')) setHeaderExtras(false);
+    if (!event.target.closest('.editor-dock')) setToolExtras(false);
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && $('#header-extra').hasAttribute('data-open')) {
+    if (event.key !== 'Escape') return;
+    if ($('#header-extra').hasAttribute('data-open')) {
       setHeaderExtras(false);
       $('#header-more').focus();
+    } else if (!$('#extra-tools').hidden) {
+      setToolExtras(false);
+      $('#more-tools').focus();
+    } else if (!dialog.open && $('#assist-panel').contains(document.activeElement)) {
+      setAssistance(false);
+      $('#assist-toggle').focus();
     }
   });
   $('#tool-guide').onclick = contextHelp;
-  $('#brush-library-open').onclick = () => {
-    if (!inspector.hidden && pane === 'brush') setInspector(false);
-    else showPane('brush', true);
-  };
-  for (const tab of document.querySelectorAll('[data-pane]')) tab.onclick = () => showPane(tab.dataset.pane);
   $('#focus-mode').onclick = (event) => {
     const focus = $('.studio').classList.toggle('focus');
     event.currentTarget.setAttribute('aria-pressed', String(focus));
+    if (focus) { setAssistance(false); setToolExtras(false); setViewControls(false); }
     $('#toggle-inspector').disabled = focus;
   };
   let opacityBefore;

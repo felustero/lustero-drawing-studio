@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="./studio.css">
   <link rel="stylesheet" href="./interface-layout.css">
   <link rel="stylesheet" href="./design-system.css">
+  <link rel="stylesheet" href="./workspace-layout.css">
   <title>Lustero Drawing Studio</title>
 </head>
 <body>
@@ -41,12 +42,19 @@
     </div>
   </header>
   <main class="studio">
-    <nav class="tools" aria-label="Ferramentas de desenho">
-      <button id="brush-library-open" class="square" aria-label="Biblioteca de pincéis" title="Biblioteca de pincéis" aria-controls="inspector"><i data-icon="brush" data-art="brush-library"></i></button>
-      <div id="tools" class="tool-list"></div>
-      <div class="tool-extra">
-        <button id="guide-tool" class="square" title="Réguas e guias" aria-label="Réguas e guias"><i data-icon="ruler"></i></button>
-        <button id="ink-chip" class="ink-chip square" title="Abrir painel de cores" aria-label="Abrir painel de cores"><span></span></button>
+    <nav class="editor-dock" aria-label="Ferramentas de desenho">
+      <button id="brush-library-open" data-pane="brush" class="square" aria-label="Biblioteca de pincéis" title="Biblioteca de pincéis" aria-controls="brush-panel" aria-expanded="false"><i data-icon="brush" data-art="brush-library"></i></button>
+      <div id="tools" class="core-tools"></div>
+      <button id="ink-chip" data-pane="color" class="ink-chip square" title="Abrir painel de cores" aria-label="Abrir painel de cores" aria-controls="color-panel" aria-expanded="false"><span></span></button>
+      <button id="layers-toggle" class="square" data-pane="layers" title="Camadas" aria-label="Camadas" aria-controls="layers-panel" aria-expanded="false"><i data-icon="layers"></i></button>
+      <button id="more-tools" class="square" aria-label="Mais ferramentas" title="Mais ferramentas" aria-controls="extra-tools" aria-expanded="false"><i data-icon="more"></i></button>
+      <div id="extra-tools" class="tool-popover" aria-label="Subferramentas de desenho" hidden>
+        <div id="special-tools"></div>
+        <button id="guide-tool" class="quiet" title="Réguas e guias" aria-label="Réguas e guias"><i data-icon="ruler"></i><span>Réguas e guias</span></button>
+        <button id="view-toggle" class="quiet" aria-controls="view-controls" aria-expanded="false"><i data-icon="hand"></i><span>Visualização</span></button>
+        <button id="quick-brush" class="quiet" aria-label="Alternar entre pincel e borracha"><i data-icon="brush"></i><span>Alternar pincel</span></button>
+        <button id="tool-guide" class="quiet" aria-label="Tutorial da ferramenta"><i data-icon="help" data-art="tutorial"></i><span>Tutorial da ferramenta</span></button>
+        <button id="help" class="quiet"><i data-icon="help"></i><span>Ajuda</span></button>
       </div>
     </nav>
     <section id="stage" class="stage" aria-label="Área de desenho">
@@ -62,20 +70,16 @@
         <label class="range"><span>Opacidade da referência</span><input id="reference-opacity" type="range" min="10" max="100" value="100"></label>
       </aside>
       <div id="cursor" class="cursor" hidden></div>
-      <div class="view-controls" aria-label="Visualização">
+      <div id="view-controls" class="view-controls" aria-label="Visualização" hidden>
         <button id="zoom-out" class="square" aria-label="Diminuir zoom" title="Diminuir zoom"><i data-icon="minus" data-art="zoom-out"></i></button>
         <button id="fit" title="Enquadrar tela" aria-label="Enquadrar tela"><i data-icon="center"></i><span id="zoom-label">100%</span></button>
         <button id="zoom-in" class="square" aria-label="Aumentar zoom" title="Aumentar zoom"><i data-icon="plus" data-art="zoom-in"></i></button>
         <button id="rotate" class="square" aria-label="Girar tela 15 graus" title="Girar tela 15°"><i data-icon="rotate" data-art="rotate-canvas"></i></button>
       </div>
     </section>
-    <aside id="inspector" class="inspector" aria-label="Ajustes e camadas">
-      <nav class="dock-tabs" aria-label="Painéis">
-        <button data-pane="color" aria-pressed="false"><i data-icon="color"></i>Cor</button>
-        <button data-pane="layers" aria-pressed="false"><i data-icon="layers"></i>Camadas</button>
-      </nav>
-      <section class="inspector-section brush-section" data-panel="brush">
-        <div class="section-title"><h2 id="brush-label">Caneta técnica</h2><button id="brush-favorite" class="square" title="Favoritar pincel" aria-label="Favoritar pincel"><i data-icon="star"></i></button></div>
+    <aside id="inspector" class="workspace-panels" aria-label="Ajustes e camadas" hidden>
+      <section id="brush-panel" class="inspector-section brush-section workspace-panel" data-panel="brush" aria-labelledby="brush-label" hidden>
+        <header class="section-title"><h2 id="brush-label">Caneta técnica</h2><button id="brush-favorite" class="square" title="Favoritar pincel" aria-label="Favoritar pincel"><i data-icon="star"></i></button><button type="button" class="square sheet-size" aria-label="Ampliar painel" aria-expanded="false" data-size-pane="brush"><i data-icon="chevron"></i></button><button type="button" class="square" data-close-pane="brush" aria-label="Recolher pincéis"><i data-icon="close"></i></button></header>
         <p id="brush-description" class="brush-description"></p>
         <canvas class="brush-preview" id="brush-preview" width="520" height="122" role="img" aria-label="Amostra do pincel"></canvas>
         <div class="brush-quick">
@@ -93,8 +97,8 @@
           <button id="brush-sheet" class="square" title="Prancha de pincéis PNG" aria-label="Prancha de pincéis PNG"><i data-icon="export" data-art="brush-sheet"></i></button>
         </div>
       </section>
-      <section class="inspector-section color-section" data-panel="color" hidden>
-        <div class="section-title"><h2>Misturador</h2><button id="favorite-color" class="square" title="Favoritar cor" aria-label="Favoritar cor"><i data-icon="star" data-art="favorite-colors"></i></button></div>
+      <section id="color-panel" class="inspector-section color-section workspace-panel" data-panel="color" aria-labelledby="color-title" hidden>
+        <header class="section-title"><h2 id="color-title">Cor</h2><button id="favorite-color" class="square" title="Favoritar cor" aria-label="Favoritar cor"><i data-icon="star" data-art="favorite-colors"></i></button><button type="button" class="square sheet-size" aria-label="Ampliar painel" aria-expanded="false" data-size-pane="color"><i data-icon="chevron"></i></button><button type="button" class="square" data-close-pane="color" aria-label="Recolher cores"><i data-icon="close"></i></button></header>
         <div class="color-wheel" id="color-wheel" role="slider" tabindex="0" aria-label="Matiz" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0">
           <span id="hue-thumb"></span>
           <div class="color-plane" id="color-plane" tabindex="0" aria-label="Saturação e luminosidade" role="group"><span id="plane-thumb"></span></div>
@@ -112,8 +116,8 @@
         <h3>Recentes</h3><div id="color-history" class="palette"></div>
         <h3>Favoritas</h3><div id="color-favorites" class="palette"></div>
       </section>
-      <section class="inspector-section layers" data-panel="layers" hidden>
-        <div class="section-title"><h2>Camadas</h2><button id="add-layer" class="square" title="Adicionar camada" aria-label="Adicionar camada"><i data-icon="plus" data-art="layer-add"></i></button></div>
+      <section id="layers-panel" class="inspector-section layers workspace-panel" data-panel="layers" aria-labelledby="layers-title" hidden>
+        <header class="section-title"><h2 id="layers-title">Camadas</h2><button id="add-layer" class="square" title="Adicionar camada" aria-label="Adicionar camada"><i data-icon="plus" data-art="layer-add"></i></button><button type="button" class="square sheet-size" aria-label="Ampliar painel" aria-expanded="false" data-size-pane="layers"><i data-icon="chevron"></i></button><button type="button" class="square" data-close-pane="layers" aria-label="Recolher camadas"><i data-icon="close"></i></button></header>
         <div id="layer-list" aria-label="Lista de camadas"></div>
         <label class="range"><span>Opacidade da camada <output id="layer-opacity-output" for="layer-opacity"></output></span><input id="layer-opacity" type="range" aria-label="Opacidade da camada" min="0" max="100" value="100"></label>
         <div class="layer-actions">
@@ -124,13 +128,14 @@
         </div>
       </section>
     </aside>
-    <footer class="status-bar">
+    <section id="assist-panel" class="workspace-panel assist-panel" aria-labelledby="assist-title" hidden>
+      <header class="section-title"><h2 id="assist-title">Assistência de desenho</h2><button id="assist-close" class="square" aria-label="Recolher assistência"><i data-icon="close"></i></button></header>
+      <div id="assist-content"></div>
+    </section>
+    <footer class="editor-status">
       <span id="dimensions">1280 × 960 px</span>
-      <button id="quick-brush" class="quiet" aria-label="Alternar entre pincel e borracha"><i data-icon="brush"></i><span>Alternar pincel</span></button>
-      <button id="quick-settings" class="quiet" aria-label="Ajustes rápidos do pincel"><i data-icon="size"></i><span>Ajustes</span></button>
-      <button id="tool-guide" class="quiet" aria-label="Tutorial da ferramenta"><i data-icon="help" data-art="tutorial"></i><span>Tutorial</span></button>
-      <span class="gesture-hint">Um dedo desenha · Dois dedos movem, ampliam e giram</span>
-      <button id="help" class="quiet"><i data-icon="help"></i><span>Ajuda</span></button>
+      <button id="assist-toggle" aria-expanded="false" aria-controls="assist-panel"><i data-icon="smart-stroke"></i><span>Assistência de desenho</span></button>
+      <button id="quick-settings" class="square" title="Ajustes rápidos do pincel" aria-label="Ajustes rápidos do pincel"><i data-icon="size"></i></button>
     </footer>
   </main>
   <input id="palette-file" type="file" accept=".json,application/json" hidden>

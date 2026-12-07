@@ -1,7 +1,7 @@
 import { drawIcons } from './icons.js';
 import { decorativeMaterials, materialNames } from './materials.js';
 import { addPathNode, asPath, controlFor, distance, fromDrag, fromPoints, local, nearestOnGuide, nodesFor, organicCurve, pathData, recognize, refreshVector, shapeNames, svgShape, world } from './geometry.js';
-import { canCorrectBrush, holdLimits } from './smart-stroke.js';
+import { canCorrectBrush, holdLimits, shapeModes } from './smart-stroke.js';
 import { hexColor, rgba } from './colors.js';
 import { layerFor, makeCanvas, MAX_LAYERS } from './engine.js';
 import { layerVisible, layerLocked } from './layer-effects.js';
@@ -156,11 +156,7 @@ export function connectDrawingTools(host) {
         }));
       }
       controls.push(button('Ajustar', properties), button(target ? 'Salvar objeto' : 'Aplicar', apply, 'primary'), button('Cancelar', cancel));
-      if (smartOriginal) controls.push(button('Manter à mão livre', () => {
-        const original = smartOriginal;
-        cancel();
-        host.keepStroke(original);
-      }));
+      if (smartOriginal) controls.push(button('Manter à mão livre', restoreSmartStroke));
     } else if (placingGuide && guide) {
       controls.push(button('Ajustar régua', guideDialog, '', 'adjust-ruler'), button('Concluir régua', () => { placingGuide = false; render(); }, 'primary', 'confirm'));
     } else if (tool === 'formas') {
@@ -175,11 +171,11 @@ export function connectDrawingTools(host) {
         finish.disabled = bezier.length < 2;
         controls.push(finish);
       }
-      controls.push(button(preferences.smart ? 'Correção ligada' : 'Correção desligada', () => {
-        preferences.smart = !preferences.smart;
+      controls.push(picker('Correção de formas', shapeModes, preferences.smartShapeMode, (value) => {
+        preferences.smartShapeMode = value;
         save();
-        mode();
-      }, '', 'smart-shape'));
+        host.refreshAssistance();
+      }));
     } else if (tool === 'objetos') {
       const note = document.createElement('span');
       note.className = 'mode-note';
@@ -363,9 +359,19 @@ export function connectDrawingTools(host) {
     smartOriginal = null;
     nodeIndex = -1;
     render();
+    host.syncHistory();
   }
 
-  function apply() {
+  function restoreSmartStroke() {
+    if (!smartOriginal) return false;
+    const original = smartOriginal;
+    cancel();
+    host.keepStroke(original);
+    return true;
+  }
+
+  function apply(originalAction) {
+    const automatic = typeof originalAction?.undo === 'function';
     if (!draft) return;
     const project = host.project();
     const active = host.layer();
@@ -375,7 +381,7 @@ export function connectDrawingTools(host) {
     let layer = target?.layer ?? (active.objects ? active : nearby);
     let newLayer = false;
     if (!layer) {
-      if (originalLayers.length >= MAX_LAYERS) { announce('Libere uma camada para inserir o objeto.'); return; }
+      if (originalLayers.length >= MAX_LAYERS) { if (!automatic) announce('Libere uma camada para inserir o objeto.'); return false; }
       layer = layerFor(project, 'Objetos ' + (originalLayers.filter((item) => item.objects).length + 1), {
         objects: [], groupId: active.groupId
       });
@@ -385,7 +391,7 @@ export function connectDrawingTools(host) {
     const index = target?.index;
     const object = { ...draft, id: draft.id ?? crypto.randomUUID() };
     const before = layer.objects;
-    if (index === undefined && before.length >= 500) { announce('A camada aceita até 500 objetos.'); return; }
+    if (index === undefined && before.length >= 500) { if (!automatic) announce('A camada aceita até 500 objetos.'); return false; }
     const after = typeof index === 'number' ? before.map((item, i) => i === index ? object : item) : [...before, object];
     const layerIndex = project.layers.indexOf(active) + 1;
     const layers = newLayer ? [...originalLayers.slice(0, layerIndex), layer, ...originalLayers.slice(layerIndex)] : originalLayers;
@@ -396,14 +402,18 @@ export function connectDrawingTools(host) {
       layer.objects = objects;
       refreshVector(layer);
     };
+    if (automatic) originalAction.undo();
     host.history().push({
-      bytes: newLayer ? project.width * project.height * 4 : 0,
-      undo: () => update(originalLayers, before), redo: () => update(layers, after)
+      label: automatic ? 'Correção automática de formas' : undefined,
+      bytes: (newLayer ? project.width * project.height * 4 : 0) + (automatic ? originalAction.bytes : 0),
+      undo: () => { update(originalLayers, before); if (automatic) originalAction.redo(); },
+      redo: () => { if (automatic) originalAction.undo(); update(layers, after); }
     });
     update(layers, after);
     host.record(object.stroke, ...(object.fill ? [object.fill] : []));
     cancel();
     host.edited();
+    return true;
   }
 
   function properties() {
@@ -797,40 +807,85 @@ export function connectDrawingTools(host) {
     render();
   }
 
-  function observeStroke(gesture, point, screen) {
-    if ((!preferences.smart && !preferences.smartCurve) || gesture.suppressSmart) return;
+  function correction(gesture, automatic = false) {
+    const stroke = host.renderer().stroke;
     const points = gesture.path;
-    if (!points.length || distance(points.at(-1), point) >= 2 / host.scale()) {
+    if (!stroke || !canCorrectBrush(stroke.brush) || points.length < 5 || gesture.suppressSmart) return null;
+    if (automatic) {
+      const extent = rectangle(points[0], points[0]);
+      for (const p of points) {
+        extent.x = Math.min(extent.x, p.x); extent.right = Math.max(extent.right, p.x);
+        extent.y = Math.min(extent.y, p.y); extent.bottom = Math.max(extent.bottom, p.y);
+      }
+      if (Math.hypot(extent.right - extent.x, extent.bottom - extent.y) * host.scale() < 30) return null;
+    }
+    const channels = rgba(stroke.trail.settings.color);
+    const styled = { ...style(), stroke: hexColor(...channels.slice(0, 3),
+      Math.round(255 * (stroke.settings.alpha ?? 1) * stroke.settings.opacity / 100)), width: stroke.settings.size };
+    if (automatic) styled.fill = null;
+    const inkProfile = stroke.trail.inkContour();
+    if (inkProfile) styled.inkProfile = inkProfile;
+    const alternatives = [];
+    const shape = automatic || preferences.smartShapeMode === 'hold' ? recognize(points, styled, alternatives, automatic) : null;
+    const curve = !automatic && preferences.smartCurve ?
+      organicCurve(points, { ...styled, fill: null }, preferences.curveStrength) : null;
+    const model = shape ?? curve;
+    return model && { model, alternatives: [model, ...alternatives, ...(curve ? [curve] : [])] };
+  }
+
+  function showHoldCorrection(gesture) {
+    const result = correction(gesture);
+    if (!result) return;
+    const stroke = host.renderer().stroke;
+    smartOriginal = { points: [...gesture.path], layer: stroke.layer, settings: stroke.settings, brush: stroke.brush };
+    interpretations = [...new Map(result.alternatives.map((item) => [item.kind, item])).values()];
+    host.cancelStroke();
+    draft = structuredClone(result.model);
+    gesture.snapped = true;
+    render();
+  }
+
+  function observeStroke(gesture, point) {
+    if (gesture.suppressSmart || !canCorrectBrush(host.renderer().stroke?.brush) ||
+      (preferences.smartShapeMode === 'off' && !preferences.smartCurve)) return;
+    const points = gesture.path;
+    const scale = host.scale();
+    if (!points.length || distance(points.at(-1), point) * scale >= 1.5) {
       if (points.length >= 1024) points.splice(1, 1);
       points.push(point);
     }
-    if (gesture.last && distance(gesture.last, screen) < 4) return;
-    gesture.last = screen;
-    clearTimeout(smartTimer);
-    if (points.length >= 5) {
-      smartTimer = setTimeout(() => {
-        if (!host.renderer().stroke) return;
-        const stroke = host.renderer().stroke;
-        if (!canCorrectBrush(stroke.brush)) return;
-        const channels = rgba(preferences.color);
-        const styled = { ...style(), stroke: hexColor(...channels.slice(0, 3),
-          Math.round(channels[3] * stroke.settings.opacity / 100)), width: stroke.settings.size };
-        const inkProfile = stroke.trail.inkContour();
-        if (inkProfile) styled.inkProfile = inkProfile;
-        const options = [];
-        const shape = preferences.smart ? recognize(points, styled, options) : null;
-        const curve = preferences.smartCurve ? organicCurve(points, { ...styled, fill: null }, preferences.curveStrength) : null;
-        const recognized = shape ?? curve;
-        if (!recognized) return;
-        const all = [recognized, ...options, ...(curve ? [curve] : [])];
-        interpretations = [...new Map(all.map((item) => [item.kind, item])).values()];
-        smartOriginal = { points: [...points], layer: stroke.layer, settings: stroke.settings, brush: stroke.brush };
-        host.cancelStroke();
-        draft = structuredClone(recognized);
-        gesture.snapped = true;
-        render();
-      }, px(preferences.smartHold || holdLimits.initial, holdLimits.min, holdLimits.max));
+    if (preferences.smartShapeMode !== 'hold' && !preferences.smartCurve) return;
+    const delay = px(preferences.smartHold || holdLimits.initial, holdLimits.min, holdLimits.max);
+    if (gesture.hold && distance(gesture.hold, point) * scale < 7) {
+      // Stay armed within a finger-sized zone, even with small touch jitter.
+      if (gesture.armed || points.length < 5) return;
+    } else {
+      gesture.hold = point;
     }
+    clearTimeout(smartTimer);
+    gesture.armed = points.length >= 5;
+    if (gesture.armed) smartTimer = setTimeout(() => showHoldCorrection(gesture), delay);
+  }
+
+  function finishCorrection(gesture, point) {
+    if (!point || gesture.snapped || !gesture.path.length) return null;
+    if (distance(gesture.path.at(-1), point) * host.scale() > .5) gesture.path.push(point);
+    if (preferences.smartShapeMode === 'auto') return correction(gesture, true)?.model ?? null;
+    const delay = px(preferences.smartHold || holdLimits.initial, holdLimits.min, holdLimits.max);
+    if (gesture.hold && distance(gesture.hold, point) * host.scale() < 7 && point.time - gesture.hold.time >= delay) {
+      showHoldCorrection(gesture);
+    }
+    return null;
+  }
+
+  function applyAutomatic(model, originalAction) {
+    draft = model;
+    if (apply(originalAction)) {
+      announce(shapeNames[model.kind] + ' · correção aplicada. Anule para recuperar o traço original.');
+      return true;
+    }
+    cancel();
+    return false;
   }
 
   function fillDialog() {
@@ -1085,7 +1140,8 @@ export function connectDrawingTools(host) {
     previewFilter();
   }
 
-  return { reset, render, mode, begin, update, end, cancel, observeStroke, filterDialog, stopTimer: () => clearTimeout(smartTimer),
+  return { reset, render, mode, begin, update, end, cancel, observeStroke, finishCorrection, applyAutomatic, filterDialog,
+    restoreSmartStroke, hasSmartDraft: () => Boolean(smartOriginal), stopTimer: () => clearTimeout(smartTimer),
     clip, selectAll, selectionPath: () => selectionData(selection), draft: () => draft ?? rasterDraft, smartStyle: () => !draft && !placingGuide, snap, mirror,
     hasGuide: () => Boolean(guide?.visible && guide.snap), forceSelectionsOff: () => { selection = null; selectionOperation = 'replace'; polygonPoints = []; render(); } };
 }
